@@ -18,3 +18,19 @@ Preserve the falling city, first-act snapshot and player freedom. The highest pr
 | 11 | Test clean clone, platform builds, redistribution and signed-out public access. Publish only validated builds with explicit test status. |
 
 The full implementation target is recorded in [the specification](Docs/REQUIREMENTS.md). Main story target is 8–15 hours, optional play 20+ hours. Do not mark pacing complete without playthroughs.
+
+## Scale sequence following the master brief
+
+The earlier phase numbers above document the original roadmap. Use S0–S8 for this implementation pass. Prior release requirements still apply.
+
+| Stage | Treatment | Primary risk and evidence required |
+| --- | --- | --- |
+| S0 | Keep history, QA and generated story | Compare against BASELINE.md. Gate public access on account and safety checks. |
+| S1 | Refactor campaign and persistence into assemblies | Preserve serialized field names, character identity and 3,526 checks. |
+| S2 | Extend gravity sampling across physics actors | Test six axes, priorities, blends and zero gravity. |
+| S3 | Extend Surface, refactor Land, Motion and Coop | Verify tile boundaries, edits, backup migration, reconnection and split parties. Target 6 km square with sky and Undercity. |
+| S4 | Keep the story and extend physical consequences | Prove multiple approaches to Ada, all four Meral histories, both deaths and stable recap. |
+| S5 | Extend survival, inventory, crafting, building and interface | Verify a full survival loop, structural failure, remapping, settings and controller. |
+| S6 | Refactor encounters and add deterministic dungeon graphs | Prove one playable example, checkpoints and 10,000 solved seeds. |
+| S7 | Extend all districts | Require 16 hunts, 5 great bosses, 6 dungeon themes, optional secrets, linked changes and distinct resources. |
+| S8 | Refactor finales, extend online play and validate release | Ten playable objectives, Relay, native builds, target hardware, two-hour soak, full pacing and public archive review. |

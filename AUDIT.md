@@ -26,3 +26,13 @@ Rebuilt Mac quest probe passed 12 checks including gravity impact, bridge, guard
 | UI and input | Refactor | Keep the choice record. Pointer-based menus, hardcoded bindings and per-frame UI allocations need work. |
 | Audio | Extend | Existing wind and synthesized clicks lack distinctive district sound. |
 | Distribution | Keep build scripts | Separate test switches from shipped players. Old ZIP files are prototype builds. |
+
+## Scaling audit at 573bbaf
+
+Game.Boot starts the partial Game component. Game.Scene resets actors, runes and the stage. Land builds geometry using InkArt and Carving. Actors owns physics bodies and collision relays. Motion.Simulate calls Walk, Think and Encounters.Counter on the host. Echoes keeps a single bridge timer. Interface reads Game state directly. Probe and Flythrough run only in test builds. Editor/Release invokes Unity builds. Soil calls the isolated Burst Surface job and currently completes it synchronously. Its tile test bypasses normal movement.
+
+Campaign and Traveller are plain serializable classes. JsonUtility writes version 1, three Skyward slots, .new and .bak files. Missing fields on old saves require defaults. Location is shared. Saves contain chapter flags, an eight-record firstAct copy, personal rewards, seals, a journal and optional terrain edits. Tools/Check.cs compiles Campaign directly. Tools/chronicle.py supplies Resources/Chronicle.json and storybook renders the reference.
+
+Coop uses Netcode named messages and Unity Transport. The host validates nearby actions, runs physics and transmits JSON poses at roughly 15 Hz plus dirty campaigns. Trust is limited to a private party. The client supplies its character identifier. Risks include reliable queue growth, stale input, no revision checks and duplicate terrain transfer. Changing host location currently rebuilds every guest. Actor IDs share the client ID namespace.
+
+First repairs in order of dependency: isolate the model, preserve old saves, remove the arena clamp during travel, scope encounters and rune progress to a district, then test independent travel. Remove a legacy path only once its replacement runs. See BASELINE.md for the immediate pre-change sample.
