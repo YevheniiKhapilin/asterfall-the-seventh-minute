@@ -1,17 +1,21 @@
 # Asterfall — The Seventh Minute
+## Brief for the next prompt writer
 
-**Review for the next developer**  
-This playable Unity 6 survival RPG has a strong premise. Seven centuries pass on the islands while a girl in the falling capital strikes a bell. Gravity drives traversal, combat, and survival. Time echoes briefly restore bridges and reverse projectiles.
+**Current state.** Playable Unity 6 survival RPG prototype. C# handles gameplay and physics. Python generates and validates lore and dialogue. The campaign is much shorter than the 8–15 hour target.
 
-**What works.** Recover four of eight anchors and defeat the guardian. The game freezes a record of the party’s choices, shows a decision tree, and returns the capital in one of five states. Keep equipment and buffs. Recover four more anchors to unlock two endings per state, then keep exploring. Helping an NPC earns a buff and hidden chest clue. Betrayal earns ore. Murder ends personal quests without blocking the campaign.
+**Premise.** The capital learned to counterweight time as well as mass. Wealthy citizens bought daylight with hours taken from prisoners. A guardian meant to delay the city's fall for seven minutes has kept it falling for seven centuries. On the islands, generations pass while a girl below strikes a bell once.
 
-**Main weakness.** The 16 districts and optional hunts share layouts and objectives. The ten endings have distinct writing and lasting effects, but their final missions reuse the same three terminals. The current build falls short of the intended 8–15 hours and detailed fantasy visuals.
+**Playable today**
 
-**Best next task.** Rework Saltwind Quay and Second Harbour as a connected pair. Let Meral’s fate change the physical route to her daughter Ada. Test whether players can infer the consequence from the environment, finish without either NPC, and revisit Act I without altering the recap.
+- Switch between first and third person. Change gravity to walk on walls, glide, grapple and slam. Eight gravity powers consume stability. Time echoes restore bridges and reverse projectiles.
+- Sixteen linked witness accounts and optional hunts span two acts. Help a witness for a buff and hidden chest clue, sell evidence for ore, or kill the witness without blocking the campaign.
+- Recover four of eight anchors and defeat the guardian. The game freezes the party's choice tree and returns the capital in one of five states. Keep equipment and buffs. Four more anchors unlock two endings per state. Exploration continues afterward.
+- Offline and private four-player LAN co-op. The host owns the save. Anyone can change the story or launch teammates without friendly damage.
 
-## Engineering notes
+**Biggest gaps.** Gates still move everyone through repeated corridors. Ten written endings reuse one three-terminal mission. Original 3D outlines, crosshatching, crooked buildings and a high camera establish the [gothic ink direction](Docs/art/benchmark.png) inspired by *Don't Starve*. Seeded terrain, digging and tides are experimental and disconnected from normal play.
 
-- Open Unity 6000.3.31f1. The empty Windward scene is intentional. Start with `Assets/Scripts/Game.cs`, then `Motion.cs` for gravity, `Land.cs` for districts, and `Campaign.cs` for saves and branching.
-- Read `README.md` and `Story.md`. Edit dialogue in `Tools/chronicle.py`, regenerate the JSON, then run `python3 Tools/storybook.py`.
-- Preserve host-owned saves, individual campaign characters, unilateral story choices, and teammate gravity interactions without friendly damage.
-- Prior checks passed 3,526 campaign assertions and 12 Mac runtime checks. Four local processes synchronized. Windows and Linux compiled but need native testing. Internet invites require a linked Unity Services project and Relay testing. Current builds support offline and private LAN play.
+**Next prompt.** Connect Saltwind Quay and Second Harbour in a continuous archipelago. Require land, water and gravity routes, independent co-op travel and persistent terrain edits. Make Meral's fate visibly change the route to her daughter Ada. Test help, betrayal, neglect and death, including a run where both die. Preserve the recap on revisits. Expand to distinct dungeons, minibosses, deeper survival and ten playable finales.
+
+**Verification.** 3,526 campaign assertions and 14 Mac runtime checks passed, including regeneration of an edited terrain tile from serialized data. Four processes synchronized on one Mac. Native Windows/Linux playtests, Internet Relay and publication remain pending. MIT covers original code only. Art and story rights are reserved.
+
+[Requirements](Docs/REQUIREMENTS.md) · [Lore](Story.md) · [Milestones](PLAN.md) · [Build guide](README.md)

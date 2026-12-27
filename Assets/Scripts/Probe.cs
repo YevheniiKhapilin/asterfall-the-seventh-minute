@@ -69,6 +69,21 @@ namespace Liminal
             for(int i=0;i<3;i++)Visit("seal",i);
             Check(game.ending==9&&panel=="ending","ending reached");
             yield return null;
+            var tile=new Vector2Int(0,3);
+            LandTile(tile);
+            var mesh=chunks[tile].sharedMesh;
+            Check(mesh.vertexCount>0 && mesh.triangles.Length>0,"generated terrain geometry");
+            var cut=new EarthEdit{x=0,y=-1,z=168,radius=3.2f};
+            game.earth.Add(cut);
+            Recut(cut);
+            var modified=mesh.vertices;
+            var saved=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
+            game=saved;
+            ClearGround();
+            LandTile(tile);
+            Check(saved.earth.Count==1 && modified.SequenceEqual(chunks[tile].sharedMesh.vertices)
+                && modified.Any(v=>v.x<2 && Mathf.Abs(v.z-24)<2 && v.y< -2),"terrain cut survives reload");
+            ClearGround();
             Debug.Log("RUNTIME CHECK COMPLETE");
             Application.Quit();
         }

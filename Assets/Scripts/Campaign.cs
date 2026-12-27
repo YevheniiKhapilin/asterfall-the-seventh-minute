@@ -34,7 +34,7 @@ namespace Liminal
     [Serializable] public class Traveller
     {
         public string id;
-        public int ore, ranks, coffers, blessings, hunts, sold;
+        public int soil, ore, ranks, coffers, blessings, hunts, sold;
         public bool Has(int index) => (blessings & (1 << index)) != 0;
         public int Count(int bits)
         {
@@ -53,8 +53,15 @@ namespace Liminal
         }
     }
 
+    [Serializable] public class EarthEdit
+    {
+        public float x, y, z, radius;
+    }
+
     [Serializable] public class Campaign
     {
+        public int seed=71407;
+        public List<EarthEdit> earth=new List<EarthEdit>();
         public int version=1, age=-1, ending=-1, mission=-1, seals;
         public int location=-1; // -1 archipelago, -2 guardian, -3 returned city, -4 final mission
         public Chapter[] chapters = Enumerable.Range(0,16).Select(_=>new Chapter()).ToArray();
