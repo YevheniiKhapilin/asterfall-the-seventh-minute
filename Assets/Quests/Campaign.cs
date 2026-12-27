@@ -170,6 +170,11 @@ namespace Liminal
             if(chapters!=null)foreach(var c in chapters)if(c!=null&&c.anchor)c.tuned=7;
             version=2;Upgrade();
         }
+        static bool Meter(float x)=>x>=0&&x<=100;
+        static bool ValidPack(Traveller t)=>t!=null&&!string.IsNullOrEmpty(t.id)
+            && t.weapon>=0&&t.weapon<6&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
+            && t.ore>=0&&t.wood>=0&&t.soil>=0&&t.fruit>=0&&t.ranks>=0&&t.ranks<=10
+            && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
         static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2
             && c.tuned>=0&&c.tuned<=7&&c.evidence>=0&&c.evidence<=3&&c.dials>=0&&c.dials<64
             && Enumerable.Range(0,3).All(i=>((c.dials>>(i*2))&3)<3)
@@ -182,7 +187,7 @@ namespace Liminal
             && seals>=0&&seals<=7&&(mission>=0?age>=0:seals==0)&&(seals!=7||ending>=0)
             && mission>=-1&&mission<=1 && (location!=-2||age<0)
             && chapters?.Length==16 && chapters.All(ValidChapter)
-            && players!=null && players.All(t=>t!=null&&t.id!=null&&(!t.placed||Math.Abs(t.x)<=3010&&Math.Abs(t.z)<=3010&&Math.Abs(t.y)<=256)) && journal!=null && age>=-1 && age<5 && ending>=-1 && ending<10
+            && players!=null && players.All(t=>ValidPack(t)&&(!t.placed||Math.Abs(t.x)<=3010&&Math.Abs(t.z)<=3010&&Math.Abs(t.y)<=256)) && journal!=null && age>=-1 && age<5 && ending>=-1 && ending<10
             && (ending<0 || (age>=0 && ending==2*age+mission && seals==7))
             && location>=-4 && location<16 && (location<0 || CanEnter(location));
     }
