@@ -117,7 +117,7 @@ namespace Liminal
             }catch(Exception ex){Flash("Save error: "+ex.Message);Debug.LogError(ex);}
         }
         void Remember(Body b){
-            var p=Stats(b);var a=b.pos;
+            var p=Stats(b);var a=b.grounded&&V.Dot(b.up,U)>.98f?b.pos:b.checkpoint;
             if(Mathf.Abs(a.x)>3000||Mathf.Abs(a.z)>3000||a.y< -17||a.y>230)return;
             p.placed=true;p.x=a.x;p.y=a.y;p.z=a.z;
         }
