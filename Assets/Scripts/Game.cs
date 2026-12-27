@@ -17,7 +17,7 @@ namespace Liminal
         Material sky;
         bool playing,guest,first,announce,online,busy,needsSync;
         string panel="home",message="",code="",invite="",error="";
-        int local,slot=1,selected,pending=99,progress,choice,dialog;
+        int local,slot=1,selected,pending=99,choice,dialog;
         float expires,clock,sens=2.2f,pitch=12,elapsed;
         V heading=F,axis=U;
         Point near;
@@ -48,19 +48,21 @@ namespace Liminal
             sun.intensity=1.15f;RenderSettings.sun=sun;
             Scene(-1);
         }
-        void Scene(int where)
+        void Scene(int where,bool resume=false)
         {
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
+            ClearReach();
             if(stage){stage.gameObject.SetActive(false);Destroy(stage.gameObject);}
             stage=new GameObject("The Reach").transform;
             eddies.Clear();fields.fields.Clear();
-            echoUntil=-1;echoBridge=null;game.location=where;serial=100;progress=0;pending=99;
+            game.location=where;serial=100;pending=99;
             points.Clear();bodies.Clear();party.Clear();near=null;heading=F;axis=U;pitch=12;
             Terrain();
             if(playing&&!guest){
                 if(members.Count==0)members.Add((0,"Keeper"));
-                foreach(var m in members)AddPlayer(m.id,m.name);
-                Populate();
+                foreach(var m in members)AddPlayer(m.id,m.name,resume);
+                if(Court)Populate();
+                else{StreamGround(true);Survey();}
             }
             Refresh();
             if(playing){
@@ -69,11 +71,14 @@ namespace Liminal
                 Save();
             }
         }
-        void AddPlayer(int id,string player)
+        void AddPlayer(int id,string player,bool resume=true)
         {
             var p=game.Player(player);
             for(int j=0;j<16;j++)game.Reward(p,j);
-            Spawn(0,U*1.35f+R*(party.Count*1.25f),id,player);Rescale();
+            var start=Centre(region)+U*1.35f+R*(party.Count*1.25f);
+            if(!Court&&resume&&p.placed)start=new V(p.x,p.y,p.z);
+            Spawn(0,start,id,player);Rescale();
+            if(!Court&&!chunks.ContainsKey(Tile(start)))LandTile(Tile(start));
         }
         void Refresh()
         {
@@ -91,16 +96,23 @@ namespace Liminal
                 }catch(Exception e){error=e.Message;return;}
             }
             playing=true;panel="";clock=0;local=0;party.Clear();
-            Scene(game.location);
+            Scene(game.location,true);
             if(!guest && game.journal.Count==0 && game.Anchors(0)==0)panel="intro";
         }
         void Save()
         {
-            if(probe||guest||!playing)return;
+            if(guest||!playing)return;
             needsSync=true;
+            if(probe)return;
+            if(!Court&&pending==99)foreach(var b in party.Values)Remember(b);
             try{
                 saves.Commit(SaveFile,game);
             }catch(Exception ex){Flash("Save error: "+ex.Message);Debug.LogError(ex);}
+        }
+        void Remember(Body b){
+            var p=Stats(b);var a=b.pos;
+            if(Mathf.Abs(a.x)>3000||Mathf.Abs(a.z)>3000||a.y< -17||a.y>230)return;
+            p.placed=true;p.x=a.x;p.y=a.y;p.z=a.z;
         }
         void OnApplicationQuit(){Save();}
         void Home()
@@ -115,12 +127,24 @@ namespace Liminal
             game.Note(actor.owner+" • "+tale.npc+" / "+line);
             Refresh();Flash(line);Tone(670);Save();
         }
-        Point Nearest(Body b)=>points.Where(m=>m.Active(this)&&V.Distance(b.pos,m.pos+U)<3.15f)
-            .OrderBy(m=>V.Distance(b.pos,m.pos+U)).FirstOrDefault();
+        Point Nearest(Body b){
+            Point found=null;float best=3.15f*3.15f;
+            foreach(var m in points){
+                float d=(b.pos-m.pos-U).sqrMagnitude;
+                if(d>=best||!m.Active(this))continue;
+                best=d;found=m;
+            }
+            return found;
+        }
         void Use(Body b,string verb,int index)
         {
             var m=Nearest(b);
             if(m==null || index!=m.index || (verb!=m.action&&!(m.action=="talk"&&(verb=="give"||verb=="sell"||verb=="kill"))))return;
+            int old=context;context=m.area;
+            try{ApplyUse(b,m,verb,index);}finally{context=old;}
+        }
+        void ApplyUse(Body b,Point m,string verb,int index)
+        {
             switch(verb){
                 case "gate":case "return":
                     if(index==-2 && game.Anchors(0)<4){Flash("Recover four anchors to face the guardian");return;}
@@ -132,12 +156,13 @@ namespace Liminal
                     if(Stats(b).Forge()){Refresh();Save();Flash("Gear tempered");Tone(340);}else Flash("Need "+Stats(b).Cost+" ore or at maximum rank");
                     break;
                 case "rune":
-                    if(progress==3||quest.anchor)return;
-                    if(index==tale.sequence[progress]){progress++;Flash(progress==3?"Seal broken":"Resonance "+progress+" / 3");Tone(300+progress*150);}
-                    else {progress=0;Flash("Sequence lost • check your journal");Tone(95);}
+                    if(quest.anchor||(quest.tuned&(1<<index))!=0)return;
+                    quest.tuned|=1<<index;
+                    int count=Stats(b).Count(quest.tuned);
+                    Flash(count==3?"Seal broken":"Resonance "+count+" / 3");Tone(300+count*150);Save();
                     break;
                 case "anchor":
-                    if(progress!=3){Flash("Tune the three shrines in the recorded order");return;}
+                    if(quest.tuned!=7){Flash("Find the three shrines in any order");return;}
                     Change(verb,b,tale.proof);break;
                 case "talk":Change(verb,b,tale.plea);break;
                 case "read":Change(verb,b,tale.history);break;
@@ -178,10 +203,11 @@ namespace Liminal
             if(pending!=99){Scene(pending);return;}
             NetworkTick();
             breeze.volume=Mathf.MoveTowards(breeze.volume,Tempest?.79f:.22f,Time.deltaTime);
-            if(echoBridge)echoBridge.gameObject.SetActive(clock<echoUntil);
+            Track();
             if(me==null)return;
             near=Nearest(me);
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
+            if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
             if(Input.GetKeyDown(KeyCode.J)){panel=panel=="journal"?"":"journal";return;}
             if(panel!=""){
                 if(!guest)me.input=new Order{aim=eye.transform.forward};
@@ -199,9 +225,14 @@ namespace Liminal
             int wheel=Math.Sign(Input.mouseScrollDelta.y);
             if(Input.GetKey(KeyCode.LeftAlt))selected=(selected+wheel+8)%8;
             else zoomGoal=Mathf.Clamp(zoomGoal-Input.mouseScrollDelta.y*1.35f,2.4f,23);
-            var o=new Order{aim=eye.transform.forward,move=heading*Input.GetAxisRaw("Vertical")+V.Cross(axis,heading)*Input.GetAxisRaw("Horizontal"),
+            V aim=eye.transform.forward;
+            if(!first&&Physics.Raycast(eye.transform.position,aim,out var look,zoom+48)&&look.rigidbody!=me.rb){
+                V toward=look.point-me.pos-me.up*.52f;
+                if(V.Dot(toward,aim)>.1f)aim=toward.normalized;
+            }
+            var o=new Order{aim=aim,move=heading*Input.GetAxisRaw("Vertical")+V.Cross(axis,heading)*Input.GetAxisRaw("Horizontal"),
                 glide=Input.GetKey(KeyCode.Space),fast=Input.GetKey(KeyCode.LeftShift),option=selected};
-            o.key=Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
+            o.key=Input.GetKeyDown(KeyCode.Z)?10:Input.GetKeyDown(KeyCode.X)?11:Input.GetKeyDown(KeyCode.H)?12:Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
                 Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.LeftControl)||Input.GetKeyDown(KeyCode.C)?5:
                 Input.GetKeyDown(KeyCode.Q)?8:Input.GetMouseButton(0)?6:Input.GetMouseButton(1)?7:0;
             me.input=o;

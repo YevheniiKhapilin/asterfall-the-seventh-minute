@@ -7,8 +7,8 @@ namespace Liminal
 {
     public partial class Game
     {
-        Transform echoBridge;
-        float echoUntil;
+        Transform echoBridge=>district?spans[region]:null;
+        float echoUntil=>district?echoes[region]:0;
         string Reaction(int i)
         {
             Chapter other=game.chapters[i^8];
@@ -20,14 +20,15 @@ namespace Liminal
         void RestoreSpan()
         {
             if(!echoBridge)return;
-            echoUntil=clock+12;
+            echoes[region]=clock+12;
             echoBridge.gameObject.SetActive(true);
             Spark(echoBridge.position,Mint,20);Tone(600);Flash("Echo restored   /   twelve seconds");
         }
         void Shift(Body b)
         {
             if(b.stable<=18||b.hook>0)return;
-            if(district){RestoreSpan();b.stable-=18;b.hook=.8f;}
+            int at=Area(b.pos);
+            if(at>=0){int old=context;context=at;RestoreSpan();context=old;b.stable-=18;b.hook=.8f;}
             else if(region==-2||region==-4){
                 foreach(var t in bodies.Values)if(t.live&&t.kind==5){t.enemyShot=false;t.rb.linearVelocity*=-1;}
                 b.stable-=18;b.hook=2;
@@ -36,7 +37,8 @@ namespace Liminal
         void WindField(Body b,float dt)
         {
             if(!district || b.kind==5 || b.stun>0)return;
-            if(Mathf.Abs(b.pos.z-27)>5||Mathf.Abs(b.pos.x)>10)return;
+            V delta=b.pos-Centre(region);
+            if(Mathf.Abs(delta.z-27)>5||Mathf.Abs(delta.x)>10)return;
             V pull=region%4==0?R:region%4==1?-R:region%4==2?U:-U;
             float force=region%4==2?18:9;
             if(b.human&&b.grounded)force*=.4f;

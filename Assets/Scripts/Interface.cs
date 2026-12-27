@@ -73,16 +73,53 @@ namespace Liminal
             Text(x,y+548,370,76,busy?"Opening connection…":error,15,Light);
             Text(w-384,h-57,352,28,"01    /    THE WINDWARD ISLES",15,Pale,true,true);
         }
-        string Chord=>string.Join("    /    ",tale.sequence.Select(i=>new[]{"I","II","III"}[i]));
+        string Chord=>"Any order";
+        void Chart(float x,float y){
+            Text(x,y+81,586,40,"N   /   THE WINDWARD REACH       •       100 m per ring",15,Gold,true);
+            float mx=x+272,my=y+374;
+            const float scale=.65f;
+            for(int i=1;i<=4;i++)for(int j=0;j<90;j++){
+                float angle=j*Mathf.PI/45;
+                Fill(mx+Mathf.Sin(angle)*i*65,my+Mathf.Cos(angle)*i*65,2,2,Rock);
+            }
+            Fill(mx-260,my,520,1,Blue);Fill(mx,my-260,1,520,Blue);
+            for(int i=-1;i<CountSites;i++){
+                V a=Centre(i);
+                float left=mx+a.x*scale,top=my-a.z*scale;
+                string label=i<0?"H":(i+1).ToString();
+                if(Button(left-16,top-15,32,label,waypoint==i,30))waypoint=i;
+            }
+            foreach(var b in party.Values){
+                V a=b.pos*scale;
+                Fill(mx+Mathf.Clamp(a.x,-260,260)-5,my-Mathf.Clamp(a.z,-260,260)-5,10,10,b==me?Red:Mint);
+            }
+            Text(x+573,y+80,420,39,"SELECT A BEARING",15,Mint,true);
+            for(int i=0;i<CountSites;i++){
+                V d=Centre(i)-me.pos;
+                if(Button(x+573,y+122+30*i,423,(i+1)+"    "+book.tales[i].place+"    /    "+(int)d.magnitude+" m"+(game.chapters[i].anchor?"   •":" "),i==waypoint,27))waypoint=i;
+            }
+            Text(x+573,y+610,438,37,"H   Recall to hearth        M   Close chart",15,Dim);
+        }
+        void Bearing(){
+            if(Court)return;
+            if(waypoint>=CountSites)waypoint=0;
+            V d=Centre(waypoint)-me.pos;
+            if(d.magnitude<11)return;
+            float a=V.SignedAngle(V.ProjectOnPlane(heading,U),V.ProjectOnPlane(d,U),U);
+            string name=waypoint<0?"Hearth":book.tales[waypoint].place;
+            Fill(cx-148,23,296,36,Deep,.82f);
+            Text(cx-144,23,288,36,(a< -12?"<   ":"")+name+"   "+(int)d.magnitude+" m"+(a>12?"   >":""),16,Gold,true,true);
+            Fill(cx-3+Mathf.Clamp(a,-90,90)*1.5f,56,6,6,Mint);
+        }
         string Objective()
         {
             if(region==-2)return "Break the guardian • reflect its fire with Lens";
             if(region==-4)return game.ending<0?fate.order+"  •  "+Stats(me).Count(game.seals)+" / 3":fate.name+"  •  Return to the city";
             if(district){
-                if(!quest.anchor)return progress<3?"Tune the shrines    "+Chord+"     ("+progress+"/3)":"Claim the record beyond the third shrine";
+                if(!quest.anchor)return progress<3?"Tune the shrines in any order   ("+progress+"/3)":"Claim the record between the north flags";
                 if(!quest.dead&&quest.resolution==0)return "Bring the record back to "+tale.npc;
                 if(quest.resolution==1&&!quest.chest)return tale.secret;
-                return quest.hunted?"Return through the gold ring":"Optional hunt  /  "+tale.hunt;
+                return quest.hunted?"M   Chart another destination":"Optional hunt  /  "+tale.hunt;
             }
             if(game.ending>=0)return fate.name+"   /   Free exploration";
             int n=game.Anchors(city?1:0);
@@ -91,6 +128,7 @@ namespace Liminal
         }
         void Hud()
         {
+            Bearing();
             var p=Stats(me);
             foreach(var m in points){
                 if(!m.model.activeSelf)continue;
@@ -100,7 +138,7 @@ namespace Liminal
                 if(q.z<.3f)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
                 string label=m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
-                if(m.action=="rune"&&tale.sequence.Take(progress).Contains(m.index))label+="   tuned";
+                if(m.action=="rune"&&(game.chapters[m.area].tuned&(1<<m.index))!=0)label+="   tuned";
                 float size=Mathf.Clamp(label.Length*8+23,42,224);
                 Fill(x-size/2,y,size,24,Deep,.78f);Text(x-size/2,y,size,24,label,14,m==near?Gold:Pale,true,true);
             }
@@ -109,7 +147,7 @@ namespace Liminal
                 V q=eye.WorldToScreenPoint(b.pos+U*(b.kind==3?4:b.kind==2?2.45f:1.55f));
                 if(q.z<.3f||q.z>35)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
-                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":tale.hunt,16,Pale,true,true);
+                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":book.tales[Math.Max(0,Area(b.pos))].hunt,16,Pale,true,true);
                 Bar(x-46,y,92,b.hp/(float)b.limit,b.human?Mint:Red);
             }
             Fill(24,22,445,83,Deep,.89f);
@@ -121,12 +159,12 @@ namespace Liminal
             Fill(25,h-101,265,76,Deep,.9f);
             Text(41,h-98,239,35,"Vitality   "+me.hp+" / "+me.limit,19,Pale,true);
             Bar(42,h-59,228,me.hp/(float)me.limit,Red);
-            Text(42,h-51,230,24,"Ore  "+p.ore+"      Gear  "+p.ranks+"      Coffers  "+p.Count(p.coffers),14,Dim);
+            Text(42,h-51,230,24,"Ore  "+p.ore+"    Gear  "+p.ranks+"    Soil  "+p.soil,14,Dim);
             Fill(cx-160,h-92,320,66,Deep,.92f);
             Text(cx-154,h-88,308,33,"Q   /   "+powers[selected]+(me.cast>0?"     "+me.cast.ToString("0.0"):""),21,Gold,true,true);
             for(int j=0;j<8;j++) Fill(cx-135+j*34,h-46,29,4,j==selected?Gold:Rock);
             Fill(w-280,h-74,254,48,Deep,.85f);
-            Text(w-278,h-74,250,48,"J   Journal      TAB   Controls",16,Pale,true,true);
+            Text(w-278,h-74,250,48,"M   Map    J   Log    Tab   Help",16,Pale,true,true);
             Fill(cx-8,cy,17,2,Pale);Fill(cx,cy-8,2,17,Pale);
             if(district){
                 Text(w-248,106,223,40,"Current   /   "+tale.wind,16,Pale,true,true);
@@ -153,9 +191,10 @@ namespace Liminal
             float x=cx-510,y=cy-322;
             Fill(x-38,y-24,1096,692,Deep,.975f);
             Fill(x,y+74,1018,1,Rock);
-            string title=panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
+            string title=panel=="map"?"The tide chart":panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
             Text(x,y,940,57,title,37,Pale,true);
             if(Button(x+947,y+6,72,"ESC",false,39)){if(panel=="waiting")Home();else panel="";return;}
+            if(panel=="map"){Chart(x,y);return;}
             if(panel=="tree"){TreeView(x,y);return;}
             if(panel=="journal"){Journal(x,y);return;}
             if(panel=="waiting"){Text(x,y+100,930,90,"Receiving the host's world…");return;}
@@ -174,7 +213,7 @@ namespace Liminal
                 return;
             }
             if(panel=="intro"||panel=="help"){
-                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Find the quay through the left-hand gates.":"The shrines remember an order. Read the journal, touch each numeral, and recover the record. A witness can decipher it to reveal a coffer. Look for an optional sentinel on a side island.",21,Light);
+                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. Press T near the floating forge to reveal its bridge.",21,Light);
                 string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";
@@ -201,6 +240,12 @@ namespace Liminal
                 return;
             }
             if(quest.dead){panel="";return;}
+            if(panel=="sell"){
+                Text(x,y+130,987,146,"Hand the evidence to the fleet? "+tale.npc+" will lose the record. Your party will forfeit the blessing and the coffer.",24);
+                if(Button(x,y+515,380,"Sell for six ore")){SendUse("sell",dialog);panel="";}
+                if(Button(x+400,y+515,380,"Keep the record",true))panel="talk";
+                return;
+            }
             if(panel=="kill"){
                 Text(x,y+130,987,146,"Kill "+tale.npc+"? Their voice and unfinished personal quest will be lost to every player. The anchors will still work.",24);
                 if(Button(x,y+515,380,"Kill "+tale.npc)){SendUse("kill",dialog);panel="";}
@@ -213,7 +258,7 @@ namespace Liminal
             if(Reaction(region)!="")Text(x,y+456,986,76,Reaction(region),17,Mint);
             if(quest.anchor&&quest.resolution==0){
                 if(Button(x,y+408,481,"Return the record • "+tale.buff,true))SendUse("give",dialog);
-                if(Button(x+498,y+408,463,"Sell to the fleet • 6 ore"))SendUse("sell",dialog);
+                if(Button(x+498,y+408,463,"Sell to the fleet • 6 ore"))panel="sell";
             }
             if(Button(x,y+535,350,"Leave"))panel="";
             if(Button(x+705,y+535,256,"Draw your blade"))panel="kill";
@@ -254,7 +299,7 @@ namespace Liminal
                 string info=c.chest?"Coffer claimed":c.resolution==1?t.secret:c.dead?"The anchor still responds to the shrines.":c.spoken?t.plea:"Speak to "+t.npc+".";
                 Text(5,top,960,36,(i+1)+"    "+t.place+"   /   "+t.npc+"   •   "+status,19,district&&i==region?Gold:Mint,true);
                 Text(5,top+33,960,46,info,16);
-                Text(5,top+78,950,30,(c.anchor?"Anchor secured":"Order   "+string.Join("   ",t.sequence.Select(j=>new[]{"I","II","III"}[j])))+"      /      "+(c.hunted?"Vanquished  ":"Optional  ")+t.hunt,15,Dim);
+                Text(5,top+78,950,30,(c.anchor?"Anchor secured":"Shrines    "+p.Count(c.tuned)+" / 3")+"      /      "+(c.hunted?"Vanquished  ":"Optional  ")+t.hunt,15,Dim);
                 Fill(0,top+110,962,1,Blue);
             }
             GUI.EndScrollView();

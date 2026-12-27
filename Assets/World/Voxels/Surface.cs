@@ -33,7 +33,17 @@ namespace Archipelago
             float2 q=p+new float2(seed%6123,seed%2189);
             float rolling=noise.snoise(q*.011f)*7+noise.snoise(q*.033f)*2.1f+noise.snoise(q*.15f)*.41f;
             float shape=math.smoothstep(radius,radius+42,d);
-            return math.lerp(-.04f,math.max(-12,rolling-3.1f),shape);
+            float h=math.lerp(-.04f,math.max(-12,rolling-3.1f),shape);
+            // The old post road bends around a tidal channel between the two quays.
+            if(p.y>23 && p.y<335 && d>radius){
+                float x=math.max(0,p.y-168)*37/164;
+                float shore=math.smoothstep(radius,radius+14,d);
+                float river=1-math.smoothstep(7,15,math.abs(p.x-x-12));
+                float road=1-math.smoothstep(3,14,math.abs(p.x-x+9));
+                h=math.lerp(h,-8,river*shore);
+                h=math.lerp(h,-.04f,road*shore);
+            }
+            return h;
         }
         void Edge(int at,int step,float3 along,ref float3 sum,ref int count){
             float a=field[at],b=field[at+step];

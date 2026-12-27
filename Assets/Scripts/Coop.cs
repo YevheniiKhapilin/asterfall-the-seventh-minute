@@ -28,7 +28,8 @@ namespace Liminal
     {
         public Campaign campaign;
         public Pose[] poses;
-        public int location,runes;
+        public int location;
+        public float[] bridges;
         public float clock, echo;
     }
     public partial class Game
@@ -123,7 +124,7 @@ namespace Liminal
         {
             if(!online)return;
             if(guest){lost=true;return;}
-            if(party.TryGetValue((int)id,out var b)){Vanish(b);party.Remove((int)id);bodies.Remove((int)id);Destroy(b.rb.gameObject);Rescale();Save();}
+            if(party.TryGetValue((int)id,out var b)){if(!Court)Remember(b);Vanish(b);party.Remove((int)id);bodies.Remove((int)id);Destroy(b.rb.gameObject);Rescale();Save();}
         }
         void StopNet()
         {
@@ -166,22 +167,33 @@ namespace Liminal
             r.ReadValueSafe(out string json);
             var s=JsonUtility.FromJson<Sync>(json);
             int old=game.age,previous=game.ending;
-            bool rebuild=me==null||s.location!=region;
-            if(s.campaign!=null)game=s.campaign;
+            bool arena=s.location==-2||s.location==-4;
+            int localPlace=game.location;
+            bool rebuild=me==null||((arena||Court)&&s.location!=localPlace)||(s.campaign!=null&&s.campaign.age!=old);
+            int edits=game.earth.Count;
+            if(s.campaign!=null){
+                game=s.campaign;
+                if(!rebuild){
+                    game.location=localPlace;
+                    for(int i=edits;i<game.earth.Count;i++)Recut(game.earth[i]);
+                }
+            }
             if(rebuild){
                 if(s.campaign==null)return;
                 announce=old<0&&game.age>=0; Scene(s.location);
             }
             if(previous<0&&game.ending>=0)panel="ending";
-            progress=s.runes;clock=s.clock;echoUntil=s.echo;
+            clock=s.clock;if(s.bridges!=null)echoes=s.bridges;
             foreach(var b in bodies.Values.ToArray()){
                 if(!s.poses.Any(p=>p.id==b.id)){bodies.Remove(b.id);party.Remove(b.id);Destroy(b.rb.gameObject);}
             }
             foreach(var p in s.poses){
                 if(!bodies.TryGetValue(p.id,out var b))b=Spawn(p.kind,p.p,p.id,p.owner);
+                if((b.pos-p.p).sqrMagnitude>400)b.rb.position=p.p;
                 b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
+            if(!Court&&me!=null&&rebuild){StreamGround(true);Survey();}
             if(s.campaign!=null){
                 Refresh();
                 if(game.journal.Count>0 && !rebuild)Flash(game.journal.Last());
@@ -200,7 +212,7 @@ namespace Liminal
             if(heartbeat<.067f||party.Count<2)return;
             heartbeat=0;
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
-            var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,runes=progress,
+            var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
                 poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
                     max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,attack=b.attack,cast=b.cast}).ToArray()};
             var data=JsonUtility.ToJson(s);

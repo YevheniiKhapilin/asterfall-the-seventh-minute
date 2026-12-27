@@ -26,11 +26,11 @@ namespace Liminal
         Vector2Int Tile(V v)=>new Vector2Int(Mathf.FloorToInt(v.x/Surface.Span),Mathf.FloorToInt(v.z/Surface.Span));
         void ClearGround(){
             foreach(var m in chunks.Values)if(m&&m.sharedMesh)Destroy(m.sharedMesh);
-            chunks.Clear();requested.Clear();
+            chunks.Clear();requested.Clear();sea=null;
         }
         void Water(){
             if(!water)water=new Material(Resources.Load<Shader>("Sea"));
-            sea=Shape(stage,U*tide,new V(1500,.02f,1500),Bark);
+            sea=Shape(stage,U*tide,new V(6800,.02f,6800),Bark);
             sea.GetComponent<MeshRenderer>().sharedMaterial=water;
         }
         void LandTile(Vector2Int key)
@@ -110,7 +110,7 @@ namespace Liminal
         {
             if(b.wait>0||!Aim(b,13,out var hit,.09f)||hit.collider.name!="Landscape")return;
             var p=hit.point+hit.normal*(add?1.1f:-1.1f);
-            if(p.y< -16||p.y>8||points.Exists(m=>(m.pos-p).sqrMagnitude<35)||add&&System.Linq.Enumerable.Any(party.Values,t=>(t.pos-p).sqrMagnitude<20)){
+            if(Area(p)>=0&&(Centre(Area(p))-p).sqrMagnitude<39*39 || p.sqrMagnitude<22*22 || p.y< -16||p.y>8||points.Exists(m=>(m.pos-p).sqrMagnitude<35)||add&&System.Linq.Enumerable.Any(party.Values,t=>(t.pos-p).sqrMagnitude<20)){
                 Flash("Keep anchors, structures and travellers clear");return;
             }
             var who=Stats(b);

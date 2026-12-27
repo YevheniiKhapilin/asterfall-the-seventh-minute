@@ -27,7 +27,7 @@ namespace Liminal
         public Rigidbody rb;
         public RigHandle render;
         public Transform art;
-        public int id,hp,limit,kind,mode;
+        public int home,id,hp,limit,kind,mode;
         public string owner;
         public Order input=new Order();
         public V pos=>rb.position;
@@ -118,7 +118,7 @@ namespace Liminal
         {
             if(id<0)id=serial++;
             var t=Group("Body "+id,pos);
-            var b=new Body{id=id,kind=kind,owner=owner,checkpoint=pos,nextPos=pos};
+            var b=new Body{home=region,id=id,kind=kind,owner=owner,checkpoint=pos,nextPos=pos};
             bodies.Add(id,b);
             var rb=b.rb=t.gameObject.AddComponent<Rigidbody>();
             rb.useGravity=false;rb.freezeRotation=true;rb.isKinematic=guest;
@@ -166,13 +166,15 @@ namespace Liminal
         {
             if(guest)return;
             if(district){
+                V site=Centre(region);
                 for(int i=0;i<3;i++){
-                    Spawn(1,Node(i)+U*3-F*2);
-                    Spawn(4,Node(i)+R*2+U*2);
-                    if(city)Spawn(1,Node(i)+U*3+F*3);
+                    Spawn(1,site+Node(i)+U*3-F*2);
+                    Spawn(4,site+Node(i)+R*2+U*2);
+                    if(city)Spawn(1,site+Node(i)+U*3+F*3);
                 }
-                if(!quest.hunted) Spawn(2,new V(-19,3,28)).mode=region%4;
-                Spawn(4,R*2+U);
+                if(!quest.hunted) Spawn(2,site+Den+U*3).mode=region%4;
+                Spawn(4,site+R*2+U);
+                if(region>=8&&Legacy(region)==2)Spawn(1,site-F*23+U*3);
             }else if(region==-2 || region==-4){
                 if(region==-2) Spawn(3,F*16+U*4);
                 else for(int i=0;i<6;i++)Spawn(1,new V(i*4-10,3,10+i%2*6));
@@ -194,7 +196,11 @@ namespace Liminal
             Spark(b.pos,b.human?Red:Gold,8);
             if(b.hp>0)return;
             if(b.human){Restore(b);return;}
-            if(b.kind==2){Change("hunt",me,tale.hunt+" silenced.  +3 ore");}
+            if(b.kind==2&&b.home>=0){
+                int old=context;context=b.home;
+                Change("hunt",party.Values.OrderBy(p=>(b.pos-p.pos).sqrMagnitude).First(),tale.hunt+" silenced.  +3 ore");
+                context=old;
+            }
             if(b.kind==3 && game.Wake()){
                 game.Note(age.name+" • "+age.intro);pending=-3; Save();announce=true;
             }

@@ -25,7 +25,7 @@ namespace Liminal
         }
         void Visit(string label,int i,string command=null)
         {
-            var m=points.First(a=>a.action==label&&a.index==i);
+            var m=points.First(a=>a.area==region&&a.action==label&&a.index==i);
             me.rb.position=m.pos+U;Use(me,command??label,i);
         }
         IEnumerator RuntimeCheck()

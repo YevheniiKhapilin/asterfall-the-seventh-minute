@@ -14,7 +14,7 @@ namespace Liminal
         {
             if(!flying)return;
             float a=flight*Mathf.PI*2;
-            var target=F*(region==0?flight*36:5)+U*1.6f;
+            var target=Centre(region)+F*(region==0?flight*36:5)+U*1.6f;
             eye.transform.position=target+R*Mathf.Sin(a)*8+U*(5+2*Mathf.Sin(a))-F*9;
             eye.transform.LookAt(target);
         }

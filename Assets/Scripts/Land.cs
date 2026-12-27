@@ -10,7 +10,7 @@ namespace Liminal
     {
         public V pos;
         public string action,label;
-        public int index;
+        public int index,area;
         public GameObject model;
         public bool Active(Game g)
         {
@@ -36,7 +36,7 @@ namespace Liminal
         readonly Dictionary<PrimitiveType,Mesh> meshes=new Dictionary<PrimitiveType,Mesh>();
         System.Random random;
         string hue;
-        int region=>game.location;
+        int region=>context==99?game.location:context;
         bool district=>region>=0;
         bool city=>region==-3 || region>=8 || region==-4;
         Tale tale=>district?book.tales[region]:null;
@@ -126,7 +126,7 @@ namespace Liminal
         }
         Point Mark(string action,int id,V p,string label,string color)
         {
-            var root=Group(label,p); var m=new Point{action=action,index=id,pos=p,label=label,model=root.gameObject};points.Add(m);
+            var root=Group(label,p); var m=new Point{action=action,index=id,area=region,pos=root.position,label=label,model=root.gameObject};points.Add(m);
             if(action=="talk"){ var rig=new Rig(this,root,color); rig.root.localPosition=U;rig.root.Rotate(0,180,0);}
             else if(action=="open"){
                 Shape(root,U*.45f,new V(1.3f,.9f,.85f),Ink);
@@ -150,6 +150,7 @@ namespace Liminal
             RenderSettings.fogColor=Dye("CEBB90");
             sky.SetColor("_Mist",RenderSettings.fogColor);
             sky.SetColor("_Zenith",Dye("535059"));
+            if(playing&&!Court){OpenReach();return;}
             for(int i=0;i<52;i++){
                 float a=i*2.39996f;
                 V v=(R*Mathf.Sin(a)+F*Mathf.Cos(a))*Dice(61,155)+U*Dice(-32,16)+F*18;
@@ -160,7 +161,7 @@ namespace Liminal
             }
             NewSky();
             if(region==-1 || region==-3) Hub();
-            else if(district) Vault();
+
             else Arena();
         }
         void Hub()
@@ -189,47 +190,6 @@ namespace Liminal
             }
             for(int j=0;j<7;j++)Tower(new V(j*4-12,-6,26+Mathf.Abs(j-3)),9+Mathf.Abs(3-j)*3);
             Hoop(stage,F*26+U*11,8,hue,44);
-        }
-        V Node(int i){
-            float turn=region%8;
-            float x=i==1?-2-turn*.34f:Mathf.Sin((i+1)*(turn+1))*(3+turn*.42f);
-            float rise=turn%3==0?1:turn%3==1?3:2;
-            return new V(x,i==1?rise:0,14+i*13);
-        }
-        void Vault()
-        {
-            Island(O,17,14);House(new V(8,0,9),-27,1.08f);
-            Mark("return",region<8?-1:-3,-F*5,"Return to hub",Gold);
-            Mark("talk",region,R*-3+F*3,tale.npc,hue);
-            Mark("read",region,R*4+F*3,"Archive",Light);
-            V last=F*5;
-            for(int i=0;i<3;i++){
-                V p=Node(i);Island(p,11,10,i!=1);Decorate(p-R*4+F,i-1);Compass(p,2.45f);
-                if((region+i)%3!=0)Bridge(last,p);
-                else {
-                    echoBridge=Box((last+p)*.5f-U*.19f,new V(3,.4f,(p-last).magnitude+.3f),Mint,true);
-                    echoBridge.rotation=Quaternion.LookRotation(p-last);
-                    echoBridge.gameObject.SetActive(false);
-                }
-                Mark("rune",i,p,new[]{"I","II","III"}[i],new[]{Gold,Mint,Red}[i]);
-                Tower(p+R*4.6f,6+i*1.6f,true);
-                if(i==1)Box(p+U*5+R*2,new V(5,.4f,7),Rock,true);
-                last=p;
-            }
-            V end=F*54;
-            Island(end,19,15);Bridge(last,end);
-            Mark("anchor",region,end,"Recover "+tale.record,hue);
-            Mark("return",region<8?-1:-3,end+F*5,"Return to hub",Gold);
-            for(int i=-1;i<=1;i+=2){
-                V wall=end+R*i*6;
-                Box(wall+U*2,new V(3,4,.65f),Rock,true);
-                if((region%2==0?-1:1)==i){
-                    Box(wall+U*2.8f-F*.38f,new V(1.1f,2.5f,.14f),"ED823B");
-                    Mark("open",region,wall+F*2,"Hidden coffer",Gold);
-                }
-            }
-            Island(F*28-R*19,15,16,false);Bridge(Node(1),F*28-R*19);
-            Hoop(stage,F*34-R*19+U*4,4,Red);
         }
         void Arena()
         {

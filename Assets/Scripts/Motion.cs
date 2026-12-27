@@ -26,10 +26,12 @@ namespace Liminal
                 fields.fields.Remove(eddies[i].field);eddies.RemoveAt(i);
             }
             foreach(var b in bodies.Values.ToArray()){
+                context=99;
                 if(b.removed)continue;
                 b.wait-=dt;b.cast-=dt;b.boost-=dt;b.stun-=dt;b.attack-=dt;b.protect-=dt;b.drift-=dt;b.hook-=dt;
                 var rb=b.rb;
-                if(b.pos.y < -15 || b.pos.y>64 || Mathf.Abs(b.pos.x)>50 || b.pos.z>86 || b.pos.z< -30){
+                if(Court?(b.pos.y < -15||b.pos.y>64||Mathf.Abs(b.pos.x)>50||b.pos.z>86||b.pos.z< -30):
+                    (b.pos.y< -22||b.pos.y>240||Mathf.Abs(b.pos.x)>3000||Mathf.Abs(b.pos.z)>3000)){
                     if(b.human)Restore(b);
                     else if(b.foe){
                         if(b.stun>0)Damage(b,4000);
@@ -38,6 +40,7 @@ namespace Liminal
                     else Vanish(b);
                     continue;
                 }
+                context=b.human?Area(b.pos):b.home;
                 fields.Apply(b);
                 WindField(b,dt);
                 if(b.human)Walk(b,dt);
@@ -50,6 +53,7 @@ namespace Liminal
                 if(b.stun>0)rb.AddForce(b.force,ForceMode.Acceleration);
                 if(city && (game.age==0||game.age==4) && Tempest && b.kind!=5)
                     rb.AddForce(game.age==0?R*8:U*(9+8*Mathf.Sin(clock*2)),ForceMode.Acceleration);
+                context=99;
             }
         }
         void Walk(Body b,float dt)
@@ -73,8 +77,13 @@ namespace Liminal
                 rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
             }
             if(o.glide && !b.grounded && V.Dot(v,up)<-3)rb.AddForce(up*(-3-V.Dot(v,up)),ForceMode.VelocityChange);
-            if(b.stun<=0)rb.AddForce(-up*b.gravity.magnitude,ForceMode.Acceleration);
-            bool shelter=points.Any(x=>x.action!="rune"&&V.Distance(x.pos,b.pos)<4);
+            if(!Court&&b.pos.y<tide+.7f&&b.pos.y>tide-3.5f&&b.stun<=0&&b.gravity.sqrMagnitude>0){
+                float lift=Mathf.Clamp((tide+.42f-b.pos.y)*32-v.y*8,-18,70);
+                rb.AddForce(U*(lift+(o.glide?11:0)),ForceMode.Acceleration);
+                b.grounded=false;
+            }else if(b.stun<=0)rb.AddForce(-up*b.gravity.magnitude,ForceMode.Acceleration);
+            bool shelter=false;
+            foreach(var m in points)if(m.action!="rune"&&(m.pos-b.pos).sqrMagnitude<16){shelter=true;break;}
             var decay=(city&&game.age==3?14:10)*(1-.22f*p.Bonus(1));
             b.stable=Mathf.Clamp(b.stable+dt*(Tempest&&!shelter&&game.ending!=7?-decay:shelter?26:9),0,100);
             if(shelter && Time.time-b.hitAt>5 || game.ending==4){
@@ -142,7 +151,13 @@ namespace Liminal
         void Act(Body b,int key,int option)
         {
             var p=Stats(b);V dir=b.input.aim.normalized;
+            if(!Court&&key==12){
+                b.checkpoint=U*1.35f+R*(b.id%4)*1.25f;
+                if(!chunks.ContainsKey(Tile(b.checkpoint)))LandTile(Tile(b.checkpoint));
+                Restore(b);return;
+            }
             if(dir.sqrMagnitude<.5f)return;
+            if(!Court&&(key==10||key==11)){Dig(b,key==11);return;}
             float range=game.ending==5?50:34;
             bool found=Aim(b,range,out var hit);
             V focus=found?hit.point:b.pos+dir*11;

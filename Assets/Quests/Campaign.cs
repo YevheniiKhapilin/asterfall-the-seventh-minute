@@ -27,6 +27,7 @@ namespace Liminal
     [Serializable] public class Chapter
     {
         public bool spoken, dead, anchor, hunted, chest, read;
+        public int tuned;
         public int resolution; // 0 unresolved, 1 delivered, 2 sold
         public string killer, decisionBy;
     }
@@ -34,6 +35,8 @@ namespace Liminal
     [Serializable] public class Traveller
     {
         public string id;
+        public bool placed;
+        public float x,y,z;
         public int soil, ore, ranks, coffers, blessings, hunts, sold;
         public bool Has(int index) => (blessings & (1 << index)) != 0;
         public int Count(int bits)
@@ -62,7 +65,7 @@ namespace Liminal
     {
         public int seed=71407;
         public List<EarthEdit> earth=new List<EarthEdit>();
-        public int version=1, age=-1, ending=-1, mission=-1, seals;
+        public int version=2, age=-1, ending=-1, mission=-1, seals;
         public int location=-1; // -1 archipelago, -2 guardian, -3 returned city, -4 final mission
         public Chapter[] chapters = Enumerable.Range(0,16).Select(_=>new Chapter()).ToArray();
         public Chapter[] firstAct;
@@ -140,8 +143,20 @@ namespace Liminal
             if(c.resolution==2 && (p.sold&flag)==0){p.sold|=flag;p.ore+=6;}
             if(c.chest && (p.coffers&flag)==0){p.coffers|=flag;p.ore+=2;}
         }
-        public bool Valid() => version==1 && chapters?.Length==16 && chapters.All(c=>c!=null)
-            && players!=null && journal!=null && age>=-1 && age<5 && ending>=-1 && ending<10
+        public void Upgrade()
+        {
+            if(version!=1)return;
+            if(seed==0)seed=71407;
+            earth ??=new List<EarthEdit>();
+            if(chapters!=null)foreach(var c in chapters)if(c!=null&&c.anchor)c.tuned=7;
+            version=2;
+        }
+        public bool Valid() => version==2 && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
+            && (age<0 || firstAct?.Length==8&&firstAct.All(c=>c!=null))
+            && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
+            && mission>=-1&&mission<=1 && (location!=-2||age<0)
+            && chapters?.Length==16 && chapters.All(c=>c!=null)
+            && players!=null && players.All(t=>t!=null&&t.id!=null&&(!t.placed||Math.Abs(t.x)<=3010&&Math.Abs(t.z)<=3010&&Math.Abs(t.y)<=256)) && journal!=null && age>=-1 && age<5 && ending>=-1 && ending<10
             && (ending<0 || (age>=0 && ending==2*age+mission && seals==7))
             && location>=-4 && location<16 && (location<0 || CanEnter(location));
     }

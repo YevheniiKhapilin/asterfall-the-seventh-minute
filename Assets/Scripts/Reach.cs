@@ -1,0 +1,172 @@
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+using V=UnityEngine.Vector3;
+
+namespace Liminal
+{
+    public partial class Game
+    {
+        int context=99;
+        bool Court=>game.location==-2||game.location==-4;
+        int Shore=>game.age<0?-1:-3;
+        int CountSites=>game.age<0?8:16;
+        int progress=>district?Stats(me).Count(quest.tuned):0;
+        readonly Transform[] spans=new Transform[16],sites=new Transform[16];
+        readonly bool[] residents=new bool[16];
+        float[] echoes=new float[16];
+        float survey;
+        int waypoint=0;
+        int Area(V p){
+            if(Court)return game.location;
+            for(int i=0;i<CountSites;i++){
+                V a=Centre(i)-p;
+                if(a.x*a.x+a.z*a.z<62*62)return i;
+            }
+            return Shore;
+        }
+        void ClearReach(){
+            ClearGround();
+            Array.Clear(spans,0,16);Array.Clear(sites,0,16);
+            Array.Clear(residents,0,16);Array.Clear(echoes,0,16);
+            survey=0;context=99;
+        }
+        void Track(){
+            if(Court||me==null)return;
+            int at=Area(me.pos);
+            if(at!=game.location){
+                game.location=at;
+                hue=city?age.color:district?tale.color:Mint;
+                Flash(Place);
+                if(panel=="talk"||panel=="read"||panel=="kill"||panel=="sell")panel="";
+            }
+            StreamGround();
+            for(int i=0;i<CountSites;i++)if(spans[i]&&spans[i].gameObject.activeSelf!=(clock<echoes[i]))
+                spans[i].gameObject.SetActive(clock<echoes[i]);
+            if(clock>=survey){survey=clock+.24f;Survey();}
+        }
+        void Survey(){
+            for(int i=0;i<CountSites;i++){
+                float d=float.MaxValue;
+                foreach(var b in party.Values)d=Mathf.Min(d,(b.pos-Centre(i)).sqrMagnitude);
+                if(d<112*112&&!sites[i])BuildSite(i);
+                if(sites[i]&&sites[i].gameObject.activeSelf!=(d<134*134))sites[i].gameObject.SetActive(d<134*134);
+                if(guest)continue;
+                if(d<62*62&&!residents[i]){
+                    context=i;Populate();context=99;residents[i]=true;
+                }
+                if(d>90*90&&residents[i]){
+                    foreach(var b in new List<Body>(bodies.Values)){
+                        if(b.human||b.home!=i)continue;
+                        bodies.Remove(b.id);Destroy(b.rb.gameObject);
+                    }
+                    residents[i]=false;
+                }
+            }
+        }
+        void OpenReach(){
+            RenderSettings.fogDensity=.0125f;
+            Water();
+            var old=hue;
+            context=Shore;
+            Compass(O,5);
+            Mark("forge",0,R*-5+F*2,"Temper gear",Gold);
+            if(game.age<0)Mark("gate",-2,F*9,"Guardian",Gold);
+            else{
+                NewSky();
+                if(game.mission<0)for(int j=0;j<2;j++)Mark("choice",j,new V(j*8-4,0,7),age.fates[j].name,age.color);
+                else if(game.ending<0)Mark("gate",-4,R*5+F*5,fate.name,age.color);
+            }
+            House(new V(-10,0,7),25,1.15f);
+            Tree(new V(8,0,6),1.2f);Tree(new V(-9,0,-5),.9f);
+            foreach(int sign in new[]{1,-1}){
+                Tower(new V(sign*5,0,13),12,true);
+                Shape(stage,new V(sign*5,6,11.67f),new V(1.7f,5,.13f),Red);
+            }
+            Hoop(stage,F*13+U*11,5.3f,Gold,38);
+            for(int i=0;i<CountSites;i++){
+                hue=book.tales[i].color;
+                Tower(Centre(i)+F*12,18+i%4*3,true);
+                var a=Centre(i)+R*23;
+                var field=new Gravity.Volume{centre=a+U*6,radius=6,Priority=3,vector=U*-7};
+                switch(i%4){
+                    case 1:field.shape=Gravity.Geometry.Still;break;
+                    case 2:field.shape=Gravity.Geometry.Planet;field.strength=8;break;
+                    case 3:field.shape=Gravity.Geometry.Cylinder;field.strength=10;break;
+                }
+                fields.fields.Add(field);
+            }
+            context=99;hue=old;
+            if(district)BuildSite(region);
+        }
+        V Node(int i){
+            float a=region*.83f+i*2.0943951f;
+            return (R*Mathf.Cos(a)+F*Mathf.Sin(a))*(18+region%5);
+        }
+        V Den=>new V(-26,0,21);
+        void BuildSite(int id){
+            if(sites[id])return;
+            var world=stage;string old=hue;context=id;
+            stage=sites[id]=Group(book.tales[id].place,Centre(id),world);
+            random=new System.Random(game.seed+id*173);
+            hue=tale.color;
+            var home=new V(-3,0,3);
+            House(new V(8,0,8),-25,1.1f);
+            Tree(new V(-9,0,6),1.15f);Tree(new V(12,0,-8),.8f);
+            Compass(O,4);
+            Mark("talk",id,home,tale.npc,hue);
+            Mark("read",id,R*4+F*3,"Archive",Light);
+            for(int j=0;j<3;j++){
+                V p=Node(j);
+                Decorate(p+p.normalized*4,j-1);
+                Mark("rune",j,p,new[]{"I","II","III"}[j],new[]{Gold,Mint,Red}[j]);
+                Tower(p+V.Cross(U,p.normalized)*4,5+j*2,true);
+            }
+            V end=F*31;
+            Mark("anchor",id,end,"Recover "+tale.record,hue);
+            for(int sign=-1;sign<=1;sign+=2){
+                V wall=end+R*sign*6;
+                Box(wall+U*2,new V(3,4,.65f),Rock,true);
+                if((id%2==0?-1:1)==sign){
+                    Box(wall+U*2.8f-F*.38f,new V(1.1f,2.5f,.14f),"ED823B");
+                    Mark("open",id,wall+F*2,"Hidden coffer",Gold);
+                }
+            }
+            Hoop(stage,Den+U*5,5,Red);
+            V start=R*23,top=start+F*17+U*6;
+            var span=spans[id]=Box((start+top)*.5f-U*.18f,new V(3,.38f,(top-start).magnitude+.4f),Mint,true);
+            span.localRotation=Quaternion.LookRotation(top-start);span.gameObject.SetActive(false);
+            Island(top,8,7,false);
+            Mark("forge",id,top,"Sky forge",Gold);
+            for(int j=0;j<3;j++)Hoop(stage,start+U*(2+j*3),2+j*.25f,Mint);
+            if(id>=8)Inheritance(id);
+            stage=world;context=99;hue=old;
+            foreach(var m in points)if(m.area==id)m.model.SetActive(m.Active(this));
+        }
+        int Legacy(int id){
+            var c=game.firstAct[id-8];
+            return c.dead?3:c.resolution;
+        }
+        void Inheritance(int id){
+            int legacy=Legacy(id);
+            for(int j=0;j<7;j++){
+                V q=-F*(36-j*4);
+                if(legacy==3){
+                    V p=q+R*(j%2==0?2:-2);
+                    Box(p+U*.52f,new V(3,1,3),Rock,true).Rotate(0,0,j%2==0?11:-11);
+                    Carve(stage,p+U*2,new V(1,4,1),Bark,4).Rotate(0,0,-20);
+                }else if(legacy==2){
+                    int side=j%2==0?1:-1;
+                    Box(q+R*side*1.6f+U*1.5f,new V(6,3,.6f),Bark,true);
+                    Box(q+R*side*3+U*3,new V(1,4,.1f),Red);
+                }else if(legacy==1){
+                    Box(q-U*.09f,new V(6,.3f,3.98f),Bark,true);
+                    for(int sign=-1;sign<=1;sign+=2){
+                        Box(q+R*3*sign+U*1.4f,new V(.25f,3,.25f),Ink,true);
+                        Gem(stage,q+R*3*sign+U*3,.52f,Gold);
+                    }
+                }else Hoop(stage,q+U*2,2.5f,Mint);
+            }
+        }
+    }
+}
