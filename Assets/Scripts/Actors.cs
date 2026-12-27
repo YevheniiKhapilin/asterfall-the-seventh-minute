@@ -50,15 +50,26 @@ namespace Liminal
                 root=g.Group("Wayfarer",O,parent);
                 legs=g.Group("Step",O,root);arms=g.Group("Guard",U*.38f,root);
                 g.Shape(root,U*.14f,new V(.58f,.73f,.37f),Ink);
-                g.Carve(root,U*.61f,new V(.85f,.81f,.81f),cloak,1);
+                g.Carve(root,U*.69f,new V(.96f,.99f,.94f),Soot,1);
+                g.Carve(root,U*.69f+F*.2f,new V(.82f,.86f,.79f),Bone,1);
+                for(int s=-1;s<=1;s+=2){
+                    g.Carve(root,U*.75f+F*.539f+R*s*.155f,new V(.174f,.22f,.13f),Soot,1);
+                    g.Carve(root,U*.78f+F*.601f+R*s*.14f,new V(.057f,.085f,.057f),Light,1,true);
+                    g.Stroke(root,U*.65f-F*.28f,U*.91f-F*.61f+R*s*.43f,.16f,cloak,2);
+                }
+                g.Carve(root,U*1.04f,new V(1.34f,.13f,1.21f),Soot,6).Rotate(0,0,-12);
+                g.Carve(root,U*1.25f+R*.064f,new V(.83f,.72f,.79f),Soot,2).Rotate(0,0,-17);
+                g.Carve(root,U*1.13f,new V(.87f,.11f,.86f),cloak,6).Rotate(0,0,-12);
+                g.Stroke(root,U*1.31f+R*.17f,U*1.69f+R*.58f,.11f,Bone,2);
+                g.Stroke(root,U*1.42f+R*.31f,U*1.92f+R*.32f,.11f,Bone,2);
                 g.Carve(root,U*.37f,new V(.97f,.28f,.79f),Gold,2);
                 g.Carve(root,-U*.1f,new V(.84f,.72f,.68f),Ink,2);
                 for(int sign=-1;sign<=1;sign+=2){
                     g.Carve(root,R*.396f*sign+U*.72f,new V(.11f,.47f,.14f),Gold,0).Rotate(0,0,-sign*21);
                     g.Carve(root,R*.394f*sign+U*.32f,new V(.36f,.32f,.64f),Rock,1);
                 }
-                g.Shape(root,U*.61f+F*.28f,new V(.49f,.31f,.28f),Ink);
-                g.Shape(root,U*.62f+F*.41f,new V(.33f,.042f,.05f),Gold,PrimitiveType.Cube,false,true);
+                
+                
                 g.Shape(root,U*.37f,new V(.76f,.19f,.54f),cloak);
                 g.Shape(root,U*-.13f,new V(.63f,.12f,.45f),Gold);
                 g.Gem(root,U*.17f-F*.22f,.13f,Mint);
@@ -118,7 +129,12 @@ namespace Liminal
                 b.limit=Mathf.RoundToInt((kind==1?65:kind==2?280:1100)*danger*(city?1.55f:1));
                 rb.mass=size;
                 var color=kind==1?Red:kind==2?Gold:Mint;
-                Shape(art,O,V.one*1.25f,Ink).Rotate(45,0,45);
+                Carve(art,O,new V(1.5f,1.8f,1.45f),Soot,1);
+                for(int s=-1;s<=1;s+=2){
+                    Stroke(art,U*.46f+R*s*.32f,U*1.3f+R*s*.91f,.24f,Bone,2);
+                    Stroke(art,U*.89f+R*s*.62f,U*1.48f+R*s*.52f,.14f,Bone,2);
+                    Carve(art,U*.18f+R*s*.26f+F*.59f,new V(.3f,.48f,.21f),Bone,1,true);
+                }
                 Gem(art,F*.88f,.41f,color);
                 int n=kind*2+2;
                 for(int i=0;i<n;i++){

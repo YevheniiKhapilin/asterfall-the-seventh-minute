@@ -8,7 +8,7 @@ namespace Liminal
 {
     public partial class Game
     {
-        const string Deep="0B1628",Pale="FFF4DB",Dim="ADBFCC",Blue="20344B";
+        const string Deep="211B1B",Pale="F8E3B6",Dim="CDBE9D",Blue="443630";
         float w,h,cx,cy,uiScale;
         Vector2 scroll,diary;
         int journalTab;
@@ -175,7 +175,7 @@ namespace Liminal
             }
             if(panel=="intro"||panel=="help"){
                 Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Find the quay through the left-hand gates.":"The shrines remember an order. Read the journal, touch each numeral, and recover the record. A witness can decipher it to reveal a coffer. Look for an optional sentinel on a side island.",21,Light);
-                string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    Switch first / third person","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
+                string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";
                 return;

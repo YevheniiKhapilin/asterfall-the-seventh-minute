@@ -1,28 +1,101 @@
-Shader "Aster/Stone" {
- Properties { _Color ("Color", Color)=(1,1,1,1) _Glow ("Glow",Float)=0 }
- SubShader {
- Tags {"RenderType"="Opaque"}
+Shader "Aster/Etched" {
+Properties {
+ _Color("Wash", Color)=(1,1,1,1)
+ _Glow("Luminous ink",Float)=0
+ _Pen("Pen width",Float)=1
+ _Gust("Sway",Float)=0
+ _Hide("Obstruction",Float)=0
+}
+SubShader {
+ Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+ HLSLINCLUDE
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+ CBUFFER_START(UnityPerMaterial)
+ float4 _Color;
+ float _Glow, _Pen, _Gust, _Hide;
+ CBUFFER_END
+ float _SkyLight;
+ struct Input { float4 vertex:POSITION; float3 normal:NORMAL; };
+ struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; float fog:TEXCOORD2;};
+ float hash(float2 u){float3 p=frac(u.xyx*.1031);p+=dot(p,p.yzx+33.33);return frac((p.x+p.y)*p.z);}
+ float valueNoise(float2 p){
+   float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);
+   return lerp(lerp(hash(i),hash(i+float2(1,0)),f.x),lerp(hash(i+float2(0,1)),hash(i+1),f.x),f.y);
+ }
+ Out Main(Input i){
+    Out o;
+    float3 p=TransformObjectToWorld(i.vertex.xyz);
+    p.x+=_Gust*(.52+i.vertex.y)*sin(p.x*.44+p.z*.29+_Time.y*1.52);
+    o.p=p;o.pos=TransformWorldToHClip(p);o.n=TransformObjectToWorldNormal(i.normal);
+    o.fog=ComputeFogFactor(o.pos.z);
+    return o;
+ }
+ Out Outline(Input v) {
+    Out o=Main(v);
+    float3 outward=TransformObjectToWorldDir(v.vertex.xyz);
+    float2 dir=mul((float3x3)UNITY_MATRIX_V,outward).xy;
+    float width=(1.68+.46*sin(dot(o.p,float3(3.2,5.1,7.1))))*_Pen;
+    o.pos.xy+=width*2*dir*min(o.pos.w,22.0)/_ScreenParams.xy;
+    return o;
+ }
+ half4 Edge(Out i):SV_Target {
+    clip(_Pen-.01);clip(hash(i.pos.xy)-_Hide);
+    return half4(MixFog(half3(.078,.059,.084),i.fog),1);
+ }
+ half4 Ink(Out i):SV_Target {
+    float grit=hash(i.pos.xy);
+    clip(grit-_Hide);
+    half3 n=normalize(i.n);
+    Light l=GetMainLight(TransformWorldToShadowCoord(i.p));
+    float nd=dot(n,l.direction);
+    float2 u=i.p.xz+i.p.y*float2(.42,.91);
+    float blot=valueNoise(u*.93)+.32*valueNoise(u*4.12);
+    float key=(nd*.6+.42)*(.3+.7*l.shadowAttenuation)+.18*(blot-.65);
+    float shade=.56+.25*smoothstep(.22,.255,key)+.24*smoothstep(.60,.62,key);
+    float2 q=i.pos.xy+.72*sin(i.pos.yx*.073);
+    float hatch=step(.73,frac((q.x+q.y*.87)*.127))*(1-smoothstep(.2,.52,key));
+    hatch+=step(.84,frac((q.x-q.y*.62)*.146))*(1-smoothstep(.12,.25,key));
+    float rim=abs(dot(n,normalize(_WorldSpaceCameraPos-i.p)));
+    float3 col=(_Color.rgb*(shade+blot*.13-.075)+float3(.018,.012,.038))*(1-.23*hatch);
+    col*=lerp(float3(.51,.45,.69),float3(1,.967,.875),saturate(_SkyLight));
+    col*=.52+.48*smoothstep(.05,.21,rim);
+    col=lerp(col,_Color.rgb*1.14,_Glow);
+    col=MixFog(col,i.fog)+(grit-.5)*.064;
+    return half4(col,1);
+ }
+ ENDHLSL
  Pass {
- Tags {"LightMode"="ForwardBase"}
- CGPROGRAM
- #pragma vertex vert
- #pragma fragment frag
- #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
- #pragma multi_compile_fog
- #include "UnityCG.cginc"
- #include "AutoLight.cginc"
- struct v2f {float4 pos:SV_POSITION;float3 normal:TEXCOORD0;float3 world:TEXCOORD1;SHADOW_COORDS(2) UNITY_FOG_COORDS(3)};
- float4 _Color;float _Glow;
- v2f vert(appdata_base v){v2f o;o.pos=UnityObjectToClipPos(v.vertex);o.world=mul(unity_ObjectToWorld,v.vertex).xyz;o.normal=UnityObjectToWorldNormal(v.normal);TRANSFER_SHADOW(o);UNITY_TRANSFER_FOG(o,o.pos);return o;}
- fixed4 frag(v2f i):SV_Target{
- float3 n=normalize(i.normal);float3 view=normalize(_WorldSpaceCameraPos-i.world);
- float light=saturate(dot(n,_WorldSpaceLightPos0.xyz)*.6+.42)*(.3+.7*SHADOW_ATTENUATION(i));
- float rim=pow(1-saturate(dot(n,view)),4);
- float grain=sin(i.world.y*5+sin(i.world.x*2)+sin(i.world.z*4))*.023;
- float3 col=_Color.rgb*(float3(.39,.46,.62)+float3(.88,.76,.53)*light+grain+_Glow)+rim*float3(.15,.16,.19);
- fixed4 c=fixed4(col,1);UNITY_APPLY_FOG(i.fogCoord,c);return c;}
- ENDCG
+  Name "OuterInk" Tags {"LightMode"="SRPDefaultUnlit"}
+  Cull Front ZWrite Off
+  HLSLPROGRAM
+  #pragma vertex Outline
+  #pragma fragment Edge
+  #pragma multi_compile_fog
+  ENDHLSL
  }
- UsePass "Legacy Shaders/VertexLit/SHADOWCASTER"
+ Pass {
+  Name "Pigment" Tags {"LightMode"="UniversalForward"}
+  HLSLPROGRAM
+  #pragma vertex Main
+  #pragma fragment Ink
+  #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+  #pragma multi_compile_fog
+  ENDHLSL
  }
+ Pass {
+  Name "ShadowCaster" Tags {"LightMode"="ShadowCaster"}
+  ZWrite On ColorMask 0
+  HLSLPROGRAM
+  #pragma vertex Shadow
+  #pragma fragment ShadowCol
+  float3 _LightDirection;
+  float4 Shadow(Input v):SV_POSITION{
+    float3 p=TransformObjectToWorld(v.vertex.xyz);
+    return TransformWorldToHClip(ApplyShadowBias(p,TransformObjectToWorldNormal(v.normal),_LightDirection));
+  }
+  half4 ShadowCol():SV_Target{return 0;}
+  ENDHLSL
+ }
+}
 }

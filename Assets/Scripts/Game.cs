@@ -43,7 +43,7 @@ namespace Liminal
             sky=new Material(Resources.Load<Shader>("Sky"));RenderSettings.skybox=sky;
             var sun=new GameObject("Evening").AddComponent<Light>();
             sun.type=LightType.Directional;sun.shadows=LightShadows.Soft;
-            sun.transform.rotation=Quaternion.Euler(43,-31,0);
+            sun.transform.rotation=Quaternion.Euler(22,-41,0);Shader.SetGlobalFloat("_SkyLight",1);
             sun.intensity=1.15f;RenderSettings.sun=sun;
             Scene(-1);
         }
@@ -188,11 +188,9 @@ namespace Liminal
                 if(!guest)me.input=new Order{aim=eye.transform.forward};
                 return;
             }
-            axis=V.Slerp(axis,me.up,1-Mathf.Exp(-9*Time.deltaTime));
-            if(axis.sqrMagnitude<.1f)axis=me.up;
-            axis.Normalize();
-            heading=V.ProjectOnPlane(heading,axis).normalized;
-            if(heading.sqrMagnitude<.1f)heading=V.Cross(axis,Mathf.Abs(V.Dot(axis,R))>.9f?F:R);
+            V nextUp=V.RotateTowards(axis,me.up,3.8f*Time.deltaTime,0).normalized;
+            heading=Quaternion.FromToRotation(axis,nextUp)*heading;
+            axis=nextUp;
             heading=Quaternion.AngleAxis(Input.GetAxisRaw("Mouse X")*sens,axis)*heading;
             pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-83,83);
             if(Input.GetKeyDown(KeyCode.V))first=!first;
@@ -200,7 +198,8 @@ namespace Liminal
             if(Input.GetKeyDown(KeyCode.Tab))panel="help";
             for(int i=0;i<8;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))selected=i;
             int wheel=Math.Sign(Input.mouseScrollDelta.y);
-            selected=(selected+wheel+8)%8;
+            if(Input.GetKey(KeyCode.LeftAlt))selected=(selected+wheel+8)%8;
+            else zoomGoal=Mathf.Clamp(zoomGoal-Input.mouseScrollDelta.y*1.35f,2.4f,23);
             var o=new Order{aim=eye.transform.forward,move=heading*Input.GetAxisRaw("Vertical")+V.Cross(axis,heading)*Input.GetAxisRaw("Horizontal"),
                 glide=Input.GetKey(KeyCode.Space),fast=Input.GetKey(KeyCode.LeftShift),option=selected};
             o.key=Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
@@ -224,17 +223,7 @@ namespace Liminal
                 b.render?.Animate(b,first&&me==b);
                 if(b.foe){b.art.localRotation=Quaternion.Euler(0,0,Time.time*(b.kind==3?24:67));}
             }
-            var facing=Quaternion.LookRotation(heading,axis)*Quaternion.Euler(pitch,0,0);
-            V anchor=me.rb.transform.position+axis*.52f;
-            V back=facing*new V(.61f,.52f,-4.7f);
-            var view=anchor;
-            if(!first){
-                var hits=Physics.SphereCastAll(anchor,.18f,back.normalized,back.magnitude);
-                float size=back.magnitude;
-                foreach(var h in hits)if(h.rigidbody!=me.rb)size=Mathf.Min(size,Mathf.Max(.08f,h.distance-.13f));
-                view+=back.normalized*size;
-            }
-            eye.transform.SetPositionAndRotation(view,facing);
+            Follow();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
 #endif

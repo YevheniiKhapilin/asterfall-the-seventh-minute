@@ -29,7 +29,7 @@ namespace Liminal
     public partial class Game : MonoBehaviour
     {
         static readonly V U=V.up,R=V.right,F=V.forward,O=V.zero;
-        const string Gold="FFC262",Ink="19243E",Light="FFE4B6",Mint="61E6D0",Red="ED6358",Rock="445772";
+        const string Gold="E5AA44",Ink="29212A",Light="E8D5A6",Mint="BA8CE2",Red="AB493A",Rock="75634F";
         Transform stage;
         readonly List<Point> points=new List<Point>();
         readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();
@@ -51,7 +51,11 @@ namespace Liminal
             var key=color+(lit?"!":"");
             if(!paints.TryGetValue(key,out var m)){
                 m=new Material(Resources.Load<Shader>("Stone"));
-                m.color=Dye(color);m.SetFloat("_Glow",lit?.8f:0);paints.Add(key,m);
+                m.color=Dye(color);
+                if(color==Moss || color=="615C43" || color=="383B32")m.SetFloat("_Gust",.09f);
+                if(color=="51948A"||color=="63789A")m.color=Dye("AF995E");
+                if(color=="82CDA3")m.color=Dye(Moss);
+                if(color=="315067"||color=="36425D"||color=="465678")m.color=Dye(Thatch);m.SetFloat("_Glow",lit?.8f:0);paints.Add(key,m);
             }
             return m;
         }
@@ -85,17 +89,6 @@ namespace Liminal
                 var t=Shape(root,center+(U*Mathf.Cos(a)+R*Mathf.Sin(a))*radius,
                     new V(radius*6.4f/sides,.09f,.12f),color,PrimitiveType.Cube,false,true);
                 t.localRotation=Quaternion.Euler(0,0,-a*Mathf.Rad2Deg);
-            }
-        }
-        void Tree(V p,float size)
-        {
-            var root=Group("Wind pine",p); root.localScale=V.one*size;
-            Shape(root,U*1.35f,new V(.26f,2.7f,.28f),"633F43").Rotate(1,0,-9);
-            for(int i=0;i<7;i++){
-                var a=i*2.39f; V dir=R*Mathf.Cos(a)+F*Mathf.Sin(a);
-                var b=Carve(root,U*(1.9f+.25f*i)+dir*(1.25f-i*.145f)+R*.32f,
-                    new V(2.1f-i*.074f,1.22f,2.1f),i>4?"FFB858":i>1?"DF6A40":"AD4443",3);
-                b.Rotate(Dice(-14,14),a*57,Dice(-16,16));
             }
         }
         void Island(V p,float width,float depth,bool trees=true)
@@ -153,10 +146,10 @@ namespace Liminal
             random=new System.Random(23071+region*731+Math.Max(0,game.age));
             hue=city?age.color:district?tale.color:Mint;
             RenderSettings.fog=true; RenderSettings.fogMode=FogMode.ExponentialSquared;
-            RenderSettings.fogDensity=.008f;
-            RenderSettings.fogColor=Color.Lerp(Dye("FFD6B3"),Dye(hue),.26f);
+            RenderSettings.fogDensity=.014f;
+            RenderSettings.fogColor=Dye("CEBB90");
             sky.SetColor("_Mist",RenderSettings.fogColor);
-            sky.SetColor("_Zenith",Color.Lerp(Dye("173054"),Dye(hue),.17f));
+            sky.SetColor("_Zenith",Dye("535059"));
             for(int i=0;i<52;i++){
                 float a=i*2.39996f;
                 V v=(R*Mathf.Sin(a)+F*Mathf.Cos(a))*Dice(61,155)+U*Dice(-32,16)+F*18;
@@ -205,7 +198,7 @@ namespace Liminal
         }
         void Vault()
         {
-            Island(O,17,14);
+            Island(O,17,14);House(new V(8,0,9),-27,1.08f);
             Mark("return",region<8?-1:-3,-F*5,"Return to hub",Gold);
             Mark("talk",region,R*-3+F*3,tale.npc,hue);
             Mark("read",region,R*4+F*3,"Archive",Light);

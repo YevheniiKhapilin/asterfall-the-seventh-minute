@@ -20,12 +20,12 @@ Shader "Aster/Evening" {
  float3 sky=lerp(_Mist,_Zenith,saturate(pow(abs(d.y)*1.32,.56)));
  float2 uv=d.xz/(abs(d.y)+.08)*2+_Time.y*.012;
  float v=noise(uv)*.6+noise(uv*2.7)*.29+noise(uv*6)*.11;
- sky=lerp(sky,float3(1,.83,.68),smoothstep(.54,.71,v)*.38);
+ sky=lerp(sky,float3(.88,.77,.59),smoothstep(.54,.71,v)*.38);
  float q=length(d-normalize(float3(.45,.32,1)));
  sky+=float3(1,.63,.3)*(.24*exp(-q*3)+.82*(1-smoothstep(.087,.091,q))+.65*exp(-abs(q-.145)*390));
  float2 st=d.xz/(.12+abs(d.y))*175;
  sky+=step(.997,hash(floor(st)))*(1-smoothstep(.05,.29,length(frac(st)-.5)))*saturate(d.y*3);
- return float4(sky,1);}
+ return float4(sky+.052*(hash(i.pos.xy)-.5),1);}
  ENDCG
  }
  }
