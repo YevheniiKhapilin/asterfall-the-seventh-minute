@@ -1,0 +1,115 @@
+using UnityEngine;
+using System;
+using System.Linq;
+using System.Collections;
+using System.IO;
+namespace Liminal
+{
+    public partial class Game
+    {
+        bool probe;
+#if ASTER_QA || UNITY_EDITOR
+        string folder;
+        IEnumerator Capture(string label)
+        {
+            yield return new WaitForSecondsRealtime(.42f);
+            yield return new WaitForEndOfFrame();
+            var tex=ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Path.Combine(folder,label+".png"),tex.EncodeToPNG()); Destroy(tex);
+            Debug.Log("PROBE "+label+" / "+Place+" / "+bodies.Count);
+        }
+        void Check(bool result,string name)
+        {
+            if(!result){Debug.LogError("FAILED "+name);Application.Quit(2);throw new Exception(name);}
+            Debug.Log("PASS "+name);
+        }
+        void Visit(string label,int i,string command=null)
+        {
+            var m=points.First(a=>a.action==label&&a.index==i);
+            me.rb.position=m.pos+U;Use(me,command??label,i);
+        }
+        IEnumerator RuntimeCheck()
+        {
+            playing=true;game=new Campaign();Scene(-1);panel="";
+            yield return new WaitForSecondsRealtime(.32f);
+            Check(me.grounded,"player grounded");
+            me.input.aim=F;Act(me,1,0);yield return new WaitForFixedUpdate();yield return new WaitForFixedUpdate();Check(me.rb.linearVelocity.y>5,"jump impulse");
+            Scene(0);
+            me.input.aim=F;Act(me,9,0);
+            Check(echoBridge.gameObject.activeSelf,"echo span");
+            Visit("talk",0);
+            foreach(int i in tale.sequence)Visit("rune",i);
+            Visit("anchor",0);
+            Check(quest.anchor&&progress==3,"rune record");
+            Visit("talk",0,"give");
+            Visit("open",0);int ore=Stats(me).ore;
+            Check(quest.chest&&ore==2&&Stats(me).Has(0),"quest, buff and coffer");
+            Visit("open",0);
+            Check(Stats(me).ore==ore,"no double reward");
+            for(int j=1;j<4;j++)game.Change(j,"anchor","Keeper");
+            Scene(-2);
+            var boss=bodies.Values.First(b=>b.kind==3);
+            me.input.aim=(boss.pos-me.pos).normalized;
+            Act(me,8,7);
+            Check(boss.hp<boss.limit,"gravity damage");
+            Damage(boss,10000);
+            yield return null;
+            yield return null;
+            Check(region==-3 && panel=="tree" && game.firstAct.Length==8,"guardian to tree");
+            panel="";
+            game.Change(0,"kill","Keeper");
+            Check(!game.firstAct[0].dead && game.chapters[0].dead,"immutable recap");
+            var snapshot=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
+            Check(snapshot.Valid()&&snapshot.players[0].ore==ore,"Unity save round trip");
+            for(int j=8;j<12;j++)game.Change(j,"anchor","Keeper");
+            Visit("choice",1);
+            yield return null;yield return null;
+            Check(region==-4,"second act");
+            foreach(var t in bodies.Values.Where(b=>b.foe).ToArray())Damage(t,9999);
+            for(int i=0;i<3;i++)Visit("seal",i);
+            Check(game.ending==9&&panel=="ending","ending reached");
+            yield return null;
+            Debug.Log("RUNTIME CHECK COMPLETE");
+            Application.Quit();
+        }
+        IEnumerator Start()
+        {
+            var args=Environment.GetCommandLineArgs();
+            if(args.Contains("-aster-bench")){yield return Benchmark();yield break;}
+            if(!args.Contains("-aster-probe"))yield break;
+            probe=true;
+            if(args.Contains("-quest-test")){yield return RuntimeCheck();yield break;}
+            folder=Path.Combine(Application.temporaryCachePath,"AsterfallTest");
+            Directory.CreateDirectory(folder);
+            Debug.Log("PROBE DIR "+folder);
+            if(args.Contains("-crewHost")||args.Contains("-crewGuest")){
+                Connect(args.Contains("-crewGuest"),true);
+                yield return new WaitForSecondsRealtime(args.Contains("-crewGuest")?8:7);
+                Debug.Log("PROBE sync "+party.Count+" / local "+local+" / "+region+" / "+error);
+                if(!guest && party.Count>1)Scene(1);
+                yield return new WaitForSecondsRealtime(args.Contains("-crewGuest")?2:7);
+                Debug.Log("PROBE party "+party.Count+" / "+error);
+                Application.Quit();yield break;
+            }
+            yield return Capture("title");
+            playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
+            Scene(0);yield return Capture("quay");
+            panel="talk";yield return Capture("talk");
+            for(int j=0;j<16;j++){
+                if(j==8){game.Wake();announce=true;Scene(-3);yield return Capture("tree");panel="";yield return Capture("city");}
+                Scene(j);
+                game.Change(j,"anchor","Keeper");
+                game.Change(j,"talk","Keeper");
+                if(j%2==0)game.Change(j,"give","Keeper");
+                if(j%5==1)game.Change(j,"kill","Keeper");
+                Refresh();yield return null;
+                if(j==7){Scene(-2);yield return Capture("guardian");}
+            }
+            game.Begin(0);Scene(-4);
+            for(int j=0;j<3;j++)game.Seal(j);panel="ending";
+            yield return Capture("fate");
+            Debug.Log("PROBE COMPLETE"); Application.Quit();
+        }
+#endif
+    }
+}

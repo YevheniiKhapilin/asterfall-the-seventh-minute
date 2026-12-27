@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Liminal
+{
+    [Serializable] public class Chronicle
+    {
+        public Tale[] tales;
+        public Age[] ages;
+    }
+    [Serializable] public class Tale
+    {
+        public string place, npc, title, hunt, record, plea, proof, thanks, betrayed, secret, buff, history, wind, color;
+        public int[] sequence; public string[] echo;
+    }
+    [Serializable] public class Age
+    {
+        public string name, condition, intro, color;
+        public Fate[] fates;
+    }
+    [Serializable] public class Fate
+    {
+        public string name, order, story, effect, price;
+    }
+
+    [Serializable] public class Chapter
+    {
+        public bool spoken, dead, anchor, hunted, chest, read;
+        public int resolution; // 0 unresolved, 1 delivered, 2 sold
+        public string killer, decisionBy;
+    }
+
+    [Serializable] public class Traveller
+    {
+        public string id;
+        public int ore, ranks, coffers, blessings, hunts, sold;
+        public bool Has(int index) => (blessings & (1 << index)) != 0;
+        public int Count(int bits)
+        {
+            int n=0;
+            for(;bits>0;bits>>=1) n+=bits&1;
+            return n;
+        }
+        public int Bonus(int kind) => (Has(kind)?1:0)+(Has(kind+8)?1:0);
+        public int Life => 100 + Bonus(0)*25 + ranks*4;
+        public float Power => 1 + ranks*.08f + Count(coffers)*.035f;
+        public int Cost => 3+ranks;
+        public bool Forge()
+        {
+            if(ore < Cost || ranks>=10) return false;
+            ore-=Cost; ranks++; return true;
+        }
+    }
+
+    [Serializable] public class Campaign
+    {
+        public int version=1, age=-1, ending=-1, mission=-1, seals;
+        public int location=-1; // -1 archipelago, -2 guardian, -3 returned city, -4 final mission
+        public Chapter[] chapters = Enumerable.Range(0,16).Select(_=>new Chapter()).ToArray();
+        public Chapter[] firstAct;
+        public List<Traveller> players = new List<Traveller>();
+        public List<string> journal = new List<string>();
+        public Traveller Player(string id)
+        {
+            var p=players.Find(t=>t.id==id);
+            if(p==null){p=new Traveller{id=id};players.Add(p);}
+            return p;
+        }
+        public void Note(string line)
+        {
+            journal.Add(line);
+            if(journal.Count>36) journal.RemoveAt(0);
+        }
+        public int Anchors(int act) => chapters.Skip(8*act).Take(8).Count(c=>c.anchor);
+        public int Forecast()
+        {
+            var first=chapters.Take(8);
+            if(first.Count(c=>c.dead)>=3) return 0;
+            if(first.Count(c=>c.resolution==2)>=2) return 1;
+            if(first.Count(c=>c.resolution==1)>=3) return 2;
+            if(first.Count(c=>c.hunted)>=2) return 3;
+            return 4;
+        }
+        public bool CanEnter(int i) => i>=0 && i<16 && (i<8 || age>=0);
+        public bool Wake()
+        {
+            if(age>=0 || Anchors(0)<4) return false;
+            firstAct=chapters.Take(8).Select(c=>new Chapter{spoken=c.spoken,dead=c.dead,anchor=c.anchor,hunted=c.hunted,chest=c.chest,read=c.read,resolution=c.resolution,killer=c.killer,decisionBy=c.decisionBy}).ToArray();
+            age=Forecast(); location=-3; return true;
+        }
+        public bool Begin(int i)
+        {
+            if(age<0 || Anchors(1)<4 || mission!=-1 || ending!=-1 || i<0 || i>1) return false;
+            mission=i; location=-4; return true;
+        }
+        public bool Seal(int i)
+        {
+            if(mission<0 || ending>=0 || location!=-4 || i<0 || i>2 || (seals&(1<<i))!=0) return false;
+            seals|=1<<i;
+            if(seals==7) ending=2*age+mission;
+            return true;
+        }
+        public bool Change(int i,string action,string who)
+        {
+            if(!CanEnter(i)) return false;
+            Chapter c=chapters[i];
+            switch(action)
+            {
+                case "talk": if(c.dead||c.spoken) return false; c.spoken=true; break;
+                case "anchor": if(c.anchor) return false; c.anchor=true; break;
+                case "hunt": if(c.hunted) return false; c.hunted=true; break;
+                case "read": if(c.read) return false; c.read=true; break;
+                case "kill": if(c.dead) return false; c.dead=true; c.killer=who; break;
+                case "give":
+                case "sell":
+                    if(!c.anchor || !c.spoken || c.dead || c.resolution!=0) return false;
+                    c.resolution=action=="give"?1:2; c.decisionBy=who; break;
+                case "open":
+                    if(c.chest||c.resolution!=1) return false;
+                    c.chest=true; break;
+                default: return false;
+            }
+            foreach(var p in players) Reward(p,i);
+            return true;
+        }
+        // A returning party member catches up on the same unique grants after a disconnect.
+        public void Reward(Traveller p,int i)
+        {
+            Chapter c=chapters[i]; int flag=1<<i;
+            if(c.hunted && (p.hunts&flag)==0){p.hunts|=flag;p.ore+=3;}
+            if(c.resolution==1) p.blessings|=flag;
+            if(c.resolution==2 && (p.sold&flag)==0){p.sold|=flag;p.ore+=6;}
+            if(c.chest && (p.coffers&flag)==0){p.coffers|=flag;p.ore+=2;}
+        }
+        public bool Valid() => version==1 && chapters?.Length==16 && chapters.All(c=>c!=null)
+            && players!=null && journal!=null && age>=-1 && age<5 && ending>=-1 && ending<10
+            && (ending<0 || (age>=0 && ending==2*age+mission && seals==7))
+            && location>=-4 && location<16 && (location<0 || CanEnter(location));
+    }
+}

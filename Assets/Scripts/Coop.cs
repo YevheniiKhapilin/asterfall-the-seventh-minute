@@ -1,0 +1,213 @@
+using System;
+using System.Linq;
+using System.Text;
+using System.Net;
+using System.Net.Sockets;
+using UnityEngine;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Collections;
+using Unity.Services.Core;
+using Unity.Services.Authentication;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using V=UnityEngine.Vector3;
+
+namespace Liminal
+{
+    [Serializable] class Pose
+    {
+        public int id,kind,hp,max;
+        public V p,u;
+        public Quaternion q;
+        public string owner;
+        public float stable,drive,attack,cast;
+        public bool ground;
+    }
+    [Serializable] class Sync
+    {
+        public Campaign campaign;
+        public Pose[] poses;
+        public int location,runes;
+        public float clock, echo;
+    }
+    public partial class Game
+    {
+        NetworkManager net;
+        float heartbeat;
+        bool lost;
+        static string LocalAddress()
+        {
+            foreach(var nic in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()){
+                if(nic.OperationalStatus!=System.Net.NetworkInformation.OperationalStatus.Up)continue;
+                foreach(var u in nic.GetIPProperties().UnicastAddresses){
+                    if(u.Address.AddressFamily!=AddressFamily.InterNetwork)continue;
+                    var a=u.Address.GetAddressBytes();
+                    if(a[0]==10 || a[0]==192&&a[1]==168 || a[0]==172&&a[1]>=16&&a[1]<=31)return u.Address.ToString();
+                }
+            }
+            return "127.0.0.1";
+        }
+        async void Connect(bool join,bool loop=false)
+        {
+            if(busy||online)return;
+            busy=true;error="";
+            try{
+                var go=new GameObject("Crew");
+                var transport=go.AddComponent<UnityTransport>();
+                net=go.AddComponent<NetworkManager>();
+                net.NetworkConfig=new NetworkConfig{NetworkTransport=transport,EnableSceneManagement=false,ConnectionApproval=true};
+                string id=Guid.NewGuid().ToString("N");
+                string pass="";
+                invite="";
+                if(loop)transport.SetConnectionData("127.0.0.1",7977);
+                else if((join&&code.Contains("/"))||(!join&&string.IsNullOrEmpty(Application.cloudProjectId))){
+                    string ip;
+                    if(join){
+                        var fields=code.Trim().Split('/');
+                        if(fields.Length!=2||!IPAddress.TryParse(fields[0],out var addr)||addr.AddressFamily!=AddressFamily.InterNetwork)
+                            throw new Exception("Enter the full invitation from your host.");
+                        ip=addr.ToString();pass=fields[1];
+                    }else{
+                        ip=LocalAddress();pass=Guid.NewGuid().ToString("N").Substring(0,12);
+                        invite=ip+"/"+pass;
+                    }
+                    if(!PlayerPrefs.HasKey("crew"))PlayerPrefs.SetString("crew",id);
+                    id=PlayerPrefs.GetString("crew");
+                    transport.SetConnectionData(ip,7977,ip);
+                }else{
+                    if(string.IsNullOrEmpty(Application.cloudProjectId))throw new Exception("Enter a LAN invite from another player on your network.");
+                    await UnityServices.InitializeAsync();
+                    if(!AuthenticationService.Instance.IsSignedIn)await AuthenticationService.Instance.SignInAnonymouslyAsync();
+                    id=AuthenticationService.Instance.PlayerId;
+                    if(join){
+                        var allocation=await RelayService.Instance.JoinAllocationAsync(code.Trim().ToUpperInvariant());
+                        transport.SetRelayServerData(allocation.ToRelayServerData("dtls"));
+                    }else{
+                        var allocation=await RelayService.Instance.CreateAllocationAsync(3);
+                        invite=await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+                        transport.SetRelayServerData(allocation.ToRelayServerData("dtls"));
+                    }
+                }
+                net.NetworkConfig.ConnectionData=Encoding.UTF8.GetBytes(pass+"|"+id);
+                net.ConnectionApprovalCallback=(request,response)=>{
+                    response.Approved=net.ConnectedClientsIds.Count<4 && request.Payload.Length<=100;
+                    if(response.Approved){
+                        var fields=Encoding.UTF8.GetString(request.Payload).Split('|');
+                        if(fields.Length!=2||fields[0]!=pass){response.Approved=false;response.Pending=false;return;}
+                        var raw=fields[1];
+                        if(raw.Length<4||!raw.All(char.IsLetterOrDigit))raw="Peer"+request.ClientNetworkId;
+                        names[request.ClientNetworkId]="Guest-"+raw;
+                    }
+                    response.CreatePlayerObject=false;response.Pending=false;
+                };
+                net.OnClientConnectedCallback+=Joined;
+                net.OnClientDisconnectCallback+=Left;
+                online=true;guest=join;lost=false;
+                if(!(join?net.StartClient():net.StartHost()))throw new Exception("Could not start the transport.");
+                net.CustomMessagingManager.RegisterNamedMessageHandler("order",Receive);
+                net.CustomMessagingManager.RegisterNamedMessageHandler("world",Observe);
+                if(join){
+                    playing=true;panel="waiting";local=-1;
+                }else{Play();if(!playing)StopNet();}
+            }catch(Exception e){error=e.Message;StopNet();}
+            finally{busy=false;}
+        }
+        void Joined(ulong id)
+        {
+            if(guest){local=(int)net.LocalClientId;return;}
+            if(id==0)return;
+            needsSync=true;
+        }
+        void Left(ulong id)
+        {
+            if(!online)return;
+            if(guest){lost=true;return;}
+            if(party.TryGetValue((int)id,out var b)){Vanish(b);party.Remove((int)id);bodies.Remove((int)id);Destroy(b.rb.gameObject);Rescale();Save();}
+        }
+        void StopNet()
+        {
+            online=false;guest=false;lost=false;
+            if(net){net.Shutdown();Destroy(net.gameObject);net=null;}
+        }
+        void Send(Order o)
+        {
+            if(!net||!net.IsConnectedClient)return;
+            using var w=new FastBufferWriter(1024,Allocator.Temp);
+            w.WriteValueSafe(JsonUtility.ToJson(o),true);
+            net.CustomMessagingManager.SendNamedMessage("order",0,w,o.key==0&&string.IsNullOrEmpty(o.action)?NetworkDelivery.UnreliableSequenced:NetworkDelivery.ReliableSequenced);
+        }
+        void Receive(ulong sender,FastBufferReader r)
+        {
+            if(guest||!playing||sender==0||r.Length>1024)return;
+            r.ReadValueSafe(out string json,true);
+            var o=JsonUtility.FromJson<Order>(json);
+            if(o==null)return;
+            if(!party.TryGetValue((int)sender,out var b)){
+                if(o.action!="join"||party.Count>=4)return;
+                string tag=net.ConnectedClients[sender].ClientId.ToString();
+                if(names.TryGetValue(sender,out var name))tag=name;
+                if(party.Values.Any(x=>x.owner==tag)){net.DisconnectClient(sender);return;}
+                AddPlayer((int)sender,tag);Save();return;
+            }
+            if(!string.IsNullOrEmpty(o.action)){
+                if(o.action!="join")Use(b,o.action,o.option);
+                return;
+            }
+            if(!(o.aim.sqrMagnitude<=1.1f&&o.move.sqrMagnitude<=2.1f))return;
+            b.input=o;b.mark=clock;
+            Act(b,o.key,o.option);
+        }
+        readonly System.Collections.Generic.Dictionary<ulong,string> names=new System.Collections.Generic.Dictionary<ulong,string>();
+        void Observe(ulong sender,FastBufferReader r)
+        {
+            if(!guest||sender!=0)return;
+            local=(int)net.LocalClientId;
+            r.ReadValueSafe(out string json);
+            var s=JsonUtility.FromJson<Sync>(json);
+            int old=game.age,previous=game.ending;
+            bool rebuild=me==null||s.location!=region;
+            if(s.campaign!=null)game=s.campaign;
+            if(rebuild){
+                if(s.campaign==null)return;
+                announce=old<0&&game.age>=0; Scene(s.location);
+            }
+            if(previous<0&&game.ending>=0)panel="ending";
+            progress=s.runes;clock=s.clock;echoUntil=s.echo;
+            foreach(var b in bodies.Values.ToArray()){
+                if(!s.poses.Any(p=>p.id==b.id)){bodies.Remove(b.id);party.Remove(b.id);Destroy(b.rb.gameObject);}
+            }
+            foreach(var p in s.poses){
+                if(!bodies.TryGetValue(p.id,out var b))b=Spawn(p.kind,p.p,p.id,p.owner);
+                b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
+                b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
+            }
+            if(s.campaign!=null){
+                Refresh();
+                if(game.journal.Count>0 && !rebuild)Flash(game.journal.Last());
+            }
+        }
+        void NetworkTick()
+        {
+            if(!online||!net)return;
+            if(lost){Home();error="Session closed. The host can reopen the campaign.";return;}
+            heartbeat+=Time.unscaledDeltaTime;
+            if(guest){
+                if(me==null&&heartbeat>.5f){Send(new Order{action="join"});heartbeat=0;}
+                foreach(var b in bodies.Values)b.rb.position=V.Lerp(b.pos,b.nextPos,1-Mathf.Exp(-23*Time.deltaTime));
+                return;
+            }
+            if(heartbeat<.067f||party.Count<2)return;
+            heartbeat=0;
+            foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
+            var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,runes=progress,
+                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
+                    max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,attack=b.attack,cast=b.cast}).ToArray()};
+            var data=JsonUtility.ToJson(s);
+            using var w=new FastBufferWriter(data.Length*2+16,Allocator.Temp);
+            w.WriteValueSafe(data);
+            foreach(var id in net.ConnectedClientsIds)if(id!=0)net.CustomMessagingManager.SendNamedMessage("world",id,w,NetworkDelivery.ReliableFragmentedSequenced);
+            needsSync=false;
+        }
+    }
+}

@@ -1,0 +1,69 @@
+using Liminal;
+using System;
+using System.IO;
+using System.Text.Json;
+class Check
+{
+    static int checks;
+    static void Expect(bool condition){ checks++; if(!condition) throw new Exception("Campaign assertion "+checks); }
+    static void Main(){
+        var opts=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        var book=JsonSerializer.Deserialize<Chronicle>(File.ReadAllText("Assets/Resources/Chronicle.json"),opts);
+        for(int i=0;i<5;i++) for(int e=0;e<2;e++){
+            var c=new Campaign();
+            for(int j=0;j<4;j++) c.Player(j.ToString());
+            Expect(!c.Wake() && !c.Change(8,"anchor","0"));
+            for(int j=0;j<8;j++){
+                Expect(c.Change(j,"anchor","0"));
+                Expect(!c.Change(j,"open","1"));
+                if(i==0){Expect(c.Change(j,"kill","2"));Expect(!c.Change(j,"talk","3"));}
+                if(i==1||i==2){
+                    c.Change(j,"talk","1"); Expect(c.Change(j,i==1?"sell":"give","1"));
+                    Expect(!c.Change(j,"sell","0"));
+                    Expect(c.Change(j,"open","1")== (i==2));
+                    Expect(!c.Change(j,"open","2"));
+                }
+                if(i==3) Expect(c.Change(j,"hunt","2"));
+            }
+            Expect(c.Wake() && c.age==i && !c.Wake() && !c.Begin(1));
+            var loaded=JsonSerializer.Deserialize<Campaign>(JsonSerializer.Serialize(c,opts),opts);
+            Expect(loaded.Valid());
+            Expect(loaded.firstAct.Length==8);
+            bool died=loaded.firstAct[1].dead;
+            loaded.Change(1,"kill","Latecomer");
+            Expect(loaded.firstAct[1].dead==died);
+            Expect(loaded.age==i);
+            Expect(!string.IsNullOrEmpty(book.ages[i].fates[e].price));
+            foreach(var p in loaded.players){
+                int before=p.ore; for(int j=0;j<8;j++)loaded.Reward(p,j);
+                Expect(before==p.ore && before==new[]{0,48,16,24,0}[i]);
+            }
+            for(int j=8;j<16;j++){loaded.Change(j,"kill","0");loaded.Change(j,"anchor","3");}
+            Expect(loaded.Begin(e)&&!loaded.Begin(1-e));
+            for(int j=0;j<3;j++){Expect(loaded.Seal(j));Expect(!loaded.Seal(j));}
+            Expect(loaded.ending==i*2+e&&loaded.Valid());
+            Console.WriteLine(book.ages[i].fates[e].name);
+        }
+        var rng=new Random(987);
+        for(int pass=0;pass<1500;pass++){
+            var c=new Campaign();
+            int deaths=0,helps=0,sales=0,hunts=0;
+            for(int j=0;j<8;j++){
+                c.Change(j,"anchor","A");
+                c.Change(j,"talk","A");
+                switch(rng.Next(4)){
+                    case 0:c.Change(j,"give","A");helps++;break;
+                    case 1:c.Change(j,"sell","B");sales++;break;
+                    case 2:c.Change(j,"kill","C");deaths++;break;
+                }
+                if(rng.Next(2)==0){c.Change(j,"hunt","A");hunts++;}
+            }
+            int expected=deaths>=3?0:sales>=2?1:helps>=3?2:hunts>=2?3:4;
+            Expect(c.Forecast()==expected && c.Wake() && c.age==expected);
+            var p=c.Player("D");
+            for(int j=0;j<8;j++)c.Reward(p,j);
+            Expect(p.ore==sales*6+hunts*3 && p.Count(p.blessings)==helps);
+        }
+        Console.WriteLine(checks+" assertions passed");
+    }
+}

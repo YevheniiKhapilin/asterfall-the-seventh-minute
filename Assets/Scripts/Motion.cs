@@ -1,0 +1,200 @@
+using UnityEngine;
+using System;
+using System.Linq;
+using V=UnityEngine.Vector3;
+
+namespace Liminal
+{
+    public partial class Game
+    {
+        static readonly string[] powers={"Repel","Singularity","Suspend","Crush","Orbit","Tether","Lens","Horizon"};
+        bool Storm=>city||district||region==-2;
+        float Pulse=>Mathf.Repeat(clock,45);
+        bool Tempest=>Storm && Pulse>31;
+        void Simulate(float dt)
+        {
+            clock+=dt;
+            foreach(var b in bodies.Values.ToArray()){
+                if(b.removed)continue;
+                b.wait-=dt;b.cast-=dt;b.boost-=dt;b.stun-=dt;b.attack-=dt;b.protect-=dt;b.drift-=dt;b.hook-=dt;
+                var rb=b.rb;
+                if(b.pos.y < -15 || b.pos.y>64 || Mathf.Abs(b.pos.x)>50 || b.pos.z>86 || b.pos.z< -30){
+                    if(b.human)Restore(b);
+                    else if(b.foe){
+                        if(b.stun>0)Damage(b,4000);
+                        else {rb.position=b.checkpoint;rb.linearVelocity=O;}
+                    }else if(b.kind==4){rb.position=b.checkpoint;rb.linearVelocity=O;}
+                    else Vanish(b);
+                    continue;
+                }
+                WindField(b,dt);
+                if(b.human)Walk(b,dt);
+                else if(b.kind==5){if(b.wait<0)Vanish(b);}
+                else if(b.foe && b.stun<=0)Think(b,dt);
+                else if(b.stun<=0)rb.AddForce(-U*22,ForceMode.Acceleration);
+                if(b.stun>0)rb.AddForce(b.force,ForceMode.Acceleration);
+                if(city && (game.age==0||game.age==4) && Tempest && b.kind!=5)
+                    rb.AddForce(game.age==0?R*8:U*(9+8*Mathf.Sin(clock*2)),ForceMode.Acceleration);
+            }
+        }
+        void Walk(Body b,float dt)
+        {
+            var o=b.input;var p=Stats(b);var rb=b.rb;
+            var up=b.up;
+            var v=rb.linearVelocity;
+            b.grounded=Physics.SphereCast(b.pos,.34f,-up,out var ground,.76f,~0,QueryTriggerInteraction.Ignore)&&V.Dot(ground.normal,up)>.46f;
+            V horizontal=V.ProjectOnPlane(o.move,up).normalized;
+            if(horizontal.sqrMagnitude<.1f)horizontal=O;
+            b.drive=horizontal.magnitude;
+            var dir=V.ProjectOnPlane(o.aim,up);
+            if(dir.sqrMagnitude>.001f)rb.MoveRotation(Quaternion.LookRotation(dir,up));
+            if(b.grounded && V.Dot(up,U)>.98f && ground.collider.GetComponentInParent<CollisionRelay>()==null && Mathf.Abs(v.y)<.8f){
+                if(Physics.Raycast(b.pos+horizontal*.85f,-U,1.35f))b.checkpoint=b.pos+U*.16f;
+            }
+            if(b.drift<=0 && b.stun<=0){
+                float sprint=o.fast?10.3f+p.Bonus(7)*1.5f:6.4f;
+                if(o.glide && !b.grounded)sprint=game.ending==1?16:10;
+                V flat=V.ProjectOnPlane(v,up);
+                rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
+            }
+            if(o.glide && !b.grounded && V.Dot(v,up)<-3)rb.AddForce(up*(-3-V.Dot(v,up)),ForceMode.VelocityChange);
+            if(b.stun<=0)rb.AddForce(-up*23,ForceMode.Acceleration);
+            bool shelter=points.Any(x=>x.action!="rune"&&V.Distance(x.pos,b.pos)<4);
+            var decay=(city&&game.age==3?14:10)*(1-.22f*p.Bonus(1));
+            b.stable=Mathf.Clamp(b.stable+dt*(Tempest&&!shelter&&game.ending!=7?-decay:shelter?26:9),0,100);
+            if(shelter && Time.time-b.hitAt>5 || game.ending==4){
+                b.respawn+=dt;
+                if(b.respawn>.5f){b.hp=Mathf.Min(b.limit,b.hp+3);b.respawn=0;}
+            }
+            if(b.stable<=0)Restore(b);
+            if(b.boost>0 && (b.mode==4||b.mode==6)){
+                foreach(var t in bodies.Values){
+                    if(t.removed || V.Distance(b.pos,t.pos)>7)continue;
+                    if(t.kind==5 && t.enemyShot){
+                        t.enemyShot=false;t.rb.linearVelocity=-t.rb.linearVelocity*1.35f;
+                    }
+                    if(t.kind==4 && b.mode==4){
+                        float a=Time.time*4+t.id*2.39f;
+                        t.stun=.26f;t.force=O;
+                        t.rb.linearVelocity=(b.pos+3*(R*Mathf.Cos(a)+F*Mathf.Sin(a))-t.pos)*10;
+                    }
+                }
+            }
+        }
+        void Think(Body b,float dt)
+        {
+            var target=party.Values.OrderBy(p=>(b.pos-p.pos).sqrMagnitude).FirstOrDefault();
+            if(target==null)return;
+            V delta=target.pos-b.pos; float d=delta.magnitude;
+            float radius=b.kind==3?46:b.kind==2?13:14;
+            bool awake=d<radius;
+            V destination=awake?target.pos+delta.normalized*-(b.kind==3?8:b.mode==1?7:2):b.checkpoint;
+            float speed=city?5.7f:4;
+            if(b.mode==2)speed=8;
+            V desired=V.ClampMagnitude((destination-b.pos)*2,speed);
+            if(b.kind==2 && b.mode==3)desired+=V.Cross(U,delta.normalized)*4;
+            desired.y=Mathf.Clamp((destination.y+Mathf.Sin(clock*2+b.id)*.4f+(b.kind==3?2.3f:.6f)-b.pos.y)*3,-6,6);
+            b.rb.linearVelocity=V.MoveTowards(b.rb.linearVelocity,desired,dt*22);
+            if(d>.1f)b.rb.MoveRotation(Quaternion.LookRotation(delta));
+            if(!awake || b.wait>0)return;
+            b.wait=(b.kind==3&&b.hp<b.limit/2?.9f:b.kind==1?2.4f:1.55f)*(city&&game.age==1&&game.ending!=3?.64f:1)*(game.ending==3?1.7f:1);
+            if(b.kind>=2)Counter(b,target,delta);
+            if(d<3.35f){Damage(target,b.kind==1?10:21);target.rb.AddForce(delta.normalized*6,ForceMode.VelocityChange);}
+            else {
+                Shoot(b,delta,0);
+                if(b.kind==3||b.mode==1){Shoot(b,delta,13);Shoot(b,delta,-13);}
+            }
+            if(b.kind==3||b.mode==2){
+                target.rb.AddForce((U-delta.normalized)*6,ForceMode.VelocityChange);
+                target.drift=.24f;
+            }
+        }
+        void Shoot(Body b,V delta,float angle)
+        {
+            V dir=Quaternion.AngleAxis(angle,U)*delta.normalized;
+            var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f));
+            ball.rb.linearVelocity=dir*(city?15:11);
+        }
+        bool Aim(Body b,float range,out RaycastHit hit,float radius=.18f)
+        {
+            V from=b.pos+b.up*.52f;
+            foreach(var h in Physics.SphereCastAll(from,radius,b.input.aim,range).OrderBy(h=>h.distance)){
+                if(h.rigidbody==b.rb)continue;
+                hit=h;return true;
+            }
+            hit=default;return false;
+        }
+        void Act(Body b,int key,int option)
+        {
+            var p=Stats(b);V dir=b.input.aim.normalized;
+            if(dir.sqrMagnitude<.5f)return;
+            float range=game.ending==5?50:34;
+            bool found=Aim(b,range,out var hit);
+            V focus=found?hit.point:b.pos+dir*11;
+            Body target=found?hit.collider.GetComponentInParent<CollisionRelay>()?.body:null;
+            float power=p.Power*(game.ending==6?1.32f:1);
+            if(key==9){Shift(b);return;}
+            if(key==1 && b.grounded){
+                b.rb.AddForce(b.up*(10.8f+p.Bonus(2)+ (game.ending==0?2:0)),ForceMode.VelocityChange);
+                b.grounded=false; b.drift=.13f;
+            }
+            if(key==1 && !b.grounded && V.Dot(b.rb.linearVelocity,b.up)<2){
+                V flat=V.ProjectOnPlane(dir,b.up).normalized;
+                if(Physics.Raycast(b.pos,flat,1.1f) && !Physics.Raycast(b.pos+b.up,flat,1.1f)){
+                    b.rb.linearVelocity=b.up*8+flat*4;b.drift=.28f;
+                }
+            }
+            if(key==2 && b.hook<=0){
+                b.hook=1.45f-p.Bonus(6)*.32f;
+                b.rb.linearVelocity=dir*20+b.up*4;b.drift=.38f;
+                Beam(b.pos,focus,Mint);
+            }
+            if(key==3){b.up=found && !hit.rigidbody?hit.normal:U;b.drift=.15f;}
+            if(key==4)b.up=U;
+            if(key==5 && b.wait<=0){
+                b.rb.linearVelocity=(b.grounded?V.ProjectOnPlane(dir,b.up).normalized:-b.up)*23;
+                b.wait=.68f;b.drift=.32f;b.protect=.32f;
+                foreach(var t in bodies.Values.Where(t=>t.live&&t.foe&&V.Distance(t.pos,b.pos)<5).ToArray())Damage(t,(int)(32*power));
+            }
+            if((key==6||key==7)&&b.wait<=0){
+                bool melee=key==6;
+                b.wait=melee?.38f:.52f;b.attack=.32f;
+                if(melee){
+                    foreach(var t in bodies.Values.Where(t=>t.live&&t.foe&&V.Distance(t.pos,b.pos)<4.4f&&V.Dot((t.pos-b.pos).normalized,dir)>-.15f).ToArray())
+                        Damage(t,(int)(43*power));
+                }else {
+                    if(target!=null&&target.foe)Damage(target,(int)(26*power*(1+p.Bonus(4)*.26f)));
+                    Beam(b.pos+b.up*.36f,focus,Gold);
+                }
+                Tone(melee?180:490);
+            }
+            if(key!=8||b.cast>0||option<0||option>=powers.Length)return;
+            float cost=option==7?45:13;
+            if(b.stable<=cost)return;
+            b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1);b.stable-=cost;b.mode=option;b.boost=3;
+            float amp=1+.22f*p.Bonus(3);
+            Beam(b.pos,focus,hue);Spark(focus,hue,14);Tone(260+option*24);
+            foreach(var t in bodies.Values.ToArray()){
+                if(!t.live||t==b)continue;
+                V v=t.pos-b.pos;
+                bool selected=t==target || (v.magnitude<11 && V.Dot(v.normalized,dir)>.64f);
+                if(option==1||option==7) selected=V.Distance(t.pos,focus)<(option==7?14:9);
+                if(!selected || option==4||option==6)continue;
+                float scale=t.kind==3?.28f:t.kind==2?.61f:1;
+                t.stun=scale*(option==2?2.4f:.74f);
+                t.force=O;
+                V kick=dir*21+U*4;
+                switch(option){
+                    case 1:kick=V.ClampMagnitude((focus-t.pos)*4,24);break;
+                    case 2:kick=U*1.65f;break;
+                    case 3:kick=-U*24;t.force=-U*44;break;
+                    case 5:kick=V.ClampMagnitude((b.pos+b.up-t.pos)*2,22);break;
+                    case 7:kick=(focus-t.pos).normalized*26+U*6;break;
+                }
+                if(t.kind==5)t.enemyShot=false;
+                t.rb.linearVelocity=kick*amp*scale;
+                if(t.foe)Damage(t,(int)(power*amp*(option==7?110:option==3?43:23)));
+            }
+        }
+    }
+}

@@ -1,0 +1,295 @@
+using UnityEngine;
+using System;
+using System.IO;
+using System.Linq;
+using V=UnityEngine.Vector3;
+
+namespace Liminal
+{
+    public partial class Game
+    {
+        const string Deep="0B1628",Pale="FFF4DB",Dim="ADBFCC",Blue="20344B";
+        float w,h,cx,cy,uiScale;
+        Vector2 scroll,diary;
+        int journalTab;
+        GUIStyle style;
+        void Fill(float x,float y,float width,float height,string hex,float alpha=1)
+        {
+            Color c=Dye(hex); c.a=alpha;GUI.color=c;
+            GUI.DrawTexture(new Rect(x,y,width,height),Texture2D.whiteTexture);
+            GUI.color=Color.white;
+        }
+        void Text(float x,float y,float width,float height,string value,int size=18,string color=Pale,bool bold=false,bool center=false)
+        {
+            style.fontSize=size;style.normal.textColor=Dye(color);
+            style.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
+            style.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
+            GUI.Label(new Rect(x,y,width,height),value,style);
+        }
+        bool Button(float x,float y,float width,string label,bool primary=false,float height=45)
+        {
+            Rect r=new Rect(x,y,width,height);
+            bool hover=r.Contains(Event.current.mousePosition);
+            Fill(x,y,width,height,hover?Light:primary?Gold:Blue,.98f);
+            Text(x+8,y,width-16,height,label,17,hover||primary?Deep:Pale,true,true);
+            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+        }
+        void Bar(float x,float y,float width,float ratio,string color)
+        {
+            Fill(x,y,width,6,Ink);Fill(x,y,width*Mathf.Clamp01(ratio),6,color);
+        }
+        void OnGUI()
+        {
+            uiScale=Mathf.Min(Screen.width/1250f,Screen.height/770f);
+            w=Screen.width/uiScale;h=Screen.height/uiScale;cx=w*.5f;cy=h*.5f;
+            GUI.matrix=Matrix4x4.Scale(new V(uiScale,uiScale,1));
+            if(style==null)style=new GUIStyle(GUI.skin.label){wordWrap=true,richText=false,padding=new RectOffset()};
+            if(!playing){Title();return;}
+            if(panel==""&&me!=null)Hud();
+            else Window();
+            if(expires>Time.unscaledTime&&panel!=""&&panel!="tree"&&panel!="intro"&&message!=Place){
+                Text(20,h-36,w-40,32,message,16,Gold,true,true);
+            }
+        }
+        void Title()
+        {
+            float x=82,y=cy-304;
+            Fill(0,0,510,h,Deep,.92f);Fill(510,0,2,h,Gold,.64f);
+            Text(x,y,410,27,"T H E    S E V E N T H    M I N U T E",15,Gold,true);
+            Text(x-4,y+29,428,88,"ASTERFALL",63,Pale,true);
+            Fill(x,y+128,52,3,Mint);
+            Text(x,y+146,362,69,"A city has been falling for seven hundred years. You have seven minutes of its time left.",20,Dim);
+            if(!busy){
+                Text(x,y+236,355,25,"CAMPAIGN    /    "+slot+"   •   "+(File.Exists(SaveFile)?"Saved":"New world"),15,Mint,true);
+                for(int j=1;j<=3;j++)if(Button(x+(j-1)*119,y+271,110,"0"+j,slot==j,36)){slot=j;error="";}
+                if(Button(x,y+325,348,File.Exists(SaveFile)?"Continue offline":"Begin offline",true)){Play();return;}
+                if(Button(x,y+380,348,string.IsNullOrEmpty(Application.cloudProjectId)?"Host private LAN party":"Host private campaign"))Connect(false);
+                var field=new GUIStyle(GUI.skin.textField){fontSize=19,alignment=TextAnchor.MiddleCenter};
+                code=GUI.TextField(new Rect(x,y+437,170,44),code,40,field);
+                if(code==""&&GUI.GetNameOfFocusedControl()=="")Text(x+3,y+437,164,44,"Invite code",16,Dim,false,true);
+                if(Button(x+180,y+437,168,"Join party")&&code.Trim().Length>0)Connect(true);
+                if(Button(x,y+495,348,"Quit"))Application.Quit();
+            }
+            Text(x,y+548,370,76,busy?"Opening connection…":error,15,Light);
+            Text(w-384,h-57,352,28,"01    /    THE WINDWARD ISLES",15,Pale,true,true);
+        }
+        string Chord=>string.Join("    /    ",tale.sequence.Select(i=>new[]{"I","II","III"}[i]));
+        string Objective()
+        {
+            if(region==-2)return "Break the guardian • reflect its fire with Lens";
+            if(region==-4)return game.ending<0?fate.order+"  •  "+Stats(me).Count(game.seals)+" / 3":fate.name+"  •  Return to the city";
+            if(district){
+                if(!quest.anchor)return progress<3?"Tune the shrines    "+Chord+"     ("+progress+"/3)":"Claim the record beyond the third shrine";
+                if(!quest.dead&&quest.resolution==0)return "Bring the record back to "+tale.npc;
+                if(quest.resolution==1&&!quest.chest)return tale.secret;
+                return quest.hunted?"Return through the gold ring":"Optional hunt  /  "+tale.hunt;
+            }
+            if(game.ending>=0)return fate.name+"   /   Free exploration";
+            int n=game.Anchors(city?1:0);
+            if(!city&&age!=null)return "Enter the returned city";
+            return n<4?"Recover "+(city?"city":"island")+" anchors     "+n+" / 4":city?"Decide the fate of the city":"Face the guardian at the golden ring";
+        }
+        void Hud()
+        {
+            var p=Stats(me);
+            foreach(var m in points){
+                if(!m.model.activeSelf)continue;
+                float dist=V.Distance(me.pos,m.pos);
+                if(dist>23 || (m.action=="open"&&dist>5))continue;
+                V q=eye.WorldToScreenPoint(m.pos+U*(m.action=="gate"?3.8f:2.5f));
+                if(q.z<.3f)continue;
+                float x=q.x/uiScale,y=h-q.y/uiScale;
+                string label=m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
+                if(m.action=="rune"&&tale.sequence.Take(progress).Contains(m.index))label+="   tuned";
+                float size=Mathf.Clamp(label.Length*8+23,42,224);
+                Fill(x-size/2,y,size,24,Deep,.78f);Text(x-size/2,y,size,24,label,14,m==near?Gold:Pale,true,true);
+            }
+            foreach(var b in bodies.Values){
+                if(!b.live||b==me||(!b.foe&&!b.human))continue;
+                V q=eye.WorldToScreenPoint(b.pos+U*(b.kind==3?4:b.kind==2?2.45f:1.55f));
+                if(q.z<.3f||q.z>35)continue;
+                float x=q.x/uiScale,y=h-q.y/uiScale;
+                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":tale.hunt,16,Pale,true,true);
+                Bar(x-46,y,92,b.hp/(float)b.limit,b.human?Mint:Red);
+            }
+            Fill(24,22,445,83,Deep,.89f);
+            Text(43,30,409,29,Place,21,Gold,true);
+            Text(43,58,409,43,Objective(),16);
+            Fill(w-247,22,223,80,Deep,.88f);
+            Text(w-232,32,200,25,Tempest?"GRAVITY STORM":"STABILITY    "+(int)me.stable+"%",16,Tempest?Gold:Mint,true);
+            Bar(w-231,62,188,me.stable/100,Mint);Text(w-231,72,190,20,online?"Party "+party.Count+"/4    •    Esc for details":Storm?Tempest?"Find shelter by a beacon":"Storm in "+(int)(32-Pulse)+"s":"Sheltered",14,Dim);
+            Fill(25,h-101,265,76,Deep,.9f);
+            Text(41,h-98,239,35,"Vitality   "+me.hp+" / "+me.limit,19,Pale,true);
+            Bar(42,h-59,228,me.hp/(float)me.limit,Red);
+            Text(42,h-51,230,24,"Ore  "+p.ore+"      Gear  "+p.ranks+"      Coffers  "+p.Count(p.coffers),14,Dim);
+            Fill(cx-160,h-92,320,66,Deep,.92f);
+            Text(cx-154,h-88,308,33,"Q   /   "+powers[selected]+(me.cast>0?"     "+me.cast.ToString("0.0"):""),21,Gold,true,true);
+            for(int j=0;j<8;j++) Fill(cx-135+j*34,h-46,29,4,j==selected?Gold:Rock);
+            Fill(w-280,h-74,254,48,Deep,.85f);
+            Text(w-278,h-74,250,48,"J   Journal      TAB   Controls",16,Pale,true,true);
+            Fill(cx-8,cy,17,2,Pale);Fill(cx,cy-8,2,17,Pale);
+            if(district){
+                Text(w-248,106,223,40,"Current   /   "+tale.wind,16,Pale,true,true);
+                Fill(cx-205,h-129,410,31,Deep,.82f);
+                Text(cx-205,h-129,410,31,echoUntil>clock?"Echo bridge   /   "+Mathf.CeilToInt(echoUntil-clock)+"s":"T   /   Restore a missing bridge",16,Mint,true,true);
+            }
+            if(near!=null){
+                Fill(cx-195,cy+74,390,43,Deep,.95f);
+                Text(cx-192,cy+74,384,43,"E    /    "+near.label,18,Gold,true,true);
+            }
+            if(Time.unscaledTime<expires){
+                Fill(cx-330,h-180,660,64,Deep,.9f);Text(cx-311,h-178,622,60,message,17,Pale,true,true);
+            }
+        }
+        string Who(string name)
+        {
+            if(name==null)return "";
+            if(me!=null&&me.owner==name)return "You";
+            return name.Length>12?"Crew "+name.Substring(name.Length-4):name;
+        }
+        void Window()
+        {
+            Fill(0,0,w,h,Deep,.55f);
+            float x=cx-510,y=cy-322;
+            Fill(x-38,y-24,1096,692,Deep,.975f);
+            Fill(x,y+74,1018,1,Rock);
+            string title=panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
+            Text(x,y,940,57,title,37,Pale,true);
+            if(Button(x+947,y+6,72,"ESC",false,39)){if(panel=="waiting")Home();else panel="";return;}
+            if(panel=="tree"){TreeView(x,y);return;}
+            if(panel=="journal"){Journal(x,y);return;}
+            if(panel=="waiting"){Text(x,y+100,930,90,"Receiving the host's world…");return;}
+            if(panel=="pause"){
+                Text(x,y+87,850,55,(online?"Shared session • simulation continues   "+invite:"Offline • paused")+"     /     "+Place,20,Mint);
+                if(invite!=""&&Button(x,y+405,427,"Copy invitation")){GUIUtility.systemCopyBuffer=invite;Flash("Invitation copied");}
+                if(Button(x,y+168,427,"Resume",true))panel="";
+                if(Button(x,y+224,427,"Journal"))panel="journal";
+                if(Button(x,y+280,427,"Controls"))panel="help";
+                if(Button(x,y+336,427,guest?"Leave party":"Save and return to title")){Home();return;}
+                Text(x+550,y+168,360,40,"Mouse sensitivity",19);
+                sens=GUI.HorizontalSlider(new Rect(x+550,y+220,416,30),sens,.45f,5);
+                Text(x+550,y+275,360,40,"Sound",19);
+                AudioListener.volume=GUI.HorizontalSlider(new Rect(x+550,y+326,416,30),AudioListener.volume,0,1);
+                PlayerPrefs.SetFloat("volume",AudioListener.volume);PlayerPrefs.SetFloat("sens",sens);
+                return;
+            }
+            if(panel=="intro"||panel=="help"){
+                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Find the quay through the left-hand gates.":"The shrines remember an order. Read the journal, touch each numeral, and recover the record. A witness can decipher it to reveal a coffer. Look for an optional sentinel on a side island.",21,Light);
+                string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    Switch first / third person","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
+                for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
+                if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";
+                return;
+            }
+            if(panel=="decision"){
+                Text(x,y+100,1000,165,choice==-2?"For seven centuries the guardian has carried our weight. Breaking it will return the capital. The moorings we leave behind decide where it lands.\n\nCurrent forecast    /    "+book.ages[game.Forecast()].name:age.fates[choice].order+"\n\n"+age.fates[choice].price,24);
+                Text(x,y+350,980,110,"The entire party travels together. This choice changes the campaign for everyone.",19,Gold);
+                if(Button(x,y+565,400,choice==-2?"Enter the guardian's court":"Commit to "+age.fates[choice].name,true)){SendUse(choice==-2?"gate":"choice",choice);panel="";}
+                return;
+            }
+            if(panel=="ending"){
+                Text(x,y+96,990,100,age.intro,21,Mint);
+                Text(x,y+205,985,211,fate.story,23);
+                Text(x,y+446,980,73,"Lasting effect   /   "+fate.effect,20,Gold,true);
+                if(Button(x,y+563,440,"Keep exploring",true))panel="";
+                return;
+            }
+            if(!district){panel="";return;}
+            if(panel=="read"){
+                Text(x,y+118,984,135,tale.history,24);
+                Text(x,y+312,995,94,"Resonance     "+Chord+"     •     A hidden route leads to "+tale.hunt+".",21,Mint);
+                if(Button(x,y+550,350,"Close archive",true))panel="";
+                return;
+            }
+            if(quest.dead){panel="";return;}
+            if(panel=="kill"){
+                Text(x,y+130,987,146,"Kill "+tale.npc+"? Their voice and unfinished personal quest will be lost to every player. The anchors will still work.",24);
+                if(Button(x,y+515,380,"Kill "+tale.npc)){SendUse("kill",dialog);panel="";}
+                if(Button(x+400,y+515,380,"Stay your hand",true))panel="talk";
+                return;
+            }
+            Text(x,y+88,1000,44,tale.title.ToUpperInvariant()+"     /     "+tale.place,16,Mint,true);
+            Text(x,y+142,985,125,quest.resolution==1?tale.thanks:quest.resolution==2?tale.betrayed:tale.plea,24);
+            Text(x,y+285,990,104,quest.resolution==1?tale.secret+"\n"+tale.buff:quest.resolution==2?"The fleet paid six ore for your silence.":quest.anchor?tale.proof:"Seek the "+tale.record+" beyond the three shrines.   "+Chord,20,Gold);
+            if(Reaction(region)!="")Text(x,y+456,986,76,Reaction(region),17,Mint);
+            if(quest.anchor&&quest.resolution==0){
+                if(Button(x,y+408,481,"Return the record • "+tale.buff,true))SendUse("give",dialog);
+                if(Button(x+498,y+408,463,"Sell to the fleet • 6 ore"))SendUse("sell",dialog);
+            }
+            if(Button(x,y+535,350,"Leave"))panel="";
+            if(Button(x+705,y+535,256,"Draw your blade"))panel="kill";
+        }
+        void Journal(float x,float y)
+        {
+            string[] tabs={"Quests","History","Equipment","Choices"};
+            for(int j=0;j<4;j++)if(Button(x+253*j,y+93,241,tabs[j],journalTab==j,40)){
+                journalTab=j;diary=Vector2.zero;
+            }
+            if(journalTab==3){
+                if(age!=null){panel="tree";journalTab=0;}
+                else{
+                    Text(x,y+152,1000,75,"If the guardian fell now    /    "+book.ages[game.Forecast()].name,23,Gold,true);
+                    for(int i=0;i<5;i++)Text(x,y+237+i*55,950,45,(i+1)+"     "+book.ages[i].condition+"      /      "+book.ages[i].name,19,i==game.Forecast()?Mint:Pale);
+                    Text(x,y+538,951,59,"The first matching line decides the landing. The tree freezes when the guardian falls.",18,Dim);
+                }
+                return;
+            }
+            var p=Stats(me);
+            if(journalTab==2){
+                Text(x,y+175,960,56,"Rank "+p.ranks+"   /   "+p.ore+" ore   /   "+Mathf.RoundToInt(p.Power*100)+"% power",24,Gold,true);
+                Text(x,y+246,990,56,"Temper at the anvil in either hub for "+p.Cost+" ore. Optional hunts grant 3 ore. A coffer grants 2 ore and lasting power.",18);
+                for(int j=0;j<8;j++)Text(x,y+317+j*36,990,34,p.Bonus(j)+"    "+book.tales[j].buff,18,p.Bonus(j)>0?Mint:Dim);
+                if(game.ending>=0&&Button(x+630,y+497,350,"Revisit the ending"))panel="ending";
+                return;
+            }
+            if(journalTab==1){
+                diary=GUI.BeginScrollView(new Rect(x,y+154,1010,457),diary,new Rect(0,0,972,game.journal.Count*78+55));
+                for(int j=0;j<game.journal.Count;j++)Text(4,j*78,950,75,game.journal[game.journal.Count-j-1],17,j%2==0?Light:Dim);
+                GUI.EndScrollView();return;
+            }
+            int n=age==null?8:16;
+            diary=GUI.BeginScrollView(new Rect(x,y+156,1010,457),diary,new Rect(0,0,972,n*115+6));
+            for(int i=0;i<n;i++){
+                var t=book.tales[i];var c=game.chapters[i];float top=i*115;
+                string status=c.dead?"Deceased":c.resolution==2?"Betrayed":c.resolution==1?"Trusted":c.anchor?"Record held":"Seeking "+t.record;
+                string info=c.chest?"Coffer claimed":c.resolution==1?t.secret:c.dead?"The anchor still responds to the shrines.":c.spoken?t.plea:"Speak to "+t.npc+".";
+                Text(5,top,960,36,(i+1)+"    "+t.place+"   /   "+t.npc+"   •   "+status,19,district&&i==region?Gold:Mint,true);
+                Text(5,top+33,960,46,info,16);
+                Text(5,top+78,950,30,(c.anchor?"Anchor secured":"Order   "+string.Join("   ",t.sequence.Select(j=>new[]{"I","II","III"}[j])))+"      /      "+(c.hunted?"Vanquished  ":"Optional  ")+t.hunt,15,Dim);
+                Fill(0,top+110,962,1,Blue);
+            }
+            GUI.EndScrollView();
+        }
+        void TreeView(float x,float y)
+        {
+            var past=game.firstAct;
+            if(past==null||past.Length!=8){panel="";return;}
+            Text(x,y+82,990,43,"ACT I    /    THE MOMENT THE GUARDIAN FELL",15,Gold,true);
+            for(int j=0;j<8;j++){
+                var t=book.tales[j];var c=past[j];
+                float row=y+134+j*50;
+                Fill(x,row,428,45,Blue);
+                string status=c.resolution==1?Who(c.decisionBy)+" helped":c.resolution==2?Who(c.decisionBy)+" betrayed":c.anchor?"Record kept":c.spoken?"Promise open":"Unmet";
+                if(c.dead)status=c.resolution==0?"Killed by "+Who(c.killer):status+", then slain by "+Who(c.killer);
+                Text(x+10,row,98,45,t.npc,17,Light,true);
+                Text(x+105,row,239,45,status,15,c.dead?Red:c.resolution==1?Mint:Pale);
+                Text(x+345,row,80,45,c.hunted?"Hunt won":"—",14,Dim);
+                Fill(x+428,row+22,26,2,Rock);
+            }
+            Fill(x+453,y+156,2,352,Rock);
+            Fill(x+454,y+332,46,2,Gold);
+            Fill(x+499,y+166,2,333,Rock);
+            Fill(x+499,y+166+Math.Min(2,game.age)*83,3,Math.Abs(2-game.age)*83+3,Gold);
+            for(int j=0;j<5;j++){
+                var a=book.ages[j];float row=y+137+j*83;
+                bool selected=j==game.age;
+                Fill(x+499,row+29,25,selected?4:2,selected?Gold:Rock);
+                Fill(x+524,row,486,65,selected?Gold:Blue,selected?1:.64f);
+                Text(x+535,row,230,65,a.name,20,selected?Deep:Dim,true);
+                Text(x+764,row,239,65,a.condition,16,selected?Deep:Dim);
+            }
+            Text(x,y+540,696,30,ForecastReason()+"   /   "+age.name,17,Gold,true);
+            Text(x,y+571,696,67,age.intro,17);
+            if(Button(x+738,y+567,270,"Continue",true))panel="";
+        }
+    }
+}

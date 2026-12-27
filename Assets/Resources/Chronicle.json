@@ -1,0 +1,532 @@
+{
+  "tales": [
+    {
+      "place": "Saltwind Quay",
+      "npc": "Meral",
+      "title": "blind surveyor",
+      "hunt": "Keel Widow",
+      "record": "brass sounding chart",
+      "plea": "Count the gaps between the bells. Three here. Four below. Someone moved a pier while my daughter was on it. Bring me the chart.",
+      "proof": "The vanished pier is moored to a city that hasn't fallen yet.",
+      "thanks": "I can hear her knocking through the brass. Carry my boots. They know the edge before you do.",
+      "betrayed": "You sold the fleet a road to my little girl.",
+      "secret": "Look beneath the orange pennant, behind the left arch.",
+      "history": "The Nine Piers were cut from one tree. Even separated by centuries, they creak in unison.",
+      "color": "50CED0",
+      "sequence": [
+        0,
+        2,
+        1
+      ],
+      "buff": "Ballast • +25 health",
+      "wind": "East",
+      "echo": [
+        "My girl came home. She is seven minutes older. I've had time to learn her name in nine languages.",
+        "I put her voice into the bell, hoping someone would find it before the fleet.",
+        "One tap from below. Then nothing. I know what an empty pier sounds like."
+      ]
+    },
+    {
+      "place": "The Violet Kilns",
+      "npc": "Orren",
+      "title": "porcelain surgeon",
+      "hunt": "Glaze Eater",
+      "record": "clay lungs",
+      "plea": "I made breathing vessels for eight divers. Nine came back. Find the spare lungs before I have to count again.",
+      "proof": "Initials under the glaze belong to a patient born tomorrow.",
+      "thanks": "That ridiculous little whistle means they work. Take a pair.",
+      "betrayed": "The admiral pays more for bodies than I do for lives.",
+      "secret": "A banner hangs at the right edge. Walk around its wall.",
+      "history": "The kiln fired in reverse on the night the sky broke. The last thing out was wet clay in the shape of a man.",
+      "color": "B184FF",
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "buff": "Stormskin • slower exposure",
+      "wind": "West",
+      "echo": [
+        "He stopped the rain for my patients. Now I count nine breaths and I can sleep.",
+        "He sold the rain. The lungs have to stay in the kiln.",
+        "He always said it was a temporary job. Who tells a cloud to stop now?"
+      ]
+    },
+    {
+      "place": "Crown of Reeds",
+      "npc": "Tavi",
+      "title": "former palace cook",
+      "hunt": "Seed Baron",
+      "record": "ration wheel",
+      "plea": "Those gold rings measure grain, not time. If I can turn the wheel I can open the winter stores.",
+      "proof": "The royal pantry holds seed stock for the whole archipelago.",
+      "thanks": "Eat. Politics comes after soup. The lift in your step is saffron.",
+      "betrayed": "Now the fleet gets bread and we get to smell it.",
+      "secret": "The left banner marks a pantry behind the stone.",
+      "history": "A levy of one fistful per family fed the original gravity engine. Hunger kept the capital airborne.",
+      "color": "E9B958",
+      "sequence": [
+        0,
+        2,
+        1
+      ],
+      "buff": "Springheel • higher jumps",
+      "wind": "Up",
+      "echo": [
+        "She took my orchard key on stage. Now every hungry child knows the trick.",
+        "Her double performs at the captain's table. The servants are learning the lines.",
+        "The theatre is empty. We'll grow potatoes in the pit."
+      ]
+    },
+    {
+      "place": "Lantern Ossuary",
+      "npc": "Ilye",
+      "title": "mourning singer",
+      "hunt": "Bell Without a Tongue",
+      "record": "tin lullaby",
+      "plea": "We bury a song for each sailor. My father's been singing his from the ground. Please bring the cylinder.",
+      "proof": "The voice counts anchor pulses under the melody.",
+      "thanks": "A work song! He was telling us how to land. Keep the beat with your hands.",
+      "betrayed": "You made a marching song of my father.",
+      "secret": "Slip behind the wall on the right, under the cloth.",
+      "history": "The earliest anchors were tuned by ear. A false note could put a ship through a roof.",
+      "color": "DA759D",
+      "sequence": [
+        0,
+        2,
+        1
+      ],
+      "buff": "Resonance • stronger gravity",
+      "wind": "Down",
+      "echo": [
+        "The melody opened his shelter. My father knew the combination after all.",
+        "Cor lost the key. We can still teach the children the tune.",
+        "I will hum for him until the last shelter opens."
+      ]
+    },
+    {
+      "place": "Glasswater Steps",
+      "npc": "Bram",
+      "title": "retired mutineer",
+      "hunt": "Mirror Hound",
+      "record": "captain's pardon",
+      "plea": "They promised a clean slate to whoever cut the tow. I cut it. Tell me whose name is on the pardon.",
+      "proof": "There is no signature. Only the seal of the ship that went down.",
+      "thanks": "Good. No absolution then. I'll pay the debt with my bow arm.",
+      "betrayed": "They can make a saint of me now. That's worse.",
+      "secret": "The left flag above the narrow ledge is mine.",
+      "history": "The capital survived its first plunge by severing six hospital barges. Nobody rang the alarm.",
+      "color": "6FAFFF",
+      "sequence": [
+        1,
+        2,
+        0
+      ],
+      "buff": "Farsight • stronger shots",
+      "wind": "East",
+      "echo": [
+        "He read the real orders aloud. That's more of a pardon than I deserve.",
+        "They buried the orders twice. We'll have to go on remembering.",
+        "Another name to add to the list on the quay."
+      ]
+    },
+    {
+      "place": "Orchard of Nails",
+      "npc": "Sena",
+      "title": "keeper of iron bees",
+      "hunt": "Black Pollinator",
+      "record": "magnet hive",
+      "plea": "My swarm started building a staircase at dawn. Find the queen's compass. She never wastes iron.",
+      "proof": "The needle points sideways toward a street beneath the orchard.",
+      "thanks": "She remembers home. Watch the way the swarm braces before a blow.",
+      "betrayed": "The fleet will teach her to find blood instead.",
+      "secret": "The right pennant hides a beekeeper's shelf.",
+      "history": "Iron fruit was once cheap ballast. A single pip can pull a rooftop free in a storm.",
+      "color": "A0DA79",
+      "sequence": [
+        1,
+        0,
+        2
+      ],
+      "buff": "Brace • reduced harm",
+      "wind": "West",
+      "echo": [
+        "She found a way to guide a swarm through an artery without a single sting.",
+        "Sold the cooling coil? Then I'll send the bees with ice.",
+        "A nurse's work has no end. The hive has taken over her rounds."
+      ]
+    },
+    {
+      "place": "Northbound Prison",
+      "npc": "Ulan",
+      "title": "gaoler on parole",
+      "hunt": "The Last Lock",
+      "record": "visitor ledger",
+      "plea": "I locked myself in after the riot. The book will tell you who came to let me out.",
+      "proof": "Every visitor signed the same name at different ages.",
+      "thanks": "All those years, my brother kept trying. Give me your hands. There's a faster way out of a knot.",
+      "betrayed": "Now they'll know which of us to put back inside.",
+      "secret": "Circle behind the arch on the left.",
+      "history": "Time spent in the cells was sold to wealthy citizens as extra summers.",
+      "color": "E18E56",
+      "sequence": [
+        2,
+        1,
+        0
+      ],
+      "buff": "Quickline • faster grapple",
+      "wind": "Up",
+      "echo": [
+        "That crank has two hands because we used to work it together. He was my brother before he was your machinist.",
+        "He knows what it means to work through winter, and now the fleet does too.",
+        "The book is closed. I was still trying to find him in it."
+      ]
+    },
+    {
+      "place": "The Hollow Lens",
+      "npc": "Pell",
+      "title": "eclipse painter",
+      "hunt": "Starved Sun",
+      "record": "blue negative",
+      "plea": "I painted the eclipse in ochre. It dried blue. Fetch the plate before the priests burn it.",
+      "proof": "A figure in the sun is holding the city still with both hands.",
+      "thanks": "The guardian has been taking the weight for us. You'll need to move quickly when it lets go.",
+      "betrayed": "They'll crop out the hands and call it a weapon.",
+      "secret": "On the right is a banner that never casts a shadow.",
+      "history": "The guardian was built to hold a falling city for seven minutes. The islands above have endured seven centuries.",
+      "color": "86ACEC",
+      "sequence": [
+        1,
+        2,
+        0
+      ],
+      "buff": "Slipstream • faster sprint",
+      "wind": "Down",
+      "echo": [
+        "He confessed what he took. Now the blue on my canvas has begun to move.",
+        "He gave the navy the last minute. Watch the hour hand on their flags.",
+        "There is a small blue fingerprint where the sun should be."
+      ]
+    },
+    {
+      "place": "Second Harbour",
+      "npc": "Ada",
+      "title": "ferryman's daughter",
+      "hunt": "Ferryman of Silt",
+      "record": "pier bell",
+      "plea": "My mother taps on the mooring every night. This bell is how I answer. Will you retrieve it?",
+      "proof": "A familiar brass pattern is worn into the clapper.",
+      "thanks": "Three gaps, then four. She taught me that. Take the ballast stitched into my coat.",
+      "betrayed": "They can keep the bell. I still have my fists.",
+      "secret": "The left landing hides a little brass box.",
+      "history": "A child on the Ninth Pier experienced the seven lost centuries as the length of one breath.",
+      "color": "50CED0",
+      "sequence": [
+        2,
+        0,
+        1
+      ],
+      "buff": "Ballast • +25 health",
+      "wind": "East",
+      "echo": [
+        "She drew the sound of the knocking on your chart. You can read it with your fingers. Those four marks mean home.",
+        "Those uniforms outside. They knew our private knock. Was that your doing?",
+        "I waited for a fifth knock for years. Then I understood why you wouldn't look at me."
+      ]
+    },
+    {
+      "place": "Rain Archive",
+      "npc": "Venn",
+      "title": "keeper of weather",
+      "hunt": "Flood Notary",
+      "record": "storm writ",
+      "plea": "A storm needs a permit here. Laugh when you're dry. I need the original so I can cancel it.",
+      "proof": "The permit orders rain until the last fire in the foundry goes out.",
+      "thanks": "A dry page. I'd forgotten the sound. I'll seal your coat too.",
+      "betrayed": "The navy will renew it for another hundred years.",
+      "secret": "My seal is behind the right flag.",
+      "history": "Rain falls toward the district with the highest debt. The poor built their homes upside down.",
+      "color": "B184FF",
+      "sequence": [
+        2,
+        0,
+        1
+      ],
+      "buff": "Stormskin • slower exposure",
+      "wind": "West",
+      "echo": [
+        "The surgeon kept the spare lungs? Good. I wasn't due to be born until next week.",
+        "I have to buy back my first breath from the fleet.",
+        "They say he died. Then how is it I can breathe?"
+      ]
+    },
+    {
+      "place": "Inverted Theatre",
+      "npc": "Nima",
+      "title": "stunt double",
+      "hunt": "False Hero",
+      "record": "lead slippers",
+      "plea": "Someone plays me every night. I'm tired of apologising for her. Retrieve the shoes she uses to stay down.",
+      "proof": "The other Nima is a rehearsal echo trapped between two steps.",
+      "thanks": "Now I can teach her the exit. Here's how to land without making a sound.",
+      "betrayed": "The officers always did like the matinee.",
+      "secret": "Take the left wing behind the backdrop.",
+      "history": "A stage rope taught the first engineer that anchors could hold moments as well as mass.",
+      "color": "E9B958",
+      "sequence": [
+        1,
+        0,
+        2
+      ],
+      "buff": "Springheel • higher jumps",
+      "wind": "Up",
+      "echo": [
+        "I know his saffron by smell. You fed the understudy. Nobody ever feeds the understudy.",
+        "The fleet buys every seat and eats the food that used to be ours.",
+        "There is no cook for the cast. I kept his place at the table."
+      ]
+    },
+    {
+      "place": "Vault of Tides",
+      "npc": "Cor",
+      "title": "deaf locksmith",
+      "hunt": "Coffer Saint",
+      "record": "bone combination",
+      "plea": "I feel five tumblers in that vault. The drawing shows four. Bring the original key.",
+      "proof": "The fifth tumbler is a pulse sensor. The vault was a shelter.",
+      "thanks": "Hold out your wrist. Feel that? That's the rhythm the lock wants.",
+      "betrayed": "You handed over the only door on this street that opens inward.",
+      "secret": "The right-hand cloth marks a false wall.",
+      "history": "No soldier could enter the old shelters with a racing heart. Children learned to sing them calm.",
+      "color": "DA759D",
+      "sequence": [
+        2,
+        1,
+        0
+      ],
+      "buff": "Resonance • stronger gravity",
+      "wind": "Down",
+      "echo": [
+        "I felt her father's song in the key. So that's how you knew.",
+        "The fleet can march through any locked door if it keeps that beat.",
+        "Nobody remembers her tune. A child in the vault is trying to invent it again."
+      ]
+    },
+    {
+      "place": "Ninefold Barracks",
+      "npc": "Rook",
+      "title": "deserter",
+      "hunt": "Red Standard",
+      "record": "orders in wax",
+      "plea": "I turned my squad back at the gates. They say we were meant to shoot. Read the orders for me.",
+      "proof": "The orders were to carry the wounded. Someone changed the signal.",
+      "thanks": "Then we can still do our duty. Here, sight along the notch.",
+      "betrayed": "You gave the signalman time to melt the evidence.",
+      "secret": "Behind the left pennant. I buried my kit there.",
+      "history": "Every rifle in the old guard doubled as a line thrower for rescue work.",
+      "color": "6FAFFF",
+      "sequence": [
+        1,
+        0,
+        2
+      ],
+      "buff": "Farsight • stronger shots",
+      "wind": "East",
+      "echo": [
+        "There were six barges, but only one rope. Your captain couldn't have chosen which boats to save.",
+        "The fleet put his face on a medal. I put mine on a wanted poster.",
+        "You killed the man who cut the tow. Those ships were already sinking."
+      ]
+    },
+    {
+      "place": "Ember Hospice",
+      "npc": "Esi",
+      "title": "last night nurse",
+      "hunt": "The Fever",
+      "record": "cooling coil",
+      "plea": "The beds float when the fever spikes. Pull the coil from the old ward. Don't wake the sleepers.",
+      "proof": "The copper is stamped with the names of the lost barges.",
+      "thanks": "So they made it here. Give me your arm. This will sting once.",
+      "betrayed": "Another cold night for the fleet. Another hot one for us.",
+      "secret": "Behind the right buttress is a medicine case.",
+      "history": "The missing hospital ships fell through the city clock. Its patients have yet to age a day.",
+      "color": "A0DA79",
+      "sequence": [
+        1,
+        0,
+        2
+      ],
+      "buff": "Brace • reduced harm",
+      "wind": "West",
+      "echo": [
+        "The queen followed the coil home. A hundred little compasses, all pointing to my patients.",
+        "I heard the swarm in the armoury. Please don't let it learn our names.",
+        "Her bees come every evening, waiting for someone to tell them to go home."
+      ]
+    },
+    {
+      "place": "Axle of Winter",
+      "npc": "Daro",
+      "title": "apprentice machinist",
+      "hunt": "Snow Winder",
+      "record": "thaw crank",
+      "plea": "I can stop the snow or I can start the mill. Bring the crank. Maybe there's a setting between the two.",
+      "proof": "The crank splits into two handles polished by different hands.",
+      "thanks": "Of course it takes two. Come here, I'll fit a spring to your hook.",
+      "betrayed": "The fleet will run the mill until it grinds ice.",
+      "secret": "Look left, behind the old flag.",
+      "history": "In winter, paired workers traded weight so one could walk the ceiling to oil the gears.",
+      "color": "E18E56",
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "buff": "Quickline • faster grapple",
+      "wind": "Up",
+      "echo": [
+        "He counted my visits? I thought they erased those. Tell my brother the mill still needs two hands.",
+        "The fleet took the names of everyone who visited. It will take me too.",
+        "They let me see him once each year. Now I have all the hours I wanted."
+      ]
+    },
+    {
+      "place": "Choir of Seconds",
+      "npc": "Lio",
+      "title": "guardian's scribe",
+      "hunt": "The Unwritten",
+      "record": "seventh minute",
+      "plea": "I promised to wake it after seven minutes. Find the last minute. I need to know why I didn't.",
+      "proof": "The minute was stolen to give the islands one last sunrise. Then another.",
+      "thanks": "I thought I saved them. Perhaps I did, once. Let me teach you to let go.",
+      "betrayed": "The admiral wants one more sunrise too. They all do.",
+      "secret": "Behind the right banner. No clocks in there.",
+      "history": "Every sunrise on the islands cost the city another fraction of a second. The guardian was the only one awake to count.",
+      "color": "86ACEC",
+      "sequence": [
+        2,
+        1,
+        0
+      ],
+      "buff": "Slipstream • faster sprint",
+      "wind": "Down",
+      "echo": [
+        "He caught my hand in the eclipse. I was the one who covered the dial.",
+        "They erased my hand from the plate. If you kept the frame, turn it over.",
+        "I thought killing the witness would stop the eclipse. It hasn't."
+      ]
+    }
+  ],
+  "ages": [
+    {
+      "name": "The Shatter",
+      "condition": "Three deaths",
+      "intro": "Too few hands held the moorings. The docks split into a thousand islands. Gravity surges sideways.",
+      "color": "FF9563",
+      "fates": [
+        {
+          "name": "Thread the Sky",
+          "order": "Bind the three broken piers",
+          "story": "At dawn, a table rolls across the empty pier. At noon a chair sinks under the weight of someone who never came home. The bridges hold because every missing person is still, in the strict language of the anchors, standing at work. Families learn to find their dead with a carpenter's level. On the sixth day a chair moves of its own accord.",
+          "effect": "Stronger jumps",
+          "price": "The orchard's iron roots can stitch a broken pier to its last recorded position. The record includes all the weight that stood on it. Even the dead."
+        },
+        {
+          "name": "Last Ferry",
+          "order": "Evacuate the three stranded wards",
+          "story": "For forty days the ferries pass the same lighthouse. Its keeper waves each time. Nobody can show him where he lives. The evacuees begin mapping one another instead. A bakery is three aunts east of a man who knows how to whistle. The new atlas is useless alone. That is why the fleet can never invade.",
+          "effect": "Faster gliding",
+          "price": "The boats can shed their weight by giving each passenger's place of birth to the sea. The ink disappears from every map. Memory survives."
+        }
+      ]
+    },
+    {
+      "name": "The Admiralty",
+      "condition": "Two betrayals",
+      "intro": "The fleet knew where the streets would land. War banners cover every tower. Patrols fire faster.",
+      "color": "ED6872",
+      "fates": [
+        {
+          "name": "Iron Regent",
+          "order": "Claim three signal towers",
+          "story": "You sleep sitting up. The first time you lay down, a cup fell sideways in a hospital thirty miles away. Six weeks later, the city holds an election. The winner's only duty is to turn you gently in your sleep, one degree an hour, so that the rain reaches the northern farms.",
+          "effect": "Stronger shots",
+          "price": "The fleet controls gravity by broadcasting a single reference direction. Its orders need a living reference. You could volunteer."
+        },
+        {
+          "name": "No More Flags",
+          "order": "Dismantle three siege guns",
+          "story": "The first house to leave the capital belongs to a woman who has never paid rent on time. She takes the stairs with her. Within a year whole streets are following migrating birds. Historians call this the end of the fleet. Its last admiral calls it the first navy large enough to hold everyone.",
+          "effect": "Enemy volleys slow",
+          "price": "Rook's orders describe a rescue line inside each rifle. Reverse the siege guns to give every citizen the power to move a building."
+        }
+      ]
+    },
+    {
+      "name": "The Commons",
+      "condition": "Three promises kept",
+      "intro": "Neighbours caught the piers before impact. Refuge fires burn through the storm.",
+      "color": "77E1AB",
+      "fates": [
+        {
+          "name": "Common Ground",
+          "order": "Join the three ward circuits",
+          "story": "At supper, spoons all over the city dip at once. Somewhere a baby has been born. Every kitchen knows its weight before the mother does. The council proposes curtains for the scales. On the coldest night, someone quietly takes the weight of a hospital onto their own shoulders. By breakfast, everybody knows who.",
+          "effect": "Health regenerates",
+          "price": "The ration wheel can distribute strain as precisely as grain. One circuit means nobody falls alone. It also makes every private weight measurable."
+        },
+        {
+          "name": "Small Republics",
+          "order": "Give three wards independent anchors",
+          "story": "The first treaty takes nine minutes to sign in the east and two winters in the west. Lovers invent a calendar based on meetings. Courts accept only crimes whose witnesses have stood on the same stone. The old prison becomes a school where children learn to cross a street without outliving their parents.",
+          "effect": "Longer gravity reach",
+          "price": "The ward clocks can hold independent local directions. They will lose the common second that lets people agree on when an event happened."
+        }
+      ]
+    },
+    {
+      "name": "The Foundries",
+      "condition": "Two optional hunts",
+      "intro": "The broken sentinels leaked heat into the furnaces. Forges wake and the air burns.",
+      "color": "FFAD55",
+      "fates": [
+        {
+          "name": "First Shift",
+          "order": "Restart the three dormant machines",
+          "story": "The machines ask for names. They pronounce each one in the voice of a visitor at the prison gate. You grant the furnaces one day off in seven. On the first quiet morning a man walks out of a cold chimney, holding a prison number that was retired before your grandmother was born.",
+          "effect": "Temperate metal amplifies attacks",
+          "price": "A kiln can forge a new anchor from the work stored in an old one. The visitor ledger proves the stored work includes years taken from prisoners."
+        },
+        {
+          "name": "Cold Stars",
+          "order": "Vent the three furnaces",
+          "story": "The first sword opens into a line of nails. The next morning a porcelain lung sprouts reeds. For six months the hospice keeps a potter at every bedside. When a bell dissolves into unworked bronze, its final note travels down through the soil and six ships answer.",
+          "effect": "Storm immunity",
+          "price": "Opening the cooling coils gives back the stolen winters. Every object shaped by their heat will gradually remember its earlier form."
+        }
+      ]
+    },
+    {
+      "name": "The Afterimage",
+      "condition": "No dominant faction",
+      "intro": "Two versions of each street occupy one instant. The pull of the city pulses with the clock.",
+      "color": "9EABFF",
+      "fates": [
+        {
+          "name": "One Tomorrow",
+          "order": "Close the three echo gates",
+          "story": "For an hour the theatre is full of people completing small actions. A shoelace tied. A letter folded. A hand finally withdrawn from a hot stove. The last to leave is the guardian, no larger than a child. It shuts the door softly. When the audience rises, one seat is still warm.",
+          "effect": "Reduced ability cooldowns",
+          "price": "A rehearsal echo can live only as long as someone repeats its first action. Close the gates and all unfinished gestures must end."
+        },
+        {
+          "name": "Return the Minute",
+          "order": "Rewind three public clocks",
+          "story": "The sailors walk ashore with hot tea in their cups. Nobody above sees the sun rise again. Each day starts a few minutes late, with light already on the walls. People take turns staying up to catch the missing dawn. Years later, a diver finds all of them burning under the sea.",
+          "effect": "Increased maximum health",
+          "price": "The seventh minute was divided among seven centuries of island sunrises. Restoring it saves the barges. It also collects one dawn from every living witness."
+        }
+      ]
+    }
+  ]
+}
