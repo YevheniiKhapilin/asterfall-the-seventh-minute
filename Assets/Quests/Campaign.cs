@@ -170,13 +170,18 @@ namespace Liminal
             if(chapters!=null)foreach(var c in chapters)if(c!=null&&c.anchor)c.tuned=7;
             version=2;Upgrade();
         }
+        static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2
+            && c.tuned>=0&&c.tuned<=7&&c.evidence>=0&&c.evidence<=3&&c.dials>=0&&c.dials<64
+            && Enumerable.Range(0,3).All(i=>((c.dials>>(i*2))&3)<3)
+            && (!c.chest||c.resolution==1)&&(!c.balanced||c.evidence==3)&&(!c.warden||c.balanced)&&(!c.relic||c.warden);
         static bool ValidBuild(Structure s)=>s!=null&&(s.id=="fire"||s.id=="shelter"||s.id=="garden")
             && Math.Abs(s.x)<=3010&&Math.Abs(s.z)<=3010&&Math.Abs(s.y)<=24&&s.ready>=0&&!float.IsInfinity(s.ready);
         public bool Valid() => version==3 && time>=0&&!float.IsInfinity(time)&&structures!=null&&structures.All(ValidBuild) && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
-            && (age<0 || firstAct?.Length==8&&firstAct.All(c=>c!=null))
+            && (age<0 || firstAct?.Length==8&&firstAct.All(ValidChapter))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
+            && seals>=0&&seals<=7&&(mission>=0?age>=0:seals==0)&&(seals!=7||ending>=0)
             && mission>=-1&&mission<=1 && (location!=-2||age<0)
-            && chapters?.Length==16 && chapters.All(c=>c!=null&&c.seat>=0&&c.seat<5)
+            && chapters?.Length==16 && chapters.All(ValidChapter)
             && players!=null && players.All(t=>t!=null&&t.id!=null&&(!t.placed||Math.Abs(t.x)<=3010&&Math.Abs(t.z)<=3010&&Math.Abs(t.y)<=256)) && journal!=null && age>=-1 && age<5 && ending>=-1 && ending<10
             && (ending<0 || (age>=0 && ending==2*age+mission && seals==7))
             && location>=-4 && location<16 && (location<0 || CanEnter(location));
