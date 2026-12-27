@@ -196,7 +196,7 @@ namespace Liminal
             if(key==5 && b.wait<=0){
                 b.rb.linearVelocity=(b.grounded?V.ProjectOnPlane(dir,b.up).normalized:-b.up)*23;
                 b.wait=.68f;b.drift=.32f;b.protect=.32f;
-                foreach(var t in bodies.Values.Where(t=>t.live&&t.foe&&V.Distance(t.pos,b.pos)<5).ToArray())Damage(t,(int)(32*power));
+                foreach(var t in bodies.Values.Where(t=>t.live&&t.foe&&V.Distance(t.pos,b.pos)<5&&!Blocked(b,t)).ToArray())Damage(t,(int)(32*power));
             }
             if((key==6||key==7)&&b.wait<=0){
                 bool melee=key==6;
