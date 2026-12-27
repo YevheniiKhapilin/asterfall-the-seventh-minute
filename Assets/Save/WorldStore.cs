@@ -14,6 +14,8 @@ namespace Liminal
         static Campaign Read(string path)
         {
             var game=JsonUtility.FromJson<Campaign>(File.ReadAllText(path));
+            if(game!=null&&game.version>3)
+                throw new System.NotSupportedException("This slot belongs to a newer game version. Its files are unchanged.");
             game?.Upgrade();
             if(game==null||!game.Valid())throw new InvalidDataException("This save needs recovery.");
             return game;
