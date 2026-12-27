@@ -153,7 +153,7 @@ namespace Liminal
         void ApplyUse(Body b,Point m,string verb,int index)
         {
             switch(verb){
-                case "trace":case "cache":case "dial":case "balance":case "relic":case "ascend":case "descend":
+                case "trace":case "cache":case "dial":case "balance":case "relic":case "stairs":
                     VaultAct(b,verb,index);break;
                 case "gate":case "return":
                     if(index==-2 && game.Anchors(0)<4){Flash("Recover four anchors to face the guardian");return;}

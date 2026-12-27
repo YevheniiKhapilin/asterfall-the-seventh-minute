@@ -86,8 +86,21 @@ namespace Liminal
             Check(quest.chest&&ore==2&&Stats(me).Has(0),"quest, buff and coffer");
             Visit("open",0);
             Check(Stats(me).ore==ore,"no double reward");
-            Visit("ascend",0);
-            Check(Aloft,"sky lift");
+            Visit("stairs",0);
+            var entry=me.pos;
+            Use(me,"stairs",0);
+            Check(entry==me.pos,"stair sign does not teleport");
+            Physics.SyncTransforms();
+            for(int j=1;j<switchback.Length;j++){
+                var a=switchback[j-1];var z=switchback[j];bool supported=true;
+                for(int k=0;k<=24;k++){
+                    var p=Centre(0)+Vector3.Lerp(a,z,k/24f);
+                    if(!Physics.Raycast(p+U*1.6f,-U,out var step,2.4f)||step.normal.y<.85f)supported=false;
+                }
+                Check(supported,"continuous sky stair "+j);
+            }
+            me.rb.position=Centre(0)+switchback[switchback.Length-1]+U;
+            Check(Aloft,"sky vault landing");
             Visit("balance",0);
             Check(!quest.balanced,"reject an unproven answer");
             Visit("trace",0);Visit("trace",1);
@@ -101,7 +114,7 @@ namespace Liminal
             Make(me,3);Check(smithTest.weapon==0,"deny missing relic");
             Make(me,2);Make(me,2);
             Check(smithTest.weapon==2&&smithTest.wood==1&&smithTest.ore==ore,"craft and re-equip without duplicate cost");
-            Visit("descend",0);
+            Visit("stairs",0);
             me.input.aim=F;Act(me,13,0);
             Check((game.practice&1)!=0&&fields.Sample(me.pos).z>20,"learned field alters local fall");
             me.cast=0;
@@ -192,7 +205,7 @@ namespace Liminal
             panel="talk";yield return Capture("talk");panel="";
             Visit("read",0);panel="read";yield return Capture("lesson");panel="";
             me.input.aim=F;Act(me,13,0);yield return Capture("gravity");
-            Visit("ascend",0);zoomGoal=zoom=12;pitch=24;
+            me.rb.position=Centre(0)+switchback[switchback.Length-1]+U*1.3f;zoomGoal=zoom=12;pitch=24;
             yield return Capture("vault");
             panel="pack";yield return Capture("pack");smith=true;yield return Capture("weapons");smith=false;panel="";
             zoomGoal=zoom=7.4f;

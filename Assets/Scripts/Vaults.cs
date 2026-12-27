@@ -17,7 +17,24 @@ namespace Liminal
         readonly VaultPlan[] plans=new VaultPlan[16];
         readonly Transform[,] bars=new Transform[16,3];
         const float altitude=58;
-        static readonly V winch=new V(-11,0,0);
+        static readonly V[] switchback={
+            new V(-31,0,-12),new V(-31,9,16),new V(-47,14,16),new V(-47,26,-20),
+            new V(-31,31,-20),new V(-31,43,16),new V(-15,48,16),new V(-15,58,-19),
+            new V(0,58,-19)
+        };
+        void Stair(int id){
+            for(int i=0;i<switchback.Length-1;i++){
+                V a=switchback[i],b=switchback[i+1];
+                var walk=Box((a+b)*.5f-U*.26f,new V(4,.48f,(b-a).magnitude+.18f),Bark,true);
+                walk.localRotation=Quaternion.LookRotation(b-a);
+                Box(a-U*.29f,new V(4.5f,.5f,4.5f),Rock,true);
+                V outer=a+R*(a.x< -33?-2:2);
+                Stroke(stage,outer,outer+U*2,.18f,Bark);
+                Gem(stage,outer+U*2,.32f,Gold);
+                if(i%2==1)Carve(stage,a-U*3,new V(5,6,5),Rock,4);
+            }
+            Mark("stairs",id,switchback[0]+F,"Walk up to "+ruins.sites[id].name,Gold);
+        }
         bool Aloft=>district&&me!=null&&me.pos.y>altitude-12;
         V FloorAt(int id,Room room){
             var plan=plans[id];
@@ -26,8 +43,7 @@ namespace Liminal
         void RaiseVault(int id){
             var taleOf=ruins.sites[id];
             var plan=plans[id]=new VaultPlan(game.seed,id,taleOf.marks);
-            Mark("ascend",id,winch,taleOf.name,Gold);
-            Hoop(stage,winch+U*2,2,Gold);
+            Stair(id);
             int k=0;
             foreach(var e in plan.edges){
                 V a=FloorAt(id,e.a),b=FloorAt(id,e.b);
@@ -60,7 +76,7 @@ namespace Liminal
                     Hoop(stage,a+U*2.4f,2.4f,hue);
                 }
             }
-            Mark("descend",id,FloorAt(id,Room.Lift)-F*3,"Return to district",Gold);
+
             Mark("trace",0,FloorAt(id,Room.Witness),"Witness tablet",Mint);
             Mark("trace",1,FloorAt(id,Room.Ledger),"Cargo ledger",Mint);
             for(int i=0;i<3;i++)Mark("dial",i,FloorAt(id,Room.Scales)+R*(i-1)*4,taleOf.marks[i],Light);
@@ -89,12 +105,7 @@ namespace Liminal
             int id=region;
             var plan=plans[id];var lore=ruins.sites[id];var c=quest;
             switch(verb){
-                case "ascend":case "descend":
-                    bool lift=verb=="ascend";
-                    b.rb.position=Centre(id)+(lift?FloorAt(id,Room.Lift):winch+R*2)+U*1.3f;
-                    b.rb.linearVelocity=O;b.anchored=false;b.up=U;b.checkpoint=b.pos;
-                    if(lift){Flash(lore.inscription);Warden(id);}
-                    break;
+                case "stairs":Flash(lore.inscription);return;
                 case "trace":
                     c.evidence|=1<<index;
                     Flash(index==0?plan.left:plan.right);break;

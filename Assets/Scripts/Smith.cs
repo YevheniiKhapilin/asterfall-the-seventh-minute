@@ -40,7 +40,7 @@ namespace Liminal
             }
             relicScroll=GUI.BeginScrollView(new Rect(x,y+503,1010,91),relicScroll,new Rect(0,0,970,Mathf.Max(89,t.Count(t.relics)*56)));
             int j=0;
-            if(t.relics==0)Text(0,0,965,74,"Find a golden lift west of the archive in each district. Read the tablets in its side rooms, balance the weights and defeat the warden to claim a relic.",18,Dim);
+            if(t.relics==0)Text(0,0,965,74,"Climb the lantern stair southwest of the archive. Read the tablets in its side rooms, balance the weights and defeat the warden to claim a relic.",18,Dim);
             for(int i=0;i<16;i++)if((t.relics&(1<<i))!=0){
                 var site=ruins.sites[i];
                 Text(0,j*56,964,24,site.relic+"    /    "+site.name,17,Gold,true);
