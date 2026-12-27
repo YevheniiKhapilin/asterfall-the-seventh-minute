@@ -170,7 +170,9 @@ namespace Liminal
             if(chapters!=null)foreach(var c in chapters)if(c!=null&&c.anchor)c.tuned=7;
             version=2;Upgrade();
         }
-        public bool Valid() => version==3 && structures!=null && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
+        static bool ValidBuild(Structure s)=>s!=null&&(s.id=="fire"||s.id=="shelter"||s.id=="garden")
+            && Math.Abs(s.x)<=3010&&Math.Abs(s.z)<=3010&&Math.Abs(s.y)<=24&&s.ready>=0&&!float.IsInfinity(s.ready);
+        public bool Valid() => version==3 && time>=0&&!float.IsInfinity(time)&&structures!=null&&structures.All(ValidBuild) && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
             && (age<0 || firstAct?.Length==8&&firstAct.All(c=>c!=null))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
             && mission>=-1&&mission<=1 && (location!=-2||age<0)
