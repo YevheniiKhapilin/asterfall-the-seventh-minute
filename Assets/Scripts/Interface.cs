@@ -113,6 +113,7 @@ namespace Liminal
         }
         string Objective()
         {
+            if(Aloft)return quest.relic?"Relic secured   /   B   Workshop":quest.warden?"Recover "+ruins.sites[region].relic:quest.balanced?"Defeat "+ruins.sites[region].warden:"Read the side tablets and balance the three scales";
             if(region==-2)return "Break the guardian • reflect its fire with Lens";
             if(region==-4)return game.ending<0?fate.order+"  •  "+Stats(me).Count(game.seals)+" / 3":fate.name+"  •  Return to the city";
             if(district){
@@ -129,7 +130,7 @@ namespace Liminal
         void Hud()
         {
             var p=Stats(me);
-            Bearing();
+            if(Aloft)Evidence();else Bearing();
             if(!Court){
                 Fill(25,h-148,265,44,Deep,.88f);
                 Text(37,h-148,244,26,"B  Camp    Food "+(int)p.food+"    Water "+(int)p.water,15,Mathf.Min(p.food,p.water,p.heat)<20?Gold:Pale);
@@ -153,11 +154,11 @@ namespace Liminal
                 V q=eye.WorldToScreenPoint(b.pos+U*(b.kind==3?4:b.kind==2?2.45f:1.55f));
                 if(q.z<.3f||q.z>35)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
-                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":book.tales[Math.Max(0,Area(b.pos))].hunt,16,Pale,true,true);
+                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":b.guard?ruins.sites[Math.Max(0,Area(b.pos))].warden:book.tales[Math.Max(0,Area(b.pos))].hunt,16,Pale,true,true);
                 Bar(x-46,y,92,b.hp/(float)b.limit,b.human?Mint:Red);
             }
             Fill(24,22,445,83,Deep,.89f);
-            Text(43,30,409,29,Place,21,Gold,true);
+            Text(43,30,409,29,Aloft?ruins.sites[region].name:Place,21,Gold,true);
             Text(43,58,409,43,Objective(),16);
             Fill(w-247,22,223,80,Deep,.88f);
             Text(w-232,32,200,25,Tempest?"GRAVITY STORM":"STABILITY    "+(int)me.stable+"%",16,Tempest?Gold:Mint,true);
@@ -172,7 +173,7 @@ namespace Liminal
             Fill(w-280,h-74,254,48,Deep,.85f);
             Text(w-278,h-74,250,48,"M   Map    J   Log    Tab   Help",16,Pale,true,true);
             Fill(cx-8,cy,17,2,Pale);Fill(cx,cy-8,2,17,Pale);
-            if(district){
+            if(district&&!Aloft){
                 Text(w-248,106,223,40,"Current   /   "+tale.wind,16,Pale,true,true);
                 Fill(cx-205,h-129,410,31,Deep,.82f);
                 Text(cx-205,h-129,410,31,echoUntil>clock?"Echo bridge   /   "+Mathf.CeilToInt(echoUntil-clock)+"s":"T   /   Restore a missing bridge",16,Mint,true,true);
@@ -182,7 +183,7 @@ namespace Liminal
                 Text(cx-192,cy+74,384,43,"E    /    "+near.label,18,Gold,true,true);
             }
             if(Time.unscaledTime<expires){
-                Fill(cx-330,h-180,660,64,Deep,.9f);Text(cx-311,h-178,622,60,message,17,Pale,true,true);
+                Fill(cx-330,h-210,660,64,Deep,.9f);Text(cx-311,h-208,622,60,message,17,Pale,true,true);
             }
         }
         string Who(string name)
@@ -220,7 +221,7 @@ namespace Liminal
                 return;
             }
             if(panel=="intro"||panel=="help"){
-                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"B opens camp. M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. Press T near the floating forge to reveal its bridge.",21,Light);
+                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"B opens camp. M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. T restores a bridge. The gold lift west of each archive enters a sky vault.",21,Light);
                 string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";

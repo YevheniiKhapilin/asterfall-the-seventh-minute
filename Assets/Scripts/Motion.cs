@@ -196,12 +196,16 @@ namespace Liminal
             }
             if((key==6||key==7)&&b.wait<=0){
                 bool melee=key==6;
-                b.wait=melee?.38f:.52f;b.attack=.32f;
-                if(melee){
-                    foreach(var t in bodies.Values.Where(t=>t.live&&t.foe&&V.Distance(t.pos,b.pos)<4.4f&&V.Dot((t.pos-b.pos).normalized,dir)>-.15f).ToArray())
-                        Damage(t,(int)(43*power));
-                }else {
-                    if(target!=null&&target.foe)Damage(target,(int)(26*power*(1+p.Bonus(4)*.26f)));
+                b.wait=melee?(p.weapon==2?.72f:p.weapon==3?.56f:.38f):.52f;b.attack=.32f;
+                if(melee)Strike(b,bodies.Values.ToArray(),dir,power,p.weapon);
+                else {
+                    if(target!=null&&target.foe){
+                        Damage(target,(int)(26*power*(1+p.Bonus(4)*.26f)));
+                        if(p.weapon==5)foreach(var other in bodies.Values.ToArray()){
+                            if(!other.live||!other.foe||target==other||V.Distance(other.pos,focus)>7)continue;
+                            Beam(focus,other.pos,Mint);Damage(other,(int)(16*power));
+                        }
+                    }
                     Beam(b.pos+b.up*.36f,focus,Gold);
                 }
                 Tone(melee?180:490);

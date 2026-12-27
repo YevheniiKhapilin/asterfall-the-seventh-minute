@@ -27,13 +27,13 @@ namespace Liminal
         public Rigidbody rb;
         public RigHandle render;
         public Transform art;
-        public int home,id,hp,limit,kind,mode;
+        public int weapon,home,id,hp,limit,kind,mode;
         public string owner;
         public Order input=new Order();
         public V pos=>rb.position;
         public V up=V.up, checkpoint, force, nextPos;
         public float coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
-        public bool grounded,tired;
+        public bool grounded,tired,guard;
         public float exposure;
         public bool human=>kind==0;
         public bool foe=>kind>0&&kind<4;
@@ -53,7 +53,7 @@ namespace Liminal
         class Rig:RigHandle
         {
             public Transform root;
-            Transform legs,arms,scarf;
+            Transform legs,arms,scarf,blade,head;
             readonly Transform[] limbs=new Transform[4];
             public Rig(Game g,Transform parent,string cloak)
             {
@@ -94,11 +94,19 @@ namespace Liminal
                     g.Carve(limb,-U*.33f,new V(.24f,.62f,.26f),arm?cloak:Ink,1);
                     g.Shape(limb,-U*.63f+F*.045f,new V(.23f,.22f,.32f),arm?Gold:"503743");
                 }
-                g.Shape(limbs[2],-U*.6f+F*.48f,new V(.087f,.11f,.94f),Light).Rotate(24,0,0);
+                blade=g.Shape(limbs[2],-U*.6f+F*.48f,new V(.087f,.11f,.94f),Light);
+                head=g.Carve(limbs[2],O,V.one,Gold,5,true);
             }
             public void Animate(Body b,bool hide){
                 root.gameObject.SetActive(!hide);
                 if(hide)return;
+                float length=b.weapon==3?2.45f:b.weapon==0?.94f:1.55f;
+                blade.localScale=new V(.087f,.11f,length);
+                blade.localPosition=-U*.6f+F*(length*.5f);
+                head.gameObject.SetActive(b.weapon!=0);
+                head.localPosition=-U*.6f+F*length;
+                head.localScale=b.weapon==2?new V(.48f,.78f,.51f):b.weapon==3?new V(.18f,.18f,.69f):new V(.23f,.58f,.22f);
+                head.localRotation=Quaternion.Euler(0,0,b.weapon*21);
                 float speed=Mathf.Clamp01(b.drive),wave=Mathf.Sin(Time.time*11)*speed;
                 root.localPosition=U*(.03f*Mathf.Sin(Time.time*3)+.065f*Mathf.Abs(wave));
                 for(int i=0;i<4;i++){
@@ -197,7 +205,11 @@ namespace Liminal
             Spark(b.pos,b.human?Red:Gold,8);
             if(b.hp>0)return;
             if(b.human){Restore(b);return;}
-            if(b.kind==2&&b.home>=0){
+            if(b.guard){
+                game.chapters[b.home].warden=true;
+                game.Note(ruins.sites[b.home].warden+" • reliquary opened");
+                VaultDoors();Save();
+            }else if(b.kind==2&&b.home>=0){
                 int old=context;context=b.home;
                 Change("hunt",party.Values.OrderBy(p=>(b.pos-p.pos).sqrMagnitude).First(),tale.hunt+" silenced.  +3 ore");
                 context=old;

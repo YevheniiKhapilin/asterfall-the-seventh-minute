@@ -27,6 +27,7 @@ namespace Liminal
         }
         void ClearReach(){
             ClearGround();
+            Array.Clear(bars,0,bars.Length);Array.Clear(plans,0,16);
             Array.Clear(spans,0,16);Array.Clear(sites,0,16);
             Array.Clear(residents,0,16);Array.Clear(echoes,0,16);
             survey=0;context=99;
@@ -48,12 +49,12 @@ namespace Liminal
         void Survey(){
             for(int i=0;i<CountSites;i++){
                 float d=float.MaxValue;
-                foreach(var b in party.Values)d=Mathf.Min(d,(b.pos-Centre(i)).sqrMagnitude);
+                foreach(var b in party.Values)d=Mathf.Min(d,V.ProjectOnPlane(b.pos-Centre(i),U).sqrMagnitude);
                 if(d<112*112&&!sites[i])BuildSite(i);
                 if(sites[i]&&sites[i].gameObject.activeSelf!=(d<134*134))sites[i].gameObject.SetActive(d<134*134);
                 if(guest)continue;
                 if(d<62*62&&!residents[i]){
-                    context=i;Populate();context=99;residents[i]=true;
+                    context=i;Populate();Warden(i);context=99;residents[i]=true;
                 }
                 if(d>90*90&&residents[i]){
                     foreach(var b in new List<Body>(bodies.Values)){
@@ -140,6 +141,7 @@ namespace Liminal
             Mark("forge",id,top,"Sky forge",Gold);
             for(int j=0;j<3;j++)Hoop(stage,start+U*(2+j*3),2+j*.25f,Mint);
             if(id>=8)Inheritance(id);
+            RaiseVault(id);
             stage=world;context=99;hue=old;
             foreach(var m in points)if(m.area==id)m.model.SetActive(m.Active(this));
         }

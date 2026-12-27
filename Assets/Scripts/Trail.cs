@@ -111,6 +111,9 @@ namespace Liminal
         void Pack(float x,float y){
             var t=Stats(me);
             Text(x,y+88,1000,40,$"Timber {t.wood}     Fruit {t.fruit}     Soil {t.soil}     Ore {t.ore}           Day {(int)(clock/1200)+1}   /   {(int)((sunTime*24+8)%24):00} h",22,Gold,true);
+            if(Button(x,y+599,488,"Camp",!smith,40))smith=false;
+            if(Button(x+500,y+599,500,"Craft weapons & inspect relics",smith,40))smith=true;
+            if(smith){Workbench(x,y,t);return;}
             Text(x,y+130,1000,36,$"Stamina {(int)t.stamina}    Food {(int)t.food}    Water {(int)t.water}    Warmth {(int)t.heat}",18,Mint,true);
             for(int i=0;i<recipes.recipes.Length;i++){
                 var r=recipes.recipes[i];

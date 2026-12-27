@@ -27,7 +27,8 @@ namespace Liminal
     [Serializable] public class Chapter
     {
         public bool spoken, dead, anchor, hunted, chest, read;
-        public int tuned;
+        public int tuned,evidence,dials;
+        public bool balanced,warden,relic,cache;
         public int resolution; // 0 unresolved, 1 delivered, 2 sold
         public string killer, decisionBy;
     }
@@ -37,7 +38,7 @@ namespace Liminal
         public string id;
         public bool placed;
         public float x,y,z;
-        public int fruit,wood;
+        public int fruit,wood,relics,caches,weapons,weapon;
         public float water=100,food=100,heat=100,stamina=100;
         public int soil, ore, ranks, coffers, blessings, hunts, sold;
         public bool Has(int index) => (blessings & (1 << index)) != 0;
@@ -149,6 +150,8 @@ namespace Liminal
         public void Reward(Traveller p,int i)
         {
             Chapter c=chapters[i]; int flag=1<<i;
+            if(c.relic)p.relics|=flag;
+            if(c.cache&&(p.caches&flag)==0){p.caches|=flag;p.ore+=4;}
             if(c.hunted && (p.hunts&flag)==0){p.hunts|=flag;p.ore+=3;}
             if(c.resolution==1) p.blessings|=flag;
             if(c.resolution==2 && (p.sold&flag)==0){p.sold|=flag;p.ore+=6;}

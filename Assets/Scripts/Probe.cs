@@ -84,6 +84,22 @@ namespace Liminal
             Check(quest.chest&&ore==2&&Stats(me).Has(0),"quest, buff and coffer");
             Visit("open",0);
             Check(Stats(me).ore==ore,"no double reward");
+            Visit("ascend",0);
+            Check(Aloft,"sky lift");
+            Visit("balance",0);
+            Check(!quest.balanced,"reject an unproven answer");
+            Visit("trace",0);Visit("trace",1);
+            for(int d=0;d<3;d++)for(int k=1;k<plans[0].weight[d];k++)Visit("dial",d);
+            Visit("balance",0);
+            Check(quest.balanced&&bodies.Values.Any(b=>b.guard),"solve and summon warden");
+            Damage(bodies.Values.First(b=>b.guard),10000);
+            Visit("relic",0);
+            Check(quest.relic&&Stats(me).relics==1,"relic delivered");
+            var smithTest=Stats(me);smithTest.wood=6;smithTest.ore=ore+3;
+            Make(me,3);Check(smithTest.weapon==0,"deny missing relic");
+            Make(me,2);Make(me,2);
+            Check(smithTest.weapon==2&&smithTest.wood==1&&smithTest.ore==ore,"craft and re-equip without duplicate cost");
+            Visit("descend",0);
             for(int j=1;j<4;j++)game.Change(j,"anchor","Keeper");
             Scene(-2);
             var boss=bodies.Values.First(b=>b.kind==3);
@@ -167,7 +183,11 @@ namespace Liminal
             playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
             panel="map";yield return Capture("chart");panel="";
             Scene(0);yield return Capture("quay");
-            panel="talk";yield return Capture("talk");
+            panel="talk";yield return Capture("talk");panel="";
+            Visit("ascend",0);zoomGoal=zoom=12;pitch=24;
+            yield return Capture("vault");
+            panel="pack";yield return Capture("pack");smith=true;yield return Capture("weapons");smith=false;panel="";
+            zoomGoal=zoom=7.4f;
             for(int j=0;j<16;j++){
                 if(j==8){game.Wake();announce=true;Scene(-3);yield return Capture("tree");panel="";yield return Capture("city");}
                 Scene(j);

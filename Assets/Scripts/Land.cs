@@ -17,6 +17,8 @@ namespace Liminal
             var c=g.game;
             if(index>=0 && index<16){
                 var q=c.chapters[index];
+                if(action=="relic")return !q.relic;
+                if(action=="cache")return !q.cache;
                 if(action=="anchor") return !q.anchor;
                 if(action=="talk") return !q.dead;
                 if(action=="open") return !q.chest && q.resolution==1;
@@ -120,7 +122,7 @@ namespace Liminal
             var t=Box((a+b)*.5f-U*.19f,new V(3,.4f,v.magnitude+.3f),"916955",true);
             t.rotation=Quaternion.LookRotation(v);
             foreach(int side in new[]{-1,1}){
-                var rail=Box(t.position+t.right*1.45f*side+U*.2f,new V(.1f,.14f,v.magnitude),Gold);
+                var rail=Box(t.localPosition+t.right*1.45f*side+U*.2f,new V(.1f,.14f,v.magnitude),Gold);
                 rail.rotation=t.rotation;
             }
         }

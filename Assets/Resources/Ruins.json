@@ -1,0 +1,196 @@
+{
+  "sites": [
+    {
+      "id": "vault.salt.office",
+      "name": "Salt Office",
+      "relic": "The Unspent Breath",
+      "warden": "The Toll Diver",
+      "marks": [
+        "Gull",
+        "Kite",
+        "Tern"
+      ],
+      "inscription": "Meral stamped a receipt for air before Ada drew her first breath."
+    },
+    {
+      "id": "vault.cinder.bank",
+      "name": "Cinder Bank",
+      "relic": "The Borrowed Coal",
+      "warden": "The Soot Clerk",
+      "marks": [
+        "Ash",
+        "Clay",
+        "Flue"
+      ],
+      "inscription": "The kiln workers paid for a winter by burning a summer they had yet to live."
+    },
+    {
+      "id": "vault.dry.sluice",
+      "name": "Dry Sluice",
+      "relic": "The Brass Seed",
+      "warden": "The Reed Wife",
+      "marks": [
+        "Oat",
+        "Rye",
+        "Spelt"
+      ],
+      "inscription": "A ration scale recorded the weight of an unborn harvest."
+    },
+    {
+      "id": "vault.crypt.of.wicks",
+      "name": "Crypt of Wicks",
+      "relic": "The Unlit Note",
+      "warden": "The Blind Usher",
+      "marks": [
+        "Wax",
+        "Wick",
+        "Oil"
+      ],
+      "inscription": "Each lamp was extinguished a beat before its keeper heard the bell."
+    },
+    {
+      "id": "vault.house.of.tow",
+      "name": "House of Tow",
+      "relic": "The Sixth Knot",
+      "warden": "The Cable Saint",
+      "marks": [
+        "Bow",
+        "Keel",
+        "Mast"
+      ],
+      "inscription": "Five ropes were returned to the fleet. Only the sixth still carried a load."
+    },
+    {
+      "id": "vault.apiary.of.glass",
+      "name": "Apiary of Glass",
+      "relic": "The Compass Thorn",
+      "warden": "The Copper Swarm",
+      "marks": [
+        "Comb",
+        "Drone",
+        "Queen"
+      ],
+      "inscription": "A bee can find a flower after a century if the flower is still opening."
+    },
+    {
+      "id": "vault.the.visitors.stair",
+      "name": "The Visitors Stair",
+      "relic": "The Double Stamp",
+      "warden": "The Grey Warder",
+      "marks": [
+        "Cell",
+        "Gate",
+        "Yard"
+      ],
+      "inscription": "One brother signed twice in two inks. The clerk swore the pen never left the desk."
+    },
+    {
+      "id": "vault.solar.annex",
+      "name": "Solar Annex",
+      "relic": "The Negative Sun",
+      "warden": "The Pale Lens",
+      "marks": [
+        "Red",
+        "Blue",
+        "Gold"
+      ],
+      "inscription": "Pell made an exposure long enough to show a hand across the sun."
+    },
+    {
+      "id": "vault.bellmouth.pier",
+      "name": "Bellmouth Pier",
+      "relic": "The Weight of Air",
+      "warden": "The Breathing Bell",
+      "marks": [
+        "Stern",
+        "Hull",
+        "Oar"
+      ],
+      "inscription": "Ada weighed the air in her lungs. It matched an entry in her mother's book."
+    },
+    {
+      "id": "vault.the.cistern.court",
+      "name": "The Cistern Court",
+      "relic": "The Summer Drop",
+      "warden": "The Drought Bailiff",
+      "marks": [
+        "Rain",
+        "Snow",
+        "Hail"
+      ],
+      "inscription": "The water in the vault is warm with the summer the kilns lost."
+    },
+    {
+      "id": "vault.flyloft.of.bread",
+      "name": "Flyloft of Bread",
+      "relic": "The Second Sole",
+      "warden": "The Empty Mask",
+      "marks": [
+        "Stage",
+        "Wing",
+        "Pit"
+      ],
+      "inscription": "There are two sets of footprints and only one ration on the table."
+    },
+    {
+      "id": "vault.lock.of.voices",
+      "name": "Lock of Voices",
+      "relic": "The Key of Salt",
+      "warden": "The Hushed Pilot",
+      "marks": [
+        "Bass",
+        "Alto",
+        "Treble"
+      ],
+      "inscription": "A father wrote the shelter key into a song so that no child could lose it."
+    },
+    {
+      "id": "vault.court.of.six",
+      "name": "Court of Six",
+      "relic": "The Medal Back",
+      "warden": "The False Captain",
+      "marks": [
+        "Flag",
+        "Drum",
+        "Sword"
+      ],
+      "inscription": "A single pin held the medal to the orders that should have condemned him."
+    },
+    {
+      "id": "vault.the.wax.infirmary",
+      "name": "The Wax Infirmary",
+      "relic": "The North Needle",
+      "warden": "The Fever Moth",
+      "marks": [
+        "Salve",
+        "Gauze",
+        "Ash"
+      ],
+      "inscription": "Every compass in the ward points to the same flower, seven centuries away."
+    },
+    {
+      "id": "vault.mill.of.hours",
+      "name": "Mill of Hours",
+      "relic": "The Prison Spring",
+      "warden": "The Old Twin",
+      "marks": [
+        "Wheel",
+        "Yoke",
+        "Axle"
+      ],
+      "inscription": "The spring uncoils once for every visit the prison forgot."
+    },
+    {
+      "id": "vault.the.dial.behind",
+      "name": "The Dial Behind",
+      "relic": "The Seventh Finger",
+      "warden": "The Last Clerk",
+      "marks": [
+        "Dawn",
+        "Noon",
+        "Dusk"
+      ],
+      "inscription": "A hand did hold the dial. Six others held the hand."
+    }
+  ]
+}

@@ -22,7 +22,7 @@ namespace Liminal
         public Quaternion q;
         public string owner;
         public float stable,drive,attack,cast;
-        public bool ground;
+        public bool ground,guard;
     }
     [Serializable] class Sync
     {
@@ -152,6 +152,7 @@ namespace Liminal
                 AddPlayer((int)sender,tag);Save();return;
             }
             if(!string.IsNullOrEmpty(o.action)){
+                if(o.action=="make"){Make(b,o.option);return;}
                 if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option);
                 return;
             }
@@ -190,7 +191,7 @@ namespace Liminal
             foreach(var p in s.poses){
                 if(!bodies.TryGetValue(p.id,out var b))b=Spawn(p.kind,p.p,p.id,p.owner);
                 if((b.pos-p.p).sqrMagnitude>400)b.rb.position=p.p;
-                b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
+                b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
             if(!Court&&me!=null&&rebuild){StreamGround(true);Survey();}
@@ -215,7 +216,7 @@ namespace Liminal
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
             var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
                 poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
-                    max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,attack=b.attack,cast=b.cast}).ToArray()};
+                    max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,attack=b.attack,cast=b.cast}).ToArray()};
             var data=JsonUtility.ToJson(s);
             using var w=new FastBufferWriter(data.Length*2+16,Allocator.Temp);
             w.WriteValueSafe(data);

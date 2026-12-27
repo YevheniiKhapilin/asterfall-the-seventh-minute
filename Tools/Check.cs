@@ -65,5 +65,6 @@ class Check
             Expect(p.ore==sales*6+hunts*3 && p.Count(p.blessings)==helps);
         }
         Console.WriteLine(checks+" assertions passed");
+        VaultCheck.Run();
     }
 }

@@ -33,6 +33,8 @@ namespace Liminal
             Application.targetFrameRate=90;
             QualitySettings.shadowDistance=66;QualitySettings.shadows=ShadowQuality.All;
             QualitySettings.antiAliasing=4;
+            designs=JsonUtility.FromJson<Armory>(Resources.Load<TextAsset>("Armory").text);
+            ruins=JsonUtility.FromJson<Ruins>(Resources.Load<TextAsset>("Ruins").text);
             recipes=JsonUtility.FromJson<Workshop>(Resources.Load<TextAsset>("Recipes").text);
             book=JsonUtility.FromJson<Chronicle>(Resources.Load<TextAsset>("Chronicle").text);
             eye=Camera.main;
@@ -84,6 +86,7 @@ namespace Liminal
         }
         void Refresh()
         {
+            VaultDoors();
             foreach(var m in points)m.model.SetActive(m.Active(this));
             foreach(var b in party.Values){
                 b.limit=Stats(b).Life+(game.ending==9?45:0);
@@ -149,6 +152,8 @@ namespace Liminal
         void ApplyUse(Body b,Point m,string verb,int index)
         {
             switch(verb){
+                case "trace":case "cache":case "dial":case "balance":case "relic":case "ascend":case "descend":
+                    VaultAct(b,verb,index);break;
                 case "gate":case "return":
                     if(index==-2 && game.Anchors(0)<4){Flash("Recover four anchors to face the guardian");return;}
                     if(index>=8&&game.age<0)return;
@@ -258,6 +263,7 @@ namespace Liminal
             if(me==null)return;
             foreach(var b in bodies.Values){
                 if(b.removed)continue;
+                if(b.human)b.weapon=Stats(b).weapon;
                 b.render?.Animate(b,first&&me==b);
                 if(b.foe){b.art.localRotation=Quaternion.Euler(0,0,Time.time*(b.kind==3?24:67));}
             }
