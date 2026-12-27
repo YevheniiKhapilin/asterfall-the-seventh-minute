@@ -25,7 +25,7 @@ namespace Liminal
         float tide=>-4.9f+Mathf.Sin(clock*.021f)*.61f;
         Vector2Int Tile(V v)=>new Vector2Int(Mathf.FloorToInt(v.x/Surface.Span),Mathf.FloorToInt(v.z/Surface.Span));
         void ClearGround(){
-            foreach(var m in chunks.Values)if(m&&m.sharedMesh)Destroy(m.sharedMesh);
+            foreach(var m in chunks.Values)if(m&&m.sharedMesh){ClearCopse(m);Destroy(m.sharedMesh);}
             chunks.Clear();requested.Clear();sea=null;
         }
         void Water(){
@@ -68,6 +68,8 @@ namespace Liminal
             mesh.SetIndices(ids.AsArray(),MeshTopology.Triangles,0,true);
             mesh.RecalculateNormals();
             col.sharedMesh=mesh;
+            ClearCopse(filter);
+            Copse(filter,key,sites);
         }
         void StreamGround(bool instant=false)
         {
@@ -84,6 +86,7 @@ namespace Liminal
             }
             for(int n=0;n<=3;n++){
                 if(me==null)Ring(Centre(region),n);
+                else if(guest)Ring(me.pos,n);
                 else foreach(var b in party.Values)Ring(b.pos,n);
             }
             if(!instant&&requested.Count>0)LandTile(requested[0]);
@@ -91,12 +94,13 @@ namespace Liminal
             foreach(var item in chunks){
                 bool keep=false;
                 foreach(var b in party.Values){
+                    if(guest&&b!=me)continue;
                     var delta=Tile(b.pos)-item.Key;
                     if(Mathf.Abs(delta.x)<=4&&Mathf.Abs(delta.y)<=4){keep=true;break;}
                 }
                 if(!keep&&party.Count>0)stale.Add(item.Key);
             }
-            foreach(var k in stale){var m=chunks[k];Destroy(m.sharedMesh);Destroy(m.gameObject);chunks.Remove(k);}
+            foreach(var k in stale){var m=chunks[k];ClearCopse(m);Destroy(m.sharedMesh);Destroy(m.gameObject);chunks.Remove(k);}
         }
         void Recut(EarthEdit edit)
         {
@@ -113,6 +117,7 @@ namespace Liminal
             if(Area(p)>=0&&(Centre(Area(p))-p).sqrMagnitude<39*39 || p.sqrMagnitude<22*22 || p.y< -16||p.y>8||points.Exists(m=>(m.pos-p).sqrMagnitude<35)||add&&System.Linq.Enumerable.Any(party.Values,t=>(t.pos-p).sqrMagnitude<20)){
                 Flash("Keep anchors, structures and travellers clear");return;
             }
+            foreach(var c in game.structures)if((p-new V(c.x,c.y,c.z)).sqrMagnitude<36){Flash("Keep the ground under camp intact");return;}
             var who=Stats(b);
             if(add&&who.soil<1){Flash("Dig soil first");return;}
             var edit=new EarthEdit{x=p.x,y=p.y,z=p.z,radius=add?-3.2f:3.2f};

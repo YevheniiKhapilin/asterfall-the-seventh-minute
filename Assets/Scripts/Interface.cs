@@ -128,8 +128,14 @@ namespace Liminal
         }
         void Hud()
         {
-            Bearing();
             var p=Stats(me);
+            Bearing();
+            if(!Court){
+                Fill(25,h-148,265,44,Deep,.88f);
+                Text(37,h-148,244,26,"B  Camp    Food "+(int)p.food+"    Water "+(int)p.water,15,Mathf.Min(p.food,p.water,p.heat)<20?Gold:Pale);
+                Bar(39,h-118,110,p.stamina/100,Mint);Bar(159,h-118,116,p.heat/100,Gold);
+                if(pinned>=0)Text(32,h-205,260,53,recipes.recipes[pinned].description,15,Gold,true);
+            }
             foreach(var m in points){
                 if(!m.model.activeSelf)continue;
                 float dist=V.Distance(me.pos,m.pos);
@@ -191,9 +197,10 @@ namespace Liminal
             float x=cx-510,y=cy-322;
             Fill(x-38,y-24,1096,692,Deep,.975f);
             Fill(x,y+74,1018,1,Rock);
-            string title=panel=="map"?"The tide chart":panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
+            string title=panel=="pack"?"Camp & provisions":panel=="map"?"The tide chart":panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
             Text(x,y,940,57,title,37,Pale,true);
             if(Button(x+947,y+6,72,"ESC",false,39)){if(panel=="waiting")Home();else panel="";return;}
+            if(panel=="pack"){Pack(x,y);return;}
             if(panel=="map"){Chart(x,y);return;}
             if(panel=="tree"){TreeView(x,y);return;}
             if(panel=="journal"){Journal(x,y);return;}
@@ -213,7 +220,7 @@ namespace Liminal
                 return;
             }
             if(panel=="intro"||panel=="help"){
-                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. Press T near the floating forge to reveal its bridge.",21,Light);
+                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"B opens camp. M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. Press T near the floating forge to reveal its bridge.",21,Light);
                 string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";

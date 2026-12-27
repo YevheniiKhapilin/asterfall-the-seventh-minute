@@ -30,6 +30,19 @@ namespace Liminal
         }
         IEnumerator RuntimeCheck()
         {
+            string root=Path.Combine(Application.temporaryCachePath,Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try{
+                var old=new Campaign{version=1,earth=null,seed=0};
+                old.Change(2,"anchor","Keeper");
+                var f=Path.Combine(root,"migration.json");
+                File.WriteAllText(f,JsonUtility.ToJson(old));
+                var migrated=saves.Load(f);
+                Check(migrated.version==3&&migrated.chapters[2].tuned==7&&migrated.earth!=null,"migrate previous slot");
+                saves.Commit(f,migrated);
+                File.WriteAllText(f,"{");
+                Check(saves.Load(f).chapters[2].anchor&&File.Exists(f+".bak"),"recover damaged slot");
+            }finally{Directory.Delete(root,true);}
             var map=new Gravity.FieldMap();
             var volume=new Gravity.Volume{radius=3,Priority=7};
             map.fields.Add(volume);
@@ -45,6 +58,20 @@ namespace Liminal
             yield return new WaitForSecondsRealtime(.32f);
             Check(me.grounded,"player grounded");
             me.input.aim=F;Act(me,1,0);yield return new WaitForFixedUpdate();yield return new WaitForFixedUpdate();Check(me.rb.linearVelocity.y>5,"jump impulse");
+            var scout=Stats(me);
+            scout.fruit=1;scout.food=40;me.wait=0;TrailAction(me,2);
+            Check(scout.fruit==0&&scout.food==58,"forage consumption");
+            scout.food=100;me.wait=0;
+            var before=stage;
+            me.rb.position=Centre(1)+U*1.35f;
+            StreamGround(true);Survey();Track();
+            Check(stage==before&&region==1&&chunks.ContainsKey(Tile(me.pos)),"cross a district without changing stage");
+            Visit("rune",2);
+            me.rb.position=Centre(0)+U*1.35f;
+            StreamGround(true);Survey();Track();
+            Visit("rune",1);
+            Check(game.chapters[1].tuned==4&&game.chapters[0].tuned==2,"district progress remains independent");
+            game.chapters[0].tuned=0;
             Scene(0);
             me.input.aim=F;Act(me,9,0);
             Check(echoBridge.gameObject.activeSelf,"echo span");
@@ -95,6 +122,17 @@ namespace Liminal
             Check(saved.earth.Count==1 && modified.SequenceEqual(chunks[tile].sharedMesh.vertices)
                 && modified.Any(v=>v.x<2 && Mathf.Abs(v.z-24)<2 && v.y< -2),"terrain cut survives reload");
             ClearGround();
+            for(int route=0;route<4;route++){
+                game=new Campaign();game.Change(0,"talk","Keeper");
+                for(int i=0;i<4;i++)game.Change(i,"anchor","Keeper");
+                if(route>0)game.Change(0,new[]{"","give","sell","kill"}[route],"Keeper");
+                game.Wake();Scene(8);
+                Check(Legacy(8)==route&&points.Exists(m=>m.action=="talk"&&m.index==8),"Second Harbour route "+route);
+                game.Change(8,"kill","Keeper");
+                foreach(int i in new[]{2,0,1})Visit("rune",i);
+                Visit("anchor",8);
+                Check(game.chapters[8].anchor&&Legacy(8)==route,"recover without Ada "+route);
+            }
             Debug.Log("RUNTIME CHECK COMPLETE");
             Application.Quit();
         }
@@ -112,18 +150,28 @@ namespace Liminal
                 Connect(args.Contains("-crewGuest"),true);
                 yield return new WaitForSecondsRealtime(args.Contains("-crewGuest")?8:7);
                 Debug.Log("PROBE sync "+party.Count+" / local "+local+" / "+region+" / "+error);
-                if(!guest && party.Count>1)Scene(1);
+                if(!guest && party.Count>1){
+                    int j=0;
+                    foreach(var b in party.Values){
+                        b.rb.position=Centre(j++)+U*1.35f;
+                        b.rb.linearVelocity=O;
+                    }
+                    StreamGround(true);Survey();Track();Save();
+                }
                 yield return new WaitForSecondsRealtime(args.Contains("-crewGuest")?2:7);
+                Debug.Log("PROBE split "+party.Values.Select(b=>Area(b.pos)).Distinct().Count()+" / local area "+region+" / tiles "+chunks.Count);
                 Debug.Log("PROBE party "+party.Count+" / "+error);
                 Application.Quit();yield break;
             }
             yield return Capture("title");
             playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
+            panel="map";yield return Capture("chart");panel="";
             Scene(0);yield return Capture("quay");
             panel="talk";yield return Capture("talk");
             for(int j=0;j<16;j++){
                 if(j==8){game.Wake();announce=true;Scene(-3);yield return Capture("tree");panel="";yield return Capture("city");}
                 Scene(j);
+                if(j==8){pitch=29;zoom=zoomGoal=17;yield return Capture("harbour");}
                 game.Change(j,"anchor","Keeper");
                 game.Change(j,"talk","Keeper");
                 if(j%2==0)game.Change(j,"give","Keeper");

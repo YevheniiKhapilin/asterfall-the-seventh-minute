@@ -28,7 +28,7 @@ namespace Liminal
         void Rescale()
         {
             foreach(var b in bodies.Values)if(b.live&&b.foe){
-                int max=Mathf.RoundToInt((b.kind==1?65:b.kind==2?280:1100)*danger*(city?1.55f:1));
+                int max=Mathf.RoundToInt((b.kind==1?65:b.kind==2?280:1100)*danger*(b.home>=8||b.home==-4?1.55f:1));
                 b.hp=Math.Max(1,Mathf.RoundToInt(b.hp*(float)max/b.limit));b.limit=max;
             }
         }
@@ -55,7 +55,7 @@ namespace Liminal
                 case 2:b.rb.linearVelocity=delta.normalized*19; b.stun=.38f;b.force=O;break;
                 case 3:player.stable=Mathf.Max(6,player.stable-20);break;
                 case 4:b.rb.position=player.pos-delta.normalized*5+U*2;break;
-                case 5:foreach(var stone in bodies.Values.Where(t=>t.kind==4&&t.live))stone.rb.linearVelocity=(player.pos-stone.pos).normalized*18;break;
+                case 5:foreach(var stone in bodies.Values.Where(t=>t.kind==4&&t.live&&t.home==b.home))stone.rb.linearVelocity=(player.pos-stone.pos).normalized*18;break;
                 case 6:player.stun=.46f;player.force=-U*48;break;
                 case 7:b.hp=Math.Min(b.limit,b.hp+14);Spark(b.pos,Gold,15);break;
                 case 8:player.rb.linearVelocity=R*16+U*6;break;

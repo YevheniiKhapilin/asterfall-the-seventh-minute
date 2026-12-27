@@ -152,7 +152,7 @@ namespace Liminal
                 AddPlayer((int)sender,tag);Save();return;
             }
             if(!string.IsNullOrEmpty(o.action)){
-                if(o.action!="join")Use(b,o.action,o.option);
+                if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option);
                 return;
             }
             if(!(o.aim.sqrMagnitude<=1.1f&&o.move.sqrMagnitude<=2.1f))return;
@@ -195,7 +195,7 @@ namespace Liminal
             }
             if(!Court&&me!=null&&rebuild){StreamGround(true);Survey();}
             if(s.campaign!=null){
-                Refresh();
+                CampModels();Refresh();
                 if(game.journal.Count>0 && !rebuild)Flash(game.journal.Last());
             }
         }
@@ -211,6 +211,7 @@ namespace Liminal
             }
             if(heartbeat<.067f||party.Count<2)return;
             heartbeat=0;
+            if((int)(clock*15)%45==0)needsSync=true;
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
             var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
                 poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,

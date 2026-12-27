@@ -67,11 +67,16 @@ namespace Liminal
             b.drive=horizontal.magnitude;
             var dir=V.ProjectOnPlane(o.aim,up);
             if(dir.sqrMagnitude>.001f)rb.MoveRotation(Quaternion.LookRotation(dir,up));
+            if(b.grounded){
+                b.coyote=.1f;
+                if(b.buffer>0){b.buffer=0;Jump(b,p);}
+            }else b.coyote-=dt;
+            b.buffer-=dt;
             if(b.grounded && V.Dot(up,U)>.98f && ground.collider.GetComponentInParent<CollisionRelay>()==null && Mathf.Abs(v.y)<.8f){
                 if(Physics.Raycast(b.pos+horizontal*.85f,-U,1.35f))b.checkpoint=b.pos+U*.16f;
             }
             if(b.drift<=0 && b.stun<=0){
-                float sprint=o.fast?10.3f+p.Bonus(7)*1.5f:6.4f;
+                float sprint=o.fast&&!b.tired?10.3f+p.Bonus(7)*1.5f:6.4f;
                 if(o.glide && !b.grounded)sprint=game.ending==1?16:10;
                 V flat=V.ProjectOnPlane(v,up);
                 rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
@@ -84,6 +89,7 @@ namespace Liminal
             }else if(b.stun<=0)rb.AddForce(-up*b.gravity.magnitude,ForceMode.Acceleration);
             bool shelter=false;
             foreach(var m in points)if(m.action!="rune"&&(m.pos-b.pos).sqrMagnitude<16){shelter=true;break;}
+            Climate(b,dt,shelter);
             var decay=(city&&game.age==3?14:10)*(1-.22f*p.Bonus(1));
             b.stable=Mathf.Clamp(b.stable+dt*(Tempest&&!shelter&&game.ending!=7?-decay:shelter?26:9),0,100);
             if(shelter && Time.time-b.hitAt>5 || game.ending==4){
@@ -148,6 +154,10 @@ namespace Liminal
             }
             hit=default;return false;
         }
+        void Jump(Body b,Traveller p){
+            b.rb.AddForce(b.up*(10.8f+p.Bonus(2)+(game.ending==0?2:0)),ForceMode.VelocityChange);
+            b.grounded=false;b.coyote=0;b.drift=.13f;
+        }
         void Act(Body b,int key,int option)
         {
             var p=Stats(b);V dir=b.input.aim.normalized;
@@ -164,14 +174,12 @@ namespace Liminal
             Body target=found?hit.collider.GetComponentInParent<CollisionRelay>()?.body:null;
             float power=p.Power*(game.ending==6?1.32f:1);
             if(key==9){Shift(b);return;}
-            if(key==1 && b.grounded){
-                b.rb.AddForce(b.up*(10.8f+p.Bonus(2)+ (game.ending==0?2:0)),ForceMode.VelocityChange);
-                b.grounded=false; b.drift=.13f;
-            }
-            if(key==1 && !b.grounded && V.Dot(b.rb.linearVelocity,b.up)<2){
+            if(key==1){
+                if(b.grounded||b.coyote>0){Jump(b,p);return;}
+                b.buffer=.12f;
                 V flat=V.ProjectOnPlane(dir,b.up).normalized;
-                if(Physics.Raycast(b.pos,flat,1.1f) && !Physics.Raycast(b.pos+b.up,flat,1.1f)){
-                    b.rb.linearVelocity=b.up*8+flat*4;b.drift=.28f;
+                if(V.Dot(b.rb.linearVelocity,b.up)<2&&Physics.Raycast(b.pos,flat,1.1f)&&!Physics.Raycast(b.pos+b.up,flat,1.1f)){
+                    b.rb.linearVelocity=b.up*8+flat*4;b.drift=.28f;b.buffer=0;
                 }
             }
             if(key==2 && b.hook<=0){

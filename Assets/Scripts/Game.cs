@@ -33,6 +33,7 @@ namespace Liminal
             Application.targetFrameRate=90;
             QualitySettings.shadowDistance=66;QualitySettings.shadows=ShadowQuality.All;
             QualitySettings.antiAliasing=4;
+            recipes=JsonUtility.FromJson<Workshop>(Resources.Load<TextAsset>("Recipes").text);
             book=JsonUtility.FromJson<Chronicle>(Resources.Load<TextAsset>("Chronicle").text);
             eye=Camera.main;
             if(!eye){eye=new GameObject("Main Camera").AddComponent<Camera>();eye.tag="MainCamera";eye.gameObject.AddComponent<AudioListener>();}
@@ -51,13 +52,14 @@ namespace Liminal
         void Scene(int where,bool resume=false)
         {
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
-            ClearReach();
+            ClearReach();camps.Clear();
             if(stage){stage.gameObject.SetActive(false);Destroy(stage.gameObject);}
             stage=new GameObject("The Reach").transform;
             eddies.Clear();fields.fields.Clear();
             game.location=where;serial=100;pending=99;
             points.Clear();bodies.Clear();party.Clear();near=null;heading=F;axis=U;pitch=12;
             Terrain();
+            if(playing)CampModels();
             if(playing&&!guest){
                 if(members.Count==0)members.Add((0,"Keeper"));
                 foreach(var m in members)AddPlayer(m.id,m.name,resume);
@@ -95,7 +97,7 @@ namespace Liminal
                     game=probe?new Campaign():saves.Load(SaveFile);
                 }catch(Exception e){error=e.Message;return;}
             }
-            playing=true;panel="";clock=0;local=0;party.Clear();
+            playing=true;panel="";clock=game.time;local=0;party.Clear();
             Scene(game.location,true);
             if(!guest && game.journal.Count==0 && game.Anchors(0)==0)panel="intro";
         }
@@ -104,6 +106,7 @@ namespace Liminal
             if(guest||!playing)return;
             needsSync=true;
             if(probe)return;
+            game.time=clock;
             if(!Court&&pending==99)foreach(var b in party.Values)Remember(b);
             try{
                 saves.Commit(SaveFile,game);
@@ -204,9 +207,14 @@ namespace Liminal
             NetworkTick();
             breeze.volume=Mathf.MoveTowards(breeze.volume,Tempest?.79f:.22f,Time.deltaTime);
             Track();
+            Shader.SetGlobalFloat("_SkyLight",daylight);
+            sky.SetColor("_Zenith",Color.Lerp(Dye("211B32"),Dye("535059"),daylight));
+            var mist=Color.Lerp(Dye("49415D"),Dye("CEBB90"),daylight);
+            RenderSettings.fogColor=mist;sky.SetColor("_Mist",mist);
             if(me==null)return;
             near=Nearest(me);
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
+            if(!Court&&Input.GetKeyDown(KeyCode.B)){panel=panel=="pack"?"":"pack";return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
             if(Input.GetKeyDown(KeyCode.J)){panel=panel=="journal"?"":"journal";return;}
             if(panel!=""){

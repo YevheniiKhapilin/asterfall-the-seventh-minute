@@ -32,8 +32,9 @@ namespace Liminal
         public Order input=new Order();
         public V pos=>rb.position;
         public V up=V.up, checkpoint, force, nextPos;
-        public float wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
-        public bool grounded;
+        public float coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
+        public bool grounded,tired;
+        public float exposure;
         public bool human=>kind==0;
         public bool foe=>kind>0&&kind<4;
         public bool live=>rb&&rb.gameObject.activeSelf;

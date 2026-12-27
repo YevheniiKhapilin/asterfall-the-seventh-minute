@@ -37,6 +37,8 @@ namespace Liminal
         public string id;
         public bool placed;
         public float x,y,z;
+        public int fruit,wood;
+        public float water=100,food=100,heat=100,stamina=100;
         public int soil, ore, ranks, coffers, blessings, hunts, sold;
         public bool Has(int index) => (blessings & (1 << index)) != 0;
         public int Count(int bits)
@@ -56,6 +58,12 @@ namespace Liminal
         }
     }
 
+    [Serializable] public class Structure
+    {
+        public string id;
+        public float x,y,z,ready;
+    }
+
     [Serializable] public class EarthEdit
     {
         public float x, y, z, radius;
@@ -63,9 +71,12 @@ namespace Liminal
 
     [Serializable] public class Campaign
     {
+        public List<int> harvested=new List<int>();
+        public List<Structure> structures=new List<Structure>();
+        public float time;
         public int seed=71407;
         public List<EarthEdit> earth=new List<EarthEdit>();
-        public int version=2, age=-1, ending=-1, mission=-1, seals;
+        public int version=3, age=-1, ending=-1, mission=-1, seals;
         public int location=-1; // -1 archipelago, -2 guardian, -3 returned city, -4 final mission
         public Chapter[] chapters = Enumerable.Range(0,16).Select(_=>new Chapter()).ToArray();
         public Chapter[] firstAct;
@@ -145,13 +156,17 @@ namespace Liminal
         }
         public void Upgrade()
         {
-            if(version!=1)return;
+            harvested ??=new List<int>();
+            structures ??=new List<Structure>();
+            if(version!=1&&version!=2)return;
+            if(players!=null)foreach(var t in players)if(t!=null)t.water=t.food=t.heat=t.stamina=100;
+            if(version==2){version=3;return;}
             if(seed==0)seed=71407;
             earth ??=new List<EarthEdit>();
             if(chapters!=null)foreach(var c in chapters)if(c!=null&&c.anchor)c.tuned=7;
-            version=2;
+            version=2;Upgrade();
         }
-        public bool Valid() => version==2 && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
+        public bool Valid() => version==3 && structures!=null && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
             && (age<0 || firstAct?.Length==8&&firstAct.All(c=>c!=null))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
             && mission>=-1&&mission<=1 && (location!=-2||age<0)
