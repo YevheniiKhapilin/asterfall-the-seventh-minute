@@ -119,7 +119,7 @@ namespace Liminal
             if(target==null)return;
             V delta=target.pos-b.pos; float d=delta.magnitude;
             float radius=b.kind==3?46:b.kind==2?13:14;
-            bool awake=d<radius;
+            bool awake=d<radius&&(b.pos-b.checkpoint).sqrMagnitude<radius*radius*2.25f&&!Blocked(b,target);
             V destination=awake?target.pos+delta.normalized*-(b.kind==3?8:b.mode==1?7:2):b.checkpoint;
             float speed=city?5.7f:4;
             if(b.mode==2)speed=8;
