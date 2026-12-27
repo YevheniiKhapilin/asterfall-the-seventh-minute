@@ -53,6 +53,7 @@ namespace Liminal
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
             if(stage){stage.gameObject.SetActive(false);Destroy(stage.gameObject);}
             stage=new GameObject("The Reach").transform;
+            eddies.Clear();fields.fields.Clear();
             echoUntil=-1;echoBridge=null;game.location=where;serial=100;progress=0;pending=99;
             points.Clear();bodies.Clear();party.Clear();near=null;heading=F;axis=U;pitch=12;
             Terrain();

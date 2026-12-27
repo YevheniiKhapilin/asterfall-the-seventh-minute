@@ -30,6 +30,17 @@ namespace Liminal
         }
         IEnumerator RuntimeCheck()
         {
+            var map=new Gravity.FieldMap();
+            var volume=new Gravity.Volume{radius=3,Priority=7};
+            map.fields.Add(volume);
+            foreach(var axis in new[]{R,-R,U,-U,F,-F}){
+                volume.vector=axis*23;
+                Check(map.Sample(O)==axis*23,"gravity axis "+axis);
+            }
+            map.fields.Add(new Gravity.Volume{radius=2,vector=F*23,Priority=7});
+            Check(map.Sample(O)==O && map.Sample(U*5)==-U*23,"gravity blend and exit");
+            map.fields.Add(new Gravity.Volume{radius=2,Priority=9,shape=Gravity.Geometry.Planet});
+            Check(map.Sample(R)==-R*23,"gravity priority");
             playing=true;game=new Campaign();Scene(-1);panel="";
             yield return new WaitForSecondsRealtime(.32f);
             Check(me.grounded,"player grounded");

@@ -13,8 +13,17 @@ namespace Liminal
         public int key,option;
         public string action;
     }
-    class Body
+    class Body : Gravity.IGravityBody
     {
+        public V Position=>pos;
+        public float Mass=>rb.mass;
+        public V gravity=-V.up*23;
+        public bool anchored;
+        public void SetGravity(V acceleration){
+            gravity=anchored?-up*23:acceleration;
+            if(gravity.sqrMagnitude>.001f)
+                up=V.RotateTowards(up,-gravity.normalized,Time.fixedDeltaTime*7,0).normalized;
+        }
         public Rigidbody rb;
         public RigHandle render;
         public Transform art;
@@ -194,7 +203,7 @@ namespace Liminal
         void Restore(Body b)
         {
             b.rb.position=b.checkpoint;
-            b.rb.linearVelocity=O;b.up=U;b.hp=b.limit;
+            b.rb.linearVelocity=O;b.up=U;b.anchored=false;b.hp=b.limit;
             b.protect=2;b.stable=100;b.force=O;b.drift=0;
             if(b==me)Flash("Recalled to your last safe ground");
         }

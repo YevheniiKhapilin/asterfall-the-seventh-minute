@@ -7,6 +7,13 @@ namespace Liminal
 {
     public partial class Game
     {
+        readonly Gravity.FieldMap fields=new Gravity.FieldMap();
+        readonly System.Collections.Generic.List<(Gravity.Volume field,float end)> eddies=new System.Collections.Generic.List<(Gravity.Volume,float)>();
+        void CastWell(V centre,bool still){
+            var field=new Gravity.Volume{centre=centre,radius=still?5:9,Priority=30,
+                shape=still?Gravity.Geometry.Still:Gravity.Geometry.Planet,strength=19};
+            fields.fields.Add(field);eddies.Add((field,clock+(still?2.4f:1.6f)));
+        }
         static readonly string[] powers={"Repel","Singularity","Suspend","Crush","Orbit","Tether","Lens","Horizon"};
         bool Storm=>city||district||region==-2;
         float Pulse=>Mathf.Repeat(clock,45);
@@ -14,6 +21,10 @@ namespace Liminal
         void Simulate(float dt)
         {
             clock+=dt;
+            for(int i=eddies.Count-1;i>=0;i--){
+                if(clock<eddies[i].end)continue;
+                fields.fields.Remove(eddies[i].field);eddies.RemoveAt(i);
+            }
             foreach(var b in bodies.Values.ToArray()){
                 if(b.removed)continue;
                 b.wait-=dt;b.cast-=dt;b.boost-=dt;b.stun-=dt;b.attack-=dt;b.protect-=dt;b.drift-=dt;b.hook-=dt;
@@ -27,11 +38,15 @@ namespace Liminal
                     else Vanish(b);
                     continue;
                 }
+                fields.Apply(b);
                 WindField(b,dt);
                 if(b.human)Walk(b,dt);
-                else if(b.kind==5){if(b.wait<0)Vanish(b);}
+                else if(b.kind==5){
+                    rb.AddForce((b.gravity-fields.fallback)*.22f,ForceMode.Acceleration);
+                    if(b.wait<0)Vanish(b);
+                }
                 else if(b.foe && b.stun<=0)Think(b,dt);
-                else if(b.stun<=0)rb.AddForce(-U*22,ForceMode.Acceleration);
+                else if(b.stun<=0)rb.AddForce(b.gravity,ForceMode.Acceleration);
                 if(b.stun>0)rb.AddForce(b.force,ForceMode.Acceleration);
                 if(city && (game.age==0||game.age==4) && Tempest && b.kind!=5)
                     rb.AddForce(game.age==0?R*8:U*(9+8*Mathf.Sin(clock*2)),ForceMode.Acceleration);
@@ -58,7 +73,7 @@ namespace Liminal
                 rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
             }
             if(o.glide && !b.grounded && V.Dot(v,up)<-3)rb.AddForce(up*(-3-V.Dot(v,up)),ForceMode.VelocityChange);
-            if(b.stun<=0)rb.AddForce(-up*23,ForceMode.Acceleration);
+            if(b.stun<=0)rb.AddForce(-up*b.gravity.magnitude,ForceMode.Acceleration);
             bool shelter=points.Any(x=>x.action!="rune"&&V.Distance(x.pos,b.pos)<4);
             var decay=(city&&game.age==3?14:10)*(1-.22f*p.Bonus(1));
             b.stable=Mathf.Clamp(b.stable+dt*(Tempest&&!shelter&&game.ending!=7?-decay:shelter?26:9),0,100);
@@ -93,7 +108,7 @@ namespace Liminal
             if(b.mode==2)speed=8;
             V desired=V.ClampMagnitude((destination-b.pos)*2,speed);
             if(b.kind==2 && b.mode==3)desired+=V.Cross(U,delta.normalized)*4;
-            desired.y=Mathf.Clamp((destination.y+Mathf.Sin(clock*2+b.id)*.4f+(b.kind==3?2.3f:.6f)-b.pos.y)*3,-6,6);
+            desired=V.ProjectOnPlane(desired,b.up)+b.up*Mathf.Clamp((V.Dot(destination-b.pos,b.up)+Mathf.Sin(clock*2+b.id)*.4f+(b.kind==3?2.3f:.6f))*3,-6,6);
             b.rb.linearVelocity=V.MoveTowards(b.rb.linearVelocity,desired,dt*22);
             if(d>.1f)b.rb.MoveRotation(Quaternion.LookRotation(delta));
             if(!awake || b.wait>0)return;
@@ -111,7 +126,7 @@ namespace Liminal
         }
         void Shoot(Body b,V delta,float angle)
         {
-            V dir=Quaternion.AngleAxis(angle,U)*delta.normalized;
+            V dir=Quaternion.AngleAxis(angle,b.up)*delta.normalized;
             var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f));
             ball.rb.linearVelocity=dir*(city?15:11);
         }
@@ -149,8 +164,8 @@ namespace Liminal
                 b.rb.linearVelocity=dir*20+b.up*4;b.drift=.38f;
                 Beam(b.pos,focus,Mint);
             }
-            if(key==3){b.up=found && !hit.rigidbody?hit.normal:U;b.drift=.15f;}
-            if(key==4)b.up=U;
+            if(key==3){b.anchored=found && !hit.rigidbody;b.up=b.anchored?hit.normal:U;b.drift=.15f;}
+            if(key==4){b.anchored=false;b.up=U;}
             if(key==5 && b.wait<=0){
                 b.rb.linearVelocity=(b.grounded?V.ProjectOnPlane(dir,b.up).normalized:-b.up)*23;
                 b.wait=.68f;b.drift=.32f;b.protect=.32f;
@@ -172,6 +187,7 @@ namespace Liminal
             float cost=option==7?45:13;
             if(b.stable<=cost)return;
             b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1);b.stable-=cost;b.mode=option;b.boost=3;
+            if(option==1||option==2)CastWell(focus,option==2);
             float amp=1+.22f*p.Bonus(3);
             Beam(b.pos,focus,hue);Spark(focus,hue,14);Tone(260+option*24);
             foreach(var t in bodies.Values.ToArray()){
@@ -183,13 +199,13 @@ namespace Liminal
                 float scale=t.kind==3?.28f:t.kind==2?.61f:1;
                 t.stun=scale*(option==2?2.4f:.74f);
                 t.force=O;
-                V kick=dir*21+U*4;
+                V kick=dir*21+b.up*4;
                 switch(option){
                     case 1:kick=V.ClampMagnitude((focus-t.pos)*4,24);break;
-                    case 2:kick=U*1.65f;break;
-                    case 3:kick=-U*24;t.force=-U*44;break;
+                    case 2:kick=b.up*1.65f;break;
+                    case 3:kick=-b.up*24;t.force=-b.up*44;break;
                     case 5:kick=V.ClampMagnitude((b.pos+b.up-t.pos)*2,22);break;
-                    case 7:kick=(focus-t.pos).normalized*26+U*6;break;
+                    case 7:kick=(focus-t.pos).normalized*26+b.up*6;break;
                 }
                 if(t.kind==5)t.enemyShot=false;
                 t.rb.linearVelocity=kick*amp*scale;
