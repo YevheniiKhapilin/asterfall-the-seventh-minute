@@ -9,6 +9,7 @@ namespace Liminal
 {
     public partial class Game
     {
+        readonly IWorldStore saves=new WorldStore();
         Chronicle book;
         internal Campaign game=new Campaign();
         Camera eye;
@@ -85,8 +86,7 @@ namespace Liminal
         {
             if(!guest){
                 try{
-                    game=!probe&&File.Exists(SaveFile)?JsonUtility.FromJson<Campaign>(File.ReadAllText(SaveFile)):new Campaign();
-                    if(game==null||!game.Valid())throw new InvalidDataException("This save needs recovery.");
+                    game=probe?new Campaign():saves.Load(SaveFile);
                 }catch(Exception e){error=e.Message;return;}
             }
             playing=true;panel="";clock=0;local=0;party.Clear();
@@ -98,9 +98,7 @@ namespace Liminal
             if(probe||guest||!playing)return;
             needsSync=true;
             try{
-                string f=SaveFile;
-                File.WriteAllText(f+".new",JsonUtility.ToJson(game));
-                if(File.Exists(f))File.Replace(f+".new",f,f+".bak");else File.Move(f+".new",f);
+                saves.Commit(SaveFile,game);
             }catch(Exception ex){Flash("Save error: "+ex.Message);Debug.LogError(ex);}
         }
         void OnApplicationQuit(){Save();}
