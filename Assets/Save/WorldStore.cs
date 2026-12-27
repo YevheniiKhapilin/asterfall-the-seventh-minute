@@ -43,7 +43,13 @@ namespace Liminal
 
         public void Commit(string path,Campaign campaign)
         {
-            File.WriteAllText(path+".new",JsonUtility.ToJson(campaign));
+            if(campaign==null||!campaign.Valid())throw new InvalidDataException("Save failed validation. Existing saves are unchanged.");
+            using(var file=new FileStream(path+".new",FileMode.Create,FileAccess.Write,FileShare.None)){
+                var bytes=System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(campaign));
+                file.Write(bytes,0,bytes.Length);
+                file.Flush(true);
+            }
+            Read(path+".new");
             if(File.Exists(path))File.Replace(path+".new",path,path+".bak");
             else File.Move(path+".new",path);
         }
