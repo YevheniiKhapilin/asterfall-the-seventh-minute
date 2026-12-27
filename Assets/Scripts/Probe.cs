@@ -163,6 +163,7 @@ namespace Liminal
             if(args.Contains("-aster-bench")){yield return Benchmark();yield break;}
             if(!args.Contains("-aster-probe"))yield break;
             probe=true;
+            if(args.Contains("-audit-run")){yield return AuditRun();yield break;}
             if(args.Contains("-quest-test")){yield return RuntimeCheck();yield break;}
             folder=Path.Combine(Application.temporaryCachePath,"AsterfallTest");
             Directory.CreateDirectory(folder);
