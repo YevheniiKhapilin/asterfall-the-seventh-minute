@@ -32,7 +32,7 @@ namespace Liminal
         public Order input=new Order();
         public V pos=>rb.position;
         public V up=V.up, checkpoint, force, nextPos;
-        public float coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
+        public float takeoff,coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
         public bool grounded,tired,guard;
         public float exposure;
         public bool human=>kind==0;
@@ -229,6 +229,8 @@ namespace Liminal
         {
             b.rb.position=b.checkpoint;
             b.rb.linearVelocity=O;b.up=U;b.anchored=false;b.hp=b.limit;
+            b.stun=b.drift=b.coyote=b.buffer=b.boost=b.attack=b.exposure=0;
+            b.grounded=false;b.input=new Order{aim=F};
             b.protect=2;b.stable=100;b.force=O;b.drift=0;
             if(b==me)Flash("Recalled to your last safe ground");
         }
