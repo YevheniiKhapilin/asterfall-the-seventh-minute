@@ -10,3 +10,7 @@
 | Unity runtime meshes, fonts, APIs, packages and libraries | Editor installation and dependencies in Packages/manifest.json and packages-lock.json | Unity and package licenses. Do not redistribute editor files. Distribution archives include package notices. |
 
 No reference-game artwork or imported commercial asset packs are included.
+
+## Fonts
+
+Alegreya Sans Medium and Bold by The Alegreya Sans Project Authors and Spectral SemiBold by The Spectral Project Authors are unmodified TrueType files under SIL OFL 1.1. The fonts and license texts are in Assets/Resources/Type. Include both license texts with player archives. Sources are [Alegreya Sans](https://github.com/google/fonts/tree/main/ofl/alegreyasans) and [Spectral](https://github.com/google/fonts/tree/main/ofl/spectral).

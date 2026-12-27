@@ -75,6 +75,8 @@ namespace Liminal
             Scene(0);
             me.input.aim=F;Act(me,9,0);
             Check(echoBridge.gameObject.activeSelf,"echo span");
+            Visit("read",0);
+            Check((game.lessons&1)!=0,"archive teaches directional stream");
             Visit("talk",0);
             foreach(int i in tale.sequence)Visit("rune",i);
             Visit("anchor",0);
@@ -100,6 +102,9 @@ namespace Liminal
             Make(me,2);Make(me,2);
             Check(smithTest.weapon==2&&smithTest.wood==1&&smithTest.ore==ore,"craft and re-equip without duplicate cost");
             Visit("descend",0);
+            me.input.aim=F;Act(me,13,0);
+            Check((game.practice&1)!=0&&fields.Sample(me.pos).z>20,"learned field alters local fall");
+            me.cast=0;
             for(int j=1;j<4;j++)game.Change(j,"anchor","Keeper");
             Scene(-2);
             var boss=bodies.Values.First(b=>b.kind==3);
@@ -184,6 +189,8 @@ namespace Liminal
             panel="map";yield return Capture("chart");panel="";
             Scene(0);yield return Capture("quay");
             panel="talk";yield return Capture("talk");panel="";
+            Visit("read",0);panel="read";yield return Capture("lesson");panel="";
+            me.input.aim=F;Act(me,13,0);yield return Capture("gravity");
             Visit("ascend",0);zoomGoal=zoom=12;pitch=24;
             yield return Capture("vault");
             panel="pack";yield return Capture("pack");smith=true;yield return Capture("weapons");smith=false;panel="";

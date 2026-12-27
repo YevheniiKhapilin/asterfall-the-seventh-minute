@@ -13,6 +13,12 @@ namespace Liminal
         Vector2 scroll,diary;
         int journalTab;
         GUIStyle style;
+        Font display,regular,strong;
+        void Typography(){
+            regular=Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Medium");
+            strong=Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Bold");
+            display=Resources.Load<Font>("Type/spectral-Spectral-SemiBold");
+        }
         void Fill(float x,float y,float width,float height,string hex,float alpha=1)
         {
             Color c=Dye(hex); c.a=alpha;GUI.color=c;
@@ -21,8 +27,8 @@ namespace Liminal
         }
         void Text(float x,float y,float width,float height,string value,int size=18,string color=Pale,bool bold=false,bool center=false)
         {
-            style.fontSize=size;style.normal.textColor=Dye(color);
-            style.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
+            style.font=bold&&size>=21?display:bold?strong:regular;style.fontSize=size<20?size+1:size;style.normal.textColor=Dye(color);
+            style.fontStyle=FontStyle.Normal;
             style.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
             GUI.Label(new Rect(x,y,width,height),value,style);
         }
@@ -43,6 +49,7 @@ namespace Liminal
             uiScale=Mathf.Min(Screen.width/1250f,Screen.height/770f);
             w=Screen.width/uiScale;h=Screen.height/uiScale;cx=w*.5f;cy=h*.5f;
             GUI.matrix=Matrix4x4.Scale(new V(uiScale,uiScale,1));
+            if(regular==null)Typography();
             if(style==null)style=new GUIStyle(GUI.skin.label){wordWrap=true,richText=false,padding=new RectOffset()};
             if(!playing){Title();return;}
             if(panel==""&&me!=null)Hud();
@@ -178,6 +185,12 @@ namespace Liminal
                 Fill(cx-205,h-129,410,31,Deep,.82f);
                 Text(cx-205,h-129,410,31,echoUntil>clock?"Echo bridge   /   "+Mathf.CeilToInt(echoUntil-clock)+"s":"T   /   Restore a missing bridge",16,Mint,true,true);
             }
+            if(game.lessons!=0){
+                int active=(game.lessons&(1<<lesson))!=0?lesson:FirstSchool();
+                lesson=active;
+                Fill(w-280,h-116,254,36,Deep,.9f);
+                Text(w-279,h-116,252,36,"Y   "+schools[active]+"     U   Switch",16,Mint,true,true);
+            }
             if(near!=null){
                 Fill(cx-195,cy+74,390,43,Deep,.95f);
                 Text(cx-192,cy+74,384,43,"E    /    "+near.label,18,Gold,true,true);
@@ -186,6 +199,7 @@ namespace Liminal
                 Fill(cx-330,h-210,660,64,Deep,.9f);Text(cx-311,h-208,622,60,message,17,Pale,true,true);
             }
         }
+        int FirstSchool(){for(int i=0;i<4;i++)if((game.lessons&(1<<i))!=0)return i;return 0;}
         string Who(string name)
         {
             if(name==null)return "";
@@ -242,12 +256,7 @@ namespace Liminal
                 return;
             }
             if(!district){panel="";return;}
-            if(panel=="read"){
-                Text(x,y+118,984,135,tale.history,24);
-                Text(x,y+312,995,94,"Resonance     "+Chord+"     •     A hidden route leads to "+tale.hunt+".",21,Mint);
-                if(Button(x,y+550,350,"Close archive",true))panel="";
-                return;
-            }
+            if(panel=="read"){Archive(x,y);return;}
             if(quest.dead){panel="";return;}
             if(panel=="sell"){
                 Text(x,y+130,987,146,"Hand the evidence to the fleet? "+tale.npc+" will lose the record. Your party will forfeit the blessing and the coffer.",24);

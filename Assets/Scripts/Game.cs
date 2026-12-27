@@ -57,7 +57,7 @@ namespace Liminal
             ClearReach();camps.Clear();
             if(stage){stage.gameObject.SetActive(false);Destroy(stage.gameObject);}
             stage=new GameObject("The Reach").transform;
-            eddies.Clear();fields.fields.Clear();
+            fieldArt.Clear();eddies.Clear();fields.fields.Clear();
             game.location=where;serial=100;pending=99;
             points.Clear();bodies.Clear();party.Clear();near=null;heading=F;axis=U;pitch=12;
             Terrain();
@@ -174,7 +174,7 @@ namespace Liminal
                     if(quest.tuned!=7){Flash("Find the three shrines in any order");return;}
                     Change(verb,b,tale.proof);break;
                 case "talk":Change(verb,b,tale.plea);break;
-                case "read":Change(verb,b,tale.history);break;
+                case "read":Learn(region);Change(verb,b,tale.history);Save();break;
                 case "give":Change(verb,b,tale.thanks+"  "+tale.buff);break;
                 case "sell":Change(verb,b,tale.betrayed+"  +6 ore");break;
                 case "kill":Change(verb,b,"Killed in "+tale.place);Spark(m.pos+U,Red,20);break;
@@ -212,7 +212,7 @@ namespace Liminal
             if(pending!=99){Scene(pending);return;}
             NetworkTick();
             breeze.volume=Mathf.MoveTowards(breeze.volume,Tempest?.79f:.22f,Time.deltaTime);
-            Track();
+            Track();FieldArt();
             Shader.SetGlobalFloat("_SkyLight",daylight);
             sky.SetColor("_Zenith",Color.Lerp(Dye("211B32"),Dye("535059"),daylight));
             var mist=Color.Lerp(Dye("49415D"),Dye("CEBB90"),daylight);
@@ -232,6 +232,7 @@ namespace Liminal
             axis=nextUp;
             heading=Quaternion.AngleAxis(Input.GetAxisRaw("Mouse X")*sens,axis)*heading;
             pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-83,83);
+            if(Input.GetKeyDown(KeyCode.U))CycleLesson();
             if(Input.GetKeyDown(KeyCode.V))first=!first;
             if(Input.GetKeyDown(KeyCode.E)){Interact();return;}
             if(Input.GetKeyDown(KeyCode.Tab))panel="help";
@@ -246,9 +247,10 @@ namespace Liminal
             }
             var o=new Order{aim=aim,move=heading*Input.GetAxisRaw("Vertical")+V.Cross(axis,heading)*Input.GetAxisRaw("Horizontal"),
                 glide=Input.GetKey(KeyCode.Space),fast=Input.GetKey(KeyCode.LeftShift),option=selected};
-            o.key=Input.GetKeyDown(KeyCode.Z)?10:Input.GetKeyDown(KeyCode.X)?11:Input.GetKeyDown(KeyCode.H)?12:Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
+            o.key=Input.GetKeyDown(KeyCode.Y)?13:Input.GetKeyDown(KeyCode.Z)?10:Input.GetKeyDown(KeyCode.X)?11:Input.GetKeyDown(KeyCode.H)?12:Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
                 Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.LeftControl)||Input.GetKeyDown(KeyCode.C)?5:
                 Input.GetKeyDown(KeyCode.Q)?8:Input.GetMouseButton(0)?6:Input.GetMouseButton(1)?7:0;
+            if(o.key==13)o.option=lesson;
             me.input=o;
             if(guest){elapsed+=Time.deltaTime;if(elapsed>.033f||o.key!=0){Send(o);elapsed=0;}}
             else if(o.key!=0)Act(me,o.key,o.option);

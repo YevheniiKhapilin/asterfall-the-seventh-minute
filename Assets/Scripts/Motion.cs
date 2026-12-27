@@ -161,6 +161,7 @@ namespace Liminal
         void Act(Body b,int key,int option)
         {
             var p=Stats(b);V dir=b.input.aim.normalized;
+            if(key==13){Technique(b,option);return;}
             if(!Court&&key==12){
                 b.checkpoint=U*1.35f+R*(b.id%4)*1.25f;
                 if(!chunks.ContainsKey(Tile(b.checkpoint)))LandTile(Tile(b.checkpoint));

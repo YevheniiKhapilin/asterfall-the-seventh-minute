@@ -29,7 +29,7 @@ namespace Liminal
             if(rig==null||!rig.root)return false;
             var face=rig.root;
             V focus=face.position+U*.32f;
-            V pos=focus+face.forward*3.48f+face.right*.54f+U*.29f;
+            V pos=focus+face.forward*3.95f+face.right*.54f+U*.29f;
             var look=Quaternion.LookRotation(focus-pos,U);
             eye.fieldOfView=42;
             eye.transform.SetPositionAndRotation(pos,look*Quaternion.Euler(0,18,0));
@@ -89,7 +89,7 @@ namespace Liminal
                     C(root,R*s*.31f-U*.16f+F*.26f,.063f,.082f,.049f,Gold);
                 }
                 C(hat,-U*.054f+F*.57f,.093f,.111f,.12f,"B9815D",2);
-                Rod(hat,-U*.139f+F*.548f-R*.088f,-U*.128f+F*.548f+R*.055f,.023f,Soot);
+                Rod(hat,-U*.139f+F*.592f-R*.088f,-U*.128f+F*.592f+R*.055f,.023f,Soot);
                 for(int n=0;n<3;n++)C(root,U*(.24f-n*.103f)+F*.305f,.053f,.053f,.04f,Gold);
                 Rod(root,U*.34f+R*.27f+F*.317f,-U*.16f-R*.24f+F*.317f,.074f,Bark);
                 if(traveller){
@@ -107,7 +107,8 @@ namespace Liminal
                 C(root,-U*.17f,.84f,.72f,.71f,cloth,2);
                 C(root,-U*.44f,.81f,.087f,.68f,Gold,6);
                 if(i==0){
-                    C(hat,U*.064f+F*.535f,.82f,.24f,.158f,"394D56",5).Rotate(0,0,-6);
+                    foreach(var eye in eyes)eye.gameObject.SetActive(false);
+                    C(hat,U*.064f+F*.54f,.82f,.24f,.158f,"394D56",5).Rotate(0,0,-6);
                     for(int n=0;n<3;n++)C(hat,F*.61f+R*(n-1)*.111f+U*.065f,.043f,.041f,.043f,Gold);
                 }
                 if(i==4||i==6||i==11||i==15)C(hat,-U*.296f+F*.326f,.67f,.55f,.5f,h,4);
@@ -124,7 +125,7 @@ namespace Liminal
                     C(hat,U*.511f,.96f,i%2==0?.294f:.6f,.87f,cloth,5).Rotate(0,0,9);
                     C(hat,U*.5f+F*.452f,.161f,.2f,.11f,Gold,0);
                 }
-                var tool=g.Group("Instrument",-U*.61f+F*.13f,limbs[2]);
+                var tool=g.Group("Instrument",-U*.61f+F*.27f+R*.17f,limbs[2]);
                 Rod(tool,-U*.4f,U*.68f,.072f,Bark);
                 switch(i){
                     case 0:case 9:case 14:

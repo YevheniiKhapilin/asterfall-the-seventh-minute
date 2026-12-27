@@ -75,6 +75,7 @@ namespace Liminal
         public List<int> harvested=new List<int>();
         public List<Structure> structures=new List<Structure>();
         public float time;
+        public int lessons,practice;
         public int seed=71407;
         public List<EarthEdit> earth=new List<EarthEdit>();
         public int version=3, age=-1, ending=-1, mission=-1, seals;
