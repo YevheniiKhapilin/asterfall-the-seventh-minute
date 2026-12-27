@@ -44,7 +44,7 @@ Open this folder in Unity 6000.3.31f1. The empty Windward scene starts the game 
 
 - Edit the world records, dialogue, linked reactions and ending text in Tools/chronicle.py. Run `python3 Tools/chronicle.py` from the project root and commit the regenerated Assets/Resources/Chronicle.json.
 - Use `python3 Tools/chronicle.py --check` to detect stale data. Run `dotnet run --project Tools/Check.csproj` with .NET 8 for the standalone campaign tests.
-- Run the player with `-batchmode -nographics -aster-probe -quest-test` to exercise quest interactions without touching normal saves. The test drives actions directly. A graphical run with `-aster-probe` captures the major scenes in a temporary test directory.
+- Build the instrumented Mac player with `Tools/build.sh QA`. Run that QA player with `-batchmode -nographics -aster-probe -quest-test` to exercise quest interactions without touching normal saves. The test drives actions directly. A graphical run with `-aster-probe` captures the major scenes in a temporary test directory.
 - Use Unity batch mode with `-executeMethod Release.Mac`, `Release.Windows` or `Release.Linux`. Install the corresponding Mono playback module. See Tools/build.sh.
 - The save location is Unity’s persistent data path, with three Skyward JSON files and their backups. The game saves story milestones, character progression and the current area. Returning to a save restarts the encounter within that area.
 
@@ -55,3 +55,11 @@ Asterfall is the working title. The project includes editable source. Unity and 
 The project root contains Story.md, a spoiler reference linking the original accident, the sixteen personal accounts, the archive clues and the ten ending texts. Run `python3 Tools/storybook.py` after regenerating the chronicle. Previews contains captures from the running Mac app.
 
 To package builds after compilation, run `python3 Tools/package.py`. This gathers the package notices available in the local Unity cache, builds archives under Releases and tests each zip. Keep the notices with the builds.
+
+## Prototype screenshots
+
+![Saltwind Quay](Previews/quay.png)
+
+![Campaign recap](Previews/tree.png)
+
+See [release progress](PROGRESS.md) and [code and art terms](LICENSE).
