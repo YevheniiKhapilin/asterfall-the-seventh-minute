@@ -23,9 +23,14 @@ namespace Liminal
 
         public Campaign Load(string path)
         {
-            if(!File.Exists(path)&&!File.Exists(path+".bak"))return new Campaign();
+            if(!File.Exists(path)&&!File.Exists(path+".bak")){
+                if(!File.Exists(path+".new"))return new Campaign();
+                var pending=Read(path+".new");
+                File.Move(path+".new",path);
+                return pending;
+            }
             try{return Read(path);}
-            catch(System.Exception e) when (e is IOException || e is System.ArgumentException || e is InvalidDataException)
+            catch(System.Exception e) when (e is FileNotFoundException || e is System.ArgumentException || e is InvalidDataException)
             {
                 if(!File.Exists(path+".bak"))throw;
                 var restored=Read(path+".bak");
