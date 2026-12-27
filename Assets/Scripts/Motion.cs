@@ -61,7 +61,9 @@ namespace Liminal
             var o=b.input;var p=Stats(b);var rb=b.rb;
             var up=b.up;
             var v=rb.linearVelocity;
-            b.grounded=Physics.SphereCast(b.pos,.34f,-up,out var ground,.76f,~0,QueryTriggerInteraction.Ignore)&&V.Dot(ground.normal,up)>.46f;
+            b.takeoff-=dt;
+            RaycastHit ground=default;
+            b.grounded=b.takeoff<=0&&Physics.SphereCast(b.pos,.34f,-up,out ground,.76f,~0,QueryTriggerInteraction.Ignore)&&V.Dot(ground.normal,up)>.46f;
             V horizontal=V.ProjectOnPlane(o.move,up).normalized;
             if(horizontal.sqrMagnitude<.1f)horizontal=O;
             b.drive=horizontal.magnitude;
@@ -156,7 +158,7 @@ namespace Liminal
         }
         void Jump(Body b,Traveller p){
             b.rb.AddForce(b.up*(10.8f+p.Bonus(2)+(game.ending==0?2:0)),ForceMode.VelocityChange);
-            b.grounded=false;b.coyote=0;b.drift=.13f;
+            b.grounded=false;b.coyote=b.buffer=0;b.takeoff=.13f;b.drift=.13f;
         }
         void Act(Body b,int key,int option)
         {
