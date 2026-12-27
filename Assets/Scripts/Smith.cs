@@ -48,13 +48,21 @@ namespace Liminal
             }
             GUI.EndScrollView();
         }
+        readonly RaycastHit[] blockers=new RaycastHit[24];
+        bool Blocked(Body a,Body b){
+            V offset=b.pos-a.pos;
+            int n=Physics.RaycastNonAlloc(a.pos,offset.normalized,blockers,offset.magnitude,~0,QueryTriggerInteraction.Ignore);
+            if(n>=blockers.Length)return true;
+            for(int i=0;i<n;i++)if(!blockers[i].rigidbody)return true;
+            return false;
+        }
         void Strike(Body user,Body[] actors,V dir,float power,int weapon){
             float reach=weapon==1?6:weapon==3?9:weapon==4?5.4f:4.4f;
             float cone=weapon==4?-1:weapon==3?.88f:weapon==1?.46f:-.15f;
             foreach(var t in actors){
                 if(!t.live||!t.foe)continue;
                 V d=t.pos-user.pos;
-                if(d.magnitude>reach||V.Dot(d.normalized,dir)<cone)continue;
+                if(d.magnitude>reach||V.Dot(d.normalized,dir)<cone||Blocked(user,t))continue;
                 if(weapon==1||weapon==2||weapon==5){
                     t.stun=(weapon==5?1.5f:.48f)*(t.kind==3?.22f:1);
                     t.force=O;
