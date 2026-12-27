@@ -100,6 +100,7 @@ namespace Liminal
                     game=probe?new Campaign():saves.Load(SaveFile);
                 }catch(Exception e){error=e.Message;return;}
             }
+            if(!guest&&!probe)Roster();
             playing=true;panel="";clock=game.time;local=0;party.Clear();
             Scene(game.location,true);
             if(!guest && game.journal.Count==0 && game.Anchors(0)==0)panel="intro";
@@ -264,10 +265,11 @@ namespace Liminal
             foreach(var b in bodies.Values){
                 if(b.removed)continue;
                 if(b.human)b.weapon=Stats(b).weapon;
-                b.render?.Animate(b,first&&me==b);
+                b.render?.Animate(b,(first||panel=="talk")&&me==b);
                 if(b.foe){b.art.localRotation=Quaternion.Euler(0,0,Time.time*(b.kind==3?24:67));}
             }
-            Follow();
+            LookAlive();
+            if(!Conversation())Follow();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
 #endif

@@ -27,6 +27,7 @@ namespace Liminal
         }
         void ClearReach(){
             ClearGround();
+            Array.Clear(townsfolk,0,16);Array.Clear(witnesses,0,16);
             Array.Clear(bars,0,bars.Length);Array.Clear(plans,0,16);
             Array.Clear(spans,0,16);Array.Clear(sites,0,16);
             Array.Clear(residents,0,16);Array.Clear(echoes,0,16);
@@ -111,7 +112,7 @@ namespace Liminal
             stage=sites[id]=Group(book.tales[id].place,Centre(id),world);
             random=new System.Random(game.seed+id*173);
             hue=tale.color;
-            var home=new V(-3,0,3);
+            var home=seats[quest.seat];
             House(new V(8,0,8),-25,1.1f);
             Tree(new V(-9,0,6),1.15f);Tree(new V(12,0,-8),.8f);
             Compass(O,4);

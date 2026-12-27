@@ -141,8 +141,8 @@ namespace Liminal
                 if(!m.model.activeSelf)continue;
                 float dist=V.Distance(me.pos,m.pos);
                 if(dist>23 || (m.action=="open"&&dist>5))continue;
-                V q=eye.WorldToScreenPoint(m.pos+U*(m.action=="gate"?3.8f:2.5f));
-                if(q.z<.3f)continue;
+                V q=eye.WorldToScreenPoint(m.pos+U*(m.action=="gate"?3.8f:m.action=="talk"?3.13f:2.5f));
+                if(q.z<.3f||m==near||Aloft&&q.y/uiScale>h-162)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
                 string label=m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
                 if(m.action=="rune"&&(game.chapters[m.area].tuned&(1<<m.index))!=0)label+="   tuned";
@@ -194,6 +194,7 @@ namespace Liminal
         }
         void Window()
         {
+            if(panel=="talk"&&district&&!quest.dead){Interview();return;}
             Fill(0,0,w,h,Deep,.55f);
             float x=cx-510,y=cy-322;
             Fill(x-38,y-24,1096,692,Deep,.975f);
@@ -260,16 +261,27 @@ namespace Liminal
                 if(Button(x+400,y+515,380,"Stay your hand",true))panel="talk";
                 return;
             }
-            Text(x,y+88,1000,44,tale.title.ToUpperInvariant()+"     /     "+tale.place,16,Mint,true);
-            Text(x,y+142,985,125,quest.resolution==1?tale.thanks:quest.resolution==2?tale.betrayed:tale.plea,24);
-            Text(x,y+285,990,104,quest.resolution==1?tale.secret+"\n"+tale.buff:quest.resolution==2?"The fleet paid six ore for your silence.":quest.anchor?tale.proof:"Seek the "+tale.record+" beyond the three shrines.   "+Chord,20,Gold);
-            if(Reaction(region)!="")Text(x,y+456,986,76,Reaction(region),17,Mint);
+            panel="";
+        }
+        void Interview(){
+            float x=w-650,y=cy-309;
+            Fill(x-33,y-25,647,665,Deep,.95f);
+            Fill(x-33,y-25,3,665,Gold);
+            Text(x,y,575,34,tale.place.ToUpperInvariant(),16,Gold,true);
+            Text(x,y+38,576,54,tale.npc,40,Pale,true);
+            Text(x,y+96,575,34,tale.title,21,Mint);
+            Fill(x,y+145,573,1,Rock);
+            string voice=quest.resolution==1?tale.thanks:quest.resolution==2?tale.betrayed:tale.plea;
+            Text(x,y+154,569,118,voice,21);
+            string lead=quest.resolution==1?tale.secret+"  "+tale.buff:quest.resolution==2?"The fleet paid six ore for your silence.":quest.anchor?tale.proof:"Find the "+tale.record+". Tune the three shrines in any order.";
+            Text(x,y+277,569,97,lead,18,Gold);
+            Text(x,y+374,569,86,Reaction(region),17,Mint);
             if(quest.anchor&&quest.resolution==0){
-                if(Button(x,y+408,481,"Return the record • "+tale.buff,true))SendUse("give",dialog);
-                if(Button(x+498,y+408,463,"Sell to the fleet • 6 ore"))panel="sell";
+                if(Button(x,y+464,570,"Return the record • "+tale.buff,true))SendUse("give",dialog);
+                if(Button(x,y+515,570,"Sell to the fleet • 6 ore"))panel="sell";
             }
-            if(Button(x,y+535,350,"Leave"))panel="";
-            if(Button(x+705,y+535,256,"Draw your blade"))panel="kill";
+            if(Button(x,y+572,275,"Leave",true))panel="";
+            if(Button(x+290,y+572,280,"Draw your blade"))panel="kill";
         }
         void Journal(float x,float y)
         {

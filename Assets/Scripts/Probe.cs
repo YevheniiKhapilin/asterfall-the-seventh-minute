@@ -191,7 +191,7 @@ namespace Liminal
             for(int j=0;j<16;j++){
                 if(j==8){game.Wake();announce=true;Scene(-3);yield return Capture("tree");panel="";yield return Capture("city");}
                 Scene(j);
-                if(j==8){pitch=29;zoom=zoomGoal=17;yield return Capture("harbour");}
+                if(j==8){panel="talk";yield return Capture("ada");panel="";pitch=29;zoom=zoomGoal=17;yield return Capture("harbour");}
                 game.Change(j,"anchor","Keeper");
                 game.Change(j,"talk","Keeper");
                 if(j%2==0)game.Change(j,"give","Keeper");

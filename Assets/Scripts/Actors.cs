@@ -50,28 +50,30 @@ namespace Liminal
     }
     public partial class Game
     {
-        class Rig:RigHandle
+        partial class Rig:RigHandle
         {
             public Transform root;
             Transform legs,arms,scarf,blade,head;
             readonly Transform[] limbs=new Transform[4];
-            public Rig(Game g,Transform parent,string cloak)
+            public Rig(Game g,Transform parent,string cloak,int identity=-1)
             {
                 root=g.Group("Wayfarer",O,parent);
                 legs=g.Group("Step",O,root);arms=g.Group("Guard",U*.38f,root);
                 g.Shape(root,U*.14f,new V(.58f,.73f,.37f),Ink);
-                g.Carve(root,U*.69f,new V(.96f,.99f,.94f),Soot,1);
-                g.Carve(root,U*.69f+F*.2f,new V(.82f,.86f,.79f),Bone,1);
+                mask=g.Group("Face",U*.69f,root);
+                g.Carve(mask,O,new V(.96f,.99f,.94f),Soot,1);
+                g.Carve(mask,F*.2f,new V(.82f,.86f,.79f),Bone,1);
                 for(int s=-1;s<=1;s+=2){
-                    g.Carve(root,U*.75f+F*.539f+R*s*.155f,new V(.174f,.22f,.13f),Soot,1);
-                    g.Carve(root,U*.78f+F*.601f+R*s*.14f,new V(.057f,.085f,.057f),Light,1,true);
-                    g.Stroke(root,U*.65f-F*.28f,U*.91f-F*.61f+R*s*.43f,.16f,cloak,2);
+                    var eye=eyes[s==1?1:0]=g.Group("Eye",U*.06f+F*.539f+R*s*.155f,mask);
+                    g.Carve(eye,O,new V(.174f,.22f,.13f),Soot,1);
+                    g.Carve(eye,U*.038f+F*.062f-R*.02f,new V(.057f,.085f,.057f),Light,1,true);
                 }
-                g.Carve(root,U*1.04f,new V(1.34f,.13f,1.21f),Soot,6).Rotate(0,0,-12);
-                g.Carve(root,U*1.25f+R*.064f,new V(.83f,.72f,.79f),Soot,2).Rotate(0,0,-17);
-                g.Carve(root,U*1.13f,new V(.87f,.11f,.86f),cloak,6).Rotate(0,0,-12);
-                g.Stroke(root,U*1.31f+R*.17f,U*1.69f+R*.58f,.11f,Bone,2);
-                g.Stroke(root,U*1.42f+R*.31f,U*1.92f+R*.32f,.11f,Bone,2);
+                if(identity<0){
+                    g.Carve(mask,U*.35f,new V(1.34f,.13f,1.21f),Soot,6).Rotate(0,0,-12);
+                    g.Carve(mask,U*.56f+R*.064f,new V(.83f,.72f,.79f),Soot,2).Rotate(0,0,-17);
+                    g.Carve(mask,U*.44f,new V(.87f,.11f,.86f),cloak,6).Rotate(0,0,-12);
+                    g.Stroke(mask,U*.62f+R*.17f,U*1.1f+R*.58f,.068f,Bone,2);
+                }
                 g.Carve(root,U*.37f,new V(.97f,.28f,.79f),Gold,2);
                 g.Carve(root,-U*.1f,new V(.84f,.72f,.68f),Ink,2);
                 for(int sign=-1;sign<=1;sign+=2){
@@ -94,12 +96,16 @@ namespace Liminal
                     g.Carve(limb,-U*.33f,new V(.24f,.62f,.26f),arm?cloak:Ink,1);
                     g.Shape(limb,-U*.63f+F*.045f,new V(.23f,.22f,.32f),arm?Gold:"503743");
                 }
+                Tailor(g,cloak,identity);
+                if(identity>=0)return;
                 blade=g.Shape(limbs[2],-U*.6f+F*.48f,new V(.087f,.11f,.94f),Light);
                 head=g.Carve(limbs[2],O,V.one,Gold,5,true);
             }
             public void Animate(Body b,bool hide){
                 root.gameObject.SetActive(!hide);
                 if(hide)return;
+                Blink(Time.time*1.97f);
+                mask.localRotation=Quaternion.Euler(4*Mathf.Sin(Time.time*2),0,3*Mathf.Cos(Time.time*1.4f));
                 float length=b.weapon==3?2.45f:b.weapon==0?.94f:1.55f;
                 blade.localScale=new V(.087f,.11f,length);
                 blade.localPosition=-U*.6f+F*(length*.5f);

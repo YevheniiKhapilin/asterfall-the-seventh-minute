@@ -25,6 +25,8 @@ namespace Liminal
         void Tree(V p,float size)
         {
             Transform root=Group("Gallows pine",p);
+            var trunk=root.gameObject.AddComponent<CapsuleCollider>();
+            trunk.height=4;trunk.center=U*2;trunk.radius=.46f;
             root.localScale=V.one*size;root.Rotate(0,Dice(0,359),0);
             V a=O;
             for(int i=0;i<5;i++){
@@ -103,7 +105,7 @@ namespace Liminal
                 int n=Physics.SphereCastNonAlloc(anchor,.24f,back.normalized,viewHits,back.magnitude);
                 for(int j=0;j<n;j++){
                     var hit=viewHits[j];if(hit.rigidbody==me.rb)continue;
-                    if(hit.collider.gameObject.name=="Landscape"||hit.normal.y>.65f){
+                    if(hit.collider.gameObject.name=="Landscape"||V.Dot(hit.normal,axis)>.65f){
                         back=back.normalized*Mathf.Min(back.magnitude,Mathf.Max(.12f,hit.distance-.12f));continue;
                     }
                     var root=hit.collider.transform;

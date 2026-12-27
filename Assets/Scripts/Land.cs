@@ -129,7 +129,13 @@ namespace Liminal
         Point Mark(string action,int id,V p,string label,string color)
         {
             var root=Group(label,p); var m=new Point{action=action,index=id,area=region,pos=root.position,label=label,model=root.gameObject};points.Add(m);
-            if(action=="talk"){ var rig=new Rig(this,root,color); rig.root.localPosition=U;rig.root.Rotate(0,180,0);}
+            if(action=="talk"){
+                var rig=townsfolk[id]=new Rig(this,root,color,id);
+                witnesses[id]=m;
+                rig.root.localPosition=U;rig.root.Rotate(0,180,0);
+                var capsule=root.gameObject.AddComponent<CapsuleCollider>();
+                capsule.radius=.44f;capsule.height=2.1f*rig.root.localScale.y;capsule.center=U*capsule.height*.5f;
+            }
             else if(action=="open"){
                 Shape(root,U*.45f,new V(1.3f,.9f,.85f),Ink);
                 Shape(root,U*.83f,new V(1.4f,.12f,.93f),Gold); Gem(root,U*.55f-F*.48f,.23f,Gold);

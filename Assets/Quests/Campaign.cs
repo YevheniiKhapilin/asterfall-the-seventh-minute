@@ -27,7 +27,7 @@ namespace Liminal
     [Serializable] public class Chapter
     {
         public bool spoken, dead, anchor, hunted, chest, read;
-        public int tuned,evidence,dials;
+        public int tuned,evidence,dials,seat;
         public bool balanced,warden,relic,cache;
         public int resolution; // 0 unresolved, 1 delivered, 2 sold
         public string killer, decisionBy;

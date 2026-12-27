@@ -37,6 +37,8 @@ namespace Liminal
                     float size=.53f+sample()*1.23f;
                     V lean=R*(sample()-.5f)*size;
                     V tip=a+lean+U*4*size;
+                    var trunk=Group("Pine",a+U*2*size,tile.transform);
+                    var col=trunk.gameObject.AddComponent<CapsuleCollider>();col.radius=.235f*size;col.height=4*size;
                     Part(a,tip,.55f*size,Bark,2);
                     for(int i=0;i<4;i++){
                         V dir=Quaternion.AngleAxis(j*33+i*145,U)*F;
