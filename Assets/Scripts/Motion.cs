@@ -206,7 +206,7 @@ namespace Liminal
                     if(target!=null&&target.foe){
                         Damage(target,(int)(26*power*(1+p.Bonus(4)*.26f)));
                         if(p.weapon==5)foreach(var other in bodies.Values.ToArray()){
-                            if(!other.live||!other.foe||target==other||V.Distance(other.pos,focus)>7)continue;
+                            if(!other.live||!other.foe||target==other||V.Distance(other.pos,focus)>7||Blocked(target,other))continue;
                             Beam(focus,other.pos,Mint);Damage(other,(int)(16*power));
                         }
                     }
@@ -226,7 +226,7 @@ namespace Liminal
                 V v=t.pos-b.pos;
                 bool selected=t==target || (v.magnitude<11 && V.Dot(v.normalized,dir)>.64f);
                 if(option==1||option==7) selected=V.Distance(t.pos,focus)<(option==7?14:9);
-                if(!selected || option==4||option==6)continue;
+                if(!selected || option==4||option==6||Blocked(b,t))continue;
                 float scale=t.kind==3?.28f:t.kind==2?.61f:1;
                 t.stun=scale*(option==2?2.4f:.74f);
                 t.force=O;
