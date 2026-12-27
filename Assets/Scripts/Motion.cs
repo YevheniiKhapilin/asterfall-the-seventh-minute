@@ -165,7 +165,8 @@ namespace Liminal
             if(!Court&&key==12){
                 b.checkpoint=U*1.35f+R*(b.id%4)*1.25f;
                 if(!chunks.ContainsKey(Tile(b.checkpoint)))LandTile(Tile(b.checkpoint));
-                Restore(b);return;
+                int life=b.hp;float stable=b.stable,protection=b.protect;
+                Restore(b);b.hp=life;b.stable=stable;b.protect=protection;return;
             }
             if(dir.sqrMagnitude<.5f)return;
             if(!Court&&(key==10||key==11)){Dig(b,key==11);return;}
