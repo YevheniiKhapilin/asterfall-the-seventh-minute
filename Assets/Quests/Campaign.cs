@@ -174,7 +174,7 @@ namespace Liminal
             && (age<0 || firstAct?.Length==8&&firstAct.All(c=>c!=null))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
             && mission>=-1&&mission<=1 && (location!=-2||age<0)
-            && chapters?.Length==16 && chapters.All(c=>c!=null)
+            && chapters?.Length==16 && chapters.All(c=>c!=null&&c.seat>=0&&c.seat<5)
             && players!=null && players.All(t=>t!=null&&t.id!=null&&(!t.placed||Math.Abs(t.x)<=3010&&Math.Abs(t.z)<=3010&&Math.Abs(t.y)<=256)) && journal!=null && age>=-1 && age<5 && ending>=-1 && ending<10
             && (ending<0 || (age>=0 && ending==2*age+mission && seals==7))
             && location>=-4 && location<16 && (location<0 || CanEnter(location));
