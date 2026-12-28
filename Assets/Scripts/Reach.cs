@@ -46,7 +46,7 @@ namespace Liminal
             StreamGround();
             for(int i=0;i<CountSites;i++)if(spans[i]&&spans[i].gameObject.activeSelf!=(clock<echoes[i]))
                 spans[i].gameObject.SetActive(clock<echoes[i]);
-            if(clock>=survey){survey=clock+.24f;Survey();}
+            if(clock>=survey){survey=clock+.24f;Survey();if(!guest)HouseholdHours();}
         }
         void Survey(){
             for(int i=0;i<CountSites;i++){
@@ -158,7 +158,7 @@ namespace Liminal
             Mark("forge",id,top,"Sky forge",Gold);
             for(int j=0;j<3;j++)Hoop(stage,start+U*(2+j*3),2+j*.25f,Mint);
             if(id>=8)Inheritance(id);
-            RaiseVault(id);
+            RaiseVault(id);SurveyPosts(id);
             stage=world;context=99;hue=old;
             foreach(var m in points)if(m.area==id)m.model.SetActive(m.Active(this));
         }

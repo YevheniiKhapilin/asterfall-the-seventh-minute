@@ -183,6 +183,28 @@ namespace Liminal
                 Scene(j);
                 Test(points.Count(m=>m.area==j&&m.action=="rune")==3&&points.Count(m=>m.area==j&&m.action=="relic")==1,"intact district "+j);
             }
+            game=new Campaign();Scene(0);
+            Visit("talk",0);var timber=Stats(me);timber.wood=8;
+            Visit("plot",2);Visit("plot",2);
+            Test(quest.house==1&&timber.wood==5&&quest.lot==2,"frame reserves one plot and enforces timber cost");
+            timber.wood=6;var builder=me;
+            AddPlayer(34,"Builder");party[34].rb.position=Centre(0)+Plot(2)+U;
+            Visit("plot",2);
+            Test(quest.house==1&&timber.wood==6,"construction cannot entomb a party member");
+            party[34].rb.position=Centre(0)+U;
+            Visit("plot",2);Visit("plot",2);Visit("plot",2);
+            Test(quest.house==3&&timber.wood==0&&game.Valid(),"invitation and rest never charge twice");
+            game=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));Scene(0);
+            var resident=witnesses[0];
+            Test(quest.house==3&&V.Distance(resident.pos,Centre(0)+AtHome(quest))<.01f&&points.Count(m=>m.action=="talk"&&m.area==0)==1,"one housed witness after reload");
+            clock=800;HouseholdHours();
+            Test(quest.seat>=3&&V.Distance(resident.pos,Centre(0)+AtHome(quest))<.01f,"night moves witness indoors");
+            Physics.SyncTransforms();
+            V door=Centre(0)+Plot(2)+U+F*3.6f;
+            Test(!Physics.SphereCast(door,.39f,-F,out _,4.4f),"cottage doorway stays walkable");
+            Visit("talk",0,"kill");Visit("plot",2);
+            Test(quest.dead&&!resident.model.activeSelf&&quest.lit&&game.Valid(),"memorial preserves death");
+            quest.lot=7;Test(!game.Valid(),"invalid plot refused");quest.lot=2;
             Scene(-1);
             var variants=new System.Collections.Generic.HashSet<string>();
             for(int i=0;i<60;i++){

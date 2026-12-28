@@ -7,10 +7,23 @@ namespace Liminal
     {
         readonly Rig[] townsfolk=new Rig[16];
         readonly Point[] witnesses=new Point[16];
-        static readonly V[] seats={new V(-3,0,3),new V(-6,0,-4),new V(4,0,-5),new V(-5,0,8),new V(9,0,4)};
+        static readonly V[] seats={new V(-3,0,3),new V(-12,0,-5),new V(7,0,-10),new V(-4,0,12),new V(12,0,3)};
         void Roster(){
             var rng=new System.Random(GuidSeed());
             foreach(var c in game.chapters)if(!c.dead)c.seat=(c.seat+1+rng.Next(seats.Length-1))%seats.Length;
+        }
+        int householdTick=-1;
+        void HouseholdHours(){
+            int tick=(int)(clock/5);
+            if(householdTick==tick)return;
+            householdTick=tick;
+            bool night=daylight<.32f;
+            for(int i=0;i<CountSites;i++){
+                var c=game.chapters[i];
+                if(c.dead||c.house!=3||night==(c.seat>=3))continue;
+                if(sites[i]&&!ClearPlot(i,c.lot,true))continue;
+                c.seat=night?3:0;SyncHome(i);needsSync=true;
+            }
         }
         int GuidSeed()=>System.Guid.NewGuid().GetHashCode();
         void LookAlive(){

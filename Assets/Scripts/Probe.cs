@@ -225,6 +225,11 @@ namespace Liminal
             yield return Capture("vault");
             panel="pack";yield return Capture("pack");smith=true;yield return Capture("weapons");smith=false;panel="";
             zoomGoal=zoom=7.4f;
+            Scene(0);Stats(me).wood=9;Visit("talk",0);
+            for(int k=0;k<3;k++)Visit("plot",2);
+            heading=-F;pitch=12;me.rb.position=Centre(0)+Plot(2)+U*1.3f+F*8;
+            yield return Capture("cottage");
+            heading=F;
             for(int j=0;j<16;j++){
                 if(j==8){game.Wake();announce=true;Scene(-3);yield return Capture("tree");panel="";yield return Capture("city");}
                 Scene(j);

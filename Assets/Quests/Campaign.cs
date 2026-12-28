@@ -27,7 +27,8 @@ namespace Liminal
     [Serializable] public class Chapter
     {
         public bool spoken, dead, anchor, hunted, chest, read;
-        public int tuned,evidence,dials,seat;
+        public int tuned,evidence,dials,seat,house,lot;
+        public bool lit;
         public bool balanced,warden,relic,cache;
         public int resolution; // 0 unresolved, 1 delivered, 2 sold
         public string killer, decisionBy;
@@ -178,6 +179,8 @@ namespace Liminal
             && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
         static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2
+            && c.house>=0&&c.house<=3&&(c.house==0?c.lot==0:c.lot==1||c.lot==2)
+            && (!c.lit||c.dead&&c.house>=2) && (c.house!=3||c.spoken)
             && c.tuned>=0&&c.tuned<=7&&c.evidence>=0&&c.evidence<=3&&c.dials>=0&&c.dials<64
             && Enumerable.Range(0,3).All(i=>((c.dials>>(i*2))&3)<3)
             && (!c.chest||c.resolution==1)&&(!c.balanced||c.evidence==3)&&(!c.warden||c.balanced)&&(!c.relic||c.warden);

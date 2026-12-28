@@ -15,6 +15,10 @@ namespace Liminal
         public bool Active(Game g)
         {
             var c=g.game;
+            if(action=="plot"){
+                var house=c.chapters[area];
+                return (house.lot==0||house.lot==index)&&!house.lit;
+            }
             if(index>=0 && index<16){
                 var q=c.chapters[index];
                 if(action=="relic")return !q.relic;

@@ -151,7 +151,7 @@ namespace Liminal
                 V q=eye.WorldToScreenPoint(m.pos+U*(m.action=="gate"?3.8f:m.action=="talk"?3.13f:2.5f));
                 if(q.z<.3f||m==near||Aloft&&q.y/uiScale>h-162)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
-                string label=m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
+                string label=m.action=="plot"?BuildingLabel(m.area,m.index):m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
                 if(m.action=="rune"&&(game.chapters[m.area].tuned&(1<<m.index))!=0)label+="   tuned";
                 float size=Mathf.Clamp(label.Length*8+23,42,224);
                 if(x<size/2||x>w-size/2||y<5||y>h-28)continue;
@@ -197,7 +197,7 @@ namespace Liminal
             }
             if(near!=null){
                 Fill(cx-195,cy+74,390,43,Deep,.95f);
-                Text(cx-192,cy+74,384,43,"E    /    "+near.label,18,Gold,true,true);
+                Text(cx-192,cy+74,384,43,"E    /    "+(near.action=="plot"?BuildingLabel(near.area,near.index):near.label),18,Gold,true,true);
             }
             if(Time.unscaledTime<expires){
                 Fill(cx-330,h-210,660,64,Deep,.9f);Text(cx-311,h-208,622,60,message,17,Pale,true,true);
@@ -294,6 +294,8 @@ namespace Liminal
                 if(Button(x,y+464,570,"Return the record • "+tale.buff,true))SendUse("give",dialog);
                 if(Button(x,y+515,570,"Sell to the fleet • 6 ore"))panel="sell";
             }
+            if(!quest.anchor||quest.resolution!=0)
+                Text(x,y+468,563,89,quest.house==3?"Home   /   "+lots[quest.lot-1]+" cottage. Find me by the stove after dark.":"Look for the two survey posts south of the archive. Nine timber will make a home here.",17,Gold);
             if(Button(x,y+572,275,"Leave",true))panel="";
             if(Button(x+290,y+572,280,"Draw your blade"))panel="kill";
         }

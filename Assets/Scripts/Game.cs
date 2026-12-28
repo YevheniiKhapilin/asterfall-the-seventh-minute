@@ -89,6 +89,7 @@ namespace Liminal
         void Refresh()
         {
             VaultDoors();
+            for(int i=0;i<CountSites;i++)SyncHome(i);
             foreach(var m in points)m.model.SetActive(m.Active(this));
             foreach(var b in party.Values){
                 b.limit=Stats(b).Life+(game.ending==9?45:0);
@@ -157,6 +158,7 @@ namespace Liminal
             switch(verb){
                 case "trace":case "cache":case "dial":case "balance":case "relic":case "stairs":
                     VaultAct(b,verb,index);break;
+                case "plot":RaiseHome(b,m.area,index);break;
                 case "gate":
                     if(index!=-2||game.battle||game.age>=0||game.Anchors(0)<4){Flash("Recover four anchors to face the guardian");return;}
                     game.battle=true;pending=-2;break;
