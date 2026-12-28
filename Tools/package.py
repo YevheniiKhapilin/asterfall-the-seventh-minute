@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import json
 import zipfile
+import hashlib
 
 root=Path(__file__).resolve().parents[1]
 output=root/"Releases"
@@ -17,13 +18,16 @@ for info in sorted((root/"Library"/"PackageCache").glob("*/package.json")):
         if item.name.lower() in ["license.md","third party notices.md","third party notices.txt","license.txt","thirdpartynotices.md"]:
             shutil.copyfile(item,licenses/(meta["name"]+"-"+meta["version"]+"-"+item.name))
 
+for notice in (root/"Assets/Resources/Type").glob("*-OFL.txt"):
+    shutil.copyfile(notice,licenses/notice.name)
+
 for system,exe in (("macOS","Asterfall.app"),("Windows","Asterfall.exe"),("Linux","Asterfall.x86_64")):
     base=builds/system
     if not (base/exe).exists():
         print("Missing", system)
         continue
-    for extra in ("README.md", "Notices"):
-        src=(root if extra=="README.md" else output)/extra
+    for extra in ("README.md","LICENSE","ASSETS.md","Notices"):
+        src=(output if extra=="Notices" else root)/extra
         if src.is_dir():shutil.copytree(src,base/extra,dirs_exist_ok=True)
         else:shutil.copyfile(src,base/extra)
     archive=output/("Asterfall-"+system+".zip")
@@ -32,15 +36,23 @@ for system,exe in (("macOS","Asterfall.app"),("Windows","Asterfall.exe"),("Linux
     subprocess.run(["zip","-q","-y","-r",str(archive),*files],cwd=base,check=True)
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
+        assert {"Notices/spectral-OFL.txt","Notices/alegreyasans-OFL.txt","LICENSE","ASSETS.md"}.issubset(z.namelist())
         print(archive.name,len(z.namelist()),"entries checked")
 
 with zipfile.ZipFile(output/"Asterfall-Source.zip","w",zipfile.ZIP_DEFLATED) as z:
-    for folder in ("Assets","Packages","ProjectSettings","Tools","Previews","Releases/Notices"):
+    for folder in ("Assets","Packages","ProjectSettings","Tools","Previews","Docs",".github","Releases/Notices"):
         for path in (root/folder).rglob("*"):
             if not path.is_file() or any(part in {"obj","bin","__pycache__",".DS_Store"} for part in path.parts):continue
             z.write(path,path.relative_to(root))
-    for file in ("README.md","Story.md",".gitignore"):
-        z.write(root/file,file)
+    for file in [".gitignore",".gitattributes","LICENSE",*sorted(root.glob("*.md"))]:
+        z.write(root/file,Path(file).name)
 with zipfile.ZipFile(output/"Asterfall-Source.zip") as z:
     assert z.testzip() is None
     print("Source",len(z.namelist()),"entries checked")
+
+with (output/"SHA256SUMS").open("w") as sums:
+    for archive in sorted(output.glob("Asterfall-*.zip")):
+        digest=hashlib.sha256()
+        with archive.open("rb") as src:
+            for buf in iter(lambda:src.read(1024*1024),b""): digest.update(buf)
+        print(digest.hexdigest(),archive.name,sep="  ",file=sums)
