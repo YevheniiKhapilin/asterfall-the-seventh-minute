@@ -182,7 +182,7 @@ namespace Liminal
             Text(cx-154,h-88,308,33,"Q   /   "+powers[selected]+(me.cast>0?"     "+me.cast.ToString("0.0"):""),21,Gold,true,true);
             for(int j=0;j<8;j++) Fill(cx-135+j*34,h-46,29,4,j==selected?Gold:Rock);
             Fill(w-280,h-74,254,48,Deep,.85f);
-            Text(w-278,h-74,250,48,"M   Map    J   Log    Tab   Help",16,Pale,true,true);
+            Text(w-278,h-74,250,48,Court?"K   Guide    J   Log    Tab   Help":"M   Map    J   Log    Tab   Help",16,Pale,true,true);
             Fill(cx-8,cy,17,2,Pale);Fill(cx,cy-8,2,17,Pale);
             if(district&&!Aloft){
                 Text(w-248,106,223,40,"Current   /   "+tale.wind,16,Pale,true,true);
