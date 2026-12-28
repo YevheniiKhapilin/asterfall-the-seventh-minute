@@ -7,7 +7,7 @@ namespace Liminal
     {
         readonly Rig[] townsfolk=new Rig[16];
         readonly Point[] witnesses=new Point[16];
-        static readonly V[] seats={new V(-3,0,3),new V(-12,0,-5),new V(7,0,-10),new V(-4,0,12),new V(12,0,3)};
+        static readonly V[] seats={new V(-3,0,3),new V(-12,0,-5),new V(7,0,-10),new V(-2,0,10),new V(12,0,3)};
         void Roster(){
             var rng=new System.Random(GuidSeed());
             foreach(var c in game.chapters)if(!c.dead)c.seat=(c.seat+1+rng.Next(seats.Length-1))%seats.Length;
