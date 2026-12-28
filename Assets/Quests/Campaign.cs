@@ -171,10 +171,11 @@ namespace Liminal
             if(chapters!=null)foreach(var c in chapters)if(c!=null&&c.anchor)c.tuned=7;
             version=2;Upgrade();
         }
+        static bool Stock(int n)=>n>=0&&n<=int.MaxValue-1024;
         static bool Meter(float x)=>x>=0&&x<=100;
         static bool ValidPack(Traveller t)=>t!=null&&!string.IsNullOrEmpty(t.id)
             && t.weapon>=0&&t.weapon<6&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
-            && t.ore>=0&&t.wood>=0&&t.soil>=0&&t.fruit>=0&&t.ranks>=0&&t.ranks<=10
+            && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
         static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2
             && c.tuned>=0&&c.tuned<=7&&c.evidence>=0&&c.evidence<=3&&c.dials>=0&&c.dials<64
