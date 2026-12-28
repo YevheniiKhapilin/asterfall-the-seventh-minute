@@ -151,6 +151,27 @@ namespace Liminal
             Test(!float.IsNaN(eye.transform.forward.x)&&Mathf.Abs(eye.transform.forward.magnitude-1)<.01f,"inverted camera finite");
             me.anchored=false;me.up=U;
             foreach(var body in bodies.Values.Where(t=>t.foe).ToArray())Vanish(body);
+            V viewOrigin=me.rb.transform.position;
+            zoom=zoomGoal=7.4f;pitch=0;heading=F;
+            foreach(var normal in new[]{U,R,-U,-R}){
+                axis=normal;
+                var screen=Box(viewOrigin-F*1.1f,new V(6,6,.06f),Rock,true);
+                Physics.SyncTransforms();Follow();
+                float back=V.Dot(viewOrigin-eye.transform.position,F);
+                Test(back>=0&&back<.96f,"camera respects thin wall with up "+normal);
+                Test(!screen.GetComponent<Renderer>().HasPropertyBlock(),"wall stays opaque "+normal);
+                screen.gameObject.SetActive(false);
+            }
+            axis=U;
+            var lintel=Box(viewOrigin+U*.9f,new V(8,.1f,14),Rock,true);
+            Physics.SyncTransforms();pitch=58;Follow();
+            Test((eye.transform.position-viewOrigin).y<.71f,"camera protects near plane at a low ceiling");
+            lintel.gameObject.SetActive(false);
+            var corner=Box(viewOrigin-R*.9f,new V(.12f,7,9),Rock,true);
+            Physics.SyncTransforms();axis=-R;pitch=65;Follow();
+            Test(V.Dot(viewOrigin-eye.transform.position,R)<.72f,"sideways shoulder sweep starts inside capsule");
+            corner.gameObject.SetActive(false);
+            axis=U;pitch=12;
             var shot=Spawn(5,me.pos+F*3);shot.rb.linearVelocity=F*10;
             me.boost=1;me.mode=6;
             Walk(me,.02f);
