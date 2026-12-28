@@ -340,7 +340,9 @@ namespace Liminal
             Debug.Log("PROBE DIR "+folder);
             if(args.Contains("-crewHost")||args.Contains("-crewGuest")){
                 Connect(args.Contains("-crewGuest"),true);
-                yield return new WaitForSecondsRealtime(args.Contains("-crewGuest")?8:7);
+                float until=Time.realtimeSinceStartup+22;
+                while(party.Count<4&&Time.realtimeSinceStartup<until)yield return null;
+                yield return new WaitForSecondsRealtime(.8f);
                 Debug.Log("PROBE sync "+party.Count+" / local "+local+" / "+region+" / "+error);
                 if(!guest && party.Count>1){
                     int j=0;
@@ -350,9 +352,13 @@ namespace Liminal
                     }
                     StreamGround(true);Survey();Track();Save();
                 }
-                yield return new WaitForSecondsRealtime(args.Contains("-crewGuest")?2:7);
+                until=Time.realtimeSinceStartup+12;
+                while(party.Values.Select(b=>Area(b.pos)).Distinct().Count()<4&&Time.realtimeSinceStartup<until)yield return null;
+                yield return new WaitForSecondsRealtime(.8f);
                 Debug.Log("PROBE split "+party.Values.Select(b=>Area(b.pos)).Distinct().Count()+" / local area "+region+" / tiles "+chunks.Count);
                 Debug.Log("PROBE party "+party.Count+" / "+error);
+                // Keep peers alive until the slowest client has observed the split.
+                yield return new WaitForSecondsRealtime(6);
                 Application.Quit();yield break;
             }
             yield return Capture("title");BestiaryPlate();
