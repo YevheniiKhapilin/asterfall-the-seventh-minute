@@ -208,6 +208,9 @@ namespace Liminal
             var resident=witnesses[0];
             Test(quest.house==3&&V.Distance(resident.pos,Centre(0)+AtHome(quest))<.01f&&points.Count(m=>m.action=="talk"&&m.area==0)==1,"one housed witness after reload");
             clock=800;HouseholdHours();
+            me.rb.position=Centre(0)+Plot(2)+R*1.52f+F*3.48f+U;
+            Physics.SyncTransforms();
+            Test(Nearest(me)!=resident,"no conversation through cottage walls");
             Test(quest.seat>=3&&V.Distance(resident.pos,Centre(0)+AtHome(quest))<.01f,"night moves witness indoors");
             Physics.SyncTransforms();
             V door=Centre(0)+Plot(2)+U+F*3.6f;
@@ -215,6 +218,13 @@ namespace Liminal
             Visit("talk",0,"kill");Visit("plot",2);
             Test(quest.dead&&!resident.model.activeSelf&&quest.lit&&game.Valid(),"memorial preserves death");
             quest.lot=7;Test(!game.Valid(),"invalid plot refused");quest.lot=2;
+            game=new Campaign();Scene(0);
+            var guestBuilder=party[34];
+            Stats(guestBuilder).wood=12;
+            guestBuilder.rb.position=Centre(0)+Plot(1)-R*3.4f+F*3.6f+U;
+            Use(guestBuilder,"plot",1);
+            Use(guestBuilder,"plot",1);
+            Test(quest.house==1&&Stats(guestBuilder).wood==9,"duplicate frame order never buys a roof");
             Scene(-1);
             var variants=new System.Collections.Generic.HashSet<string>();
             for(int i=0;i<60;i++){
