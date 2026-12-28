@@ -187,6 +187,7 @@ namespace Liminal
                 Visit("anchor",8);
                 Check(game.chapters[8].anchor&&Legacy(8)==route,"recover without Ada "+route);
             }
+            Check(TrialHouse(true),"buildable wilderness site");
             Debug.Log("RUNTIME CHECK COMPLETE");
             Application.Quit();
         }
@@ -212,6 +213,52 @@ namespace Liminal
                 Debug.Log("CLOCK CHECK COMPLETE");
             }finally{Physics.simulationMode=prior;}
             Application.Quit();
+        }
+        bool TrialHouse(bool report){
+            game=new Campaign();clock=1;Scene(-1);Physics.SyncTransforms();
+            var pack=Stats(me);pack.wood=30;
+            Order command=null;
+            Vector3 spot=O;
+            for(int z=32;z<80&&command==null;z+=4)for(int x=-40;x<=40;x+=4){
+                var q=new Vector3(x,0,z);
+                if(!Physics.Raycast(q+U*11,-U,out var ground,16)||ground.collider.name!="Landscape")continue;
+                me.rb.position=ground.point-F*5+U*2;
+                me.grounded=true;
+                var aim=(ground.point-me.pos-U*.49f).normalized;
+                if(PlanPiece(me,aim,0,0,out var foundation,out _)!=null)continue;
+                spot=Position(foundation);
+                if(Physics.CheckBox(spot+U*2.35f,new Vector3(2.1f,2.34f,2.1f)))continue;
+                command=new Order{action="build",aim=aim};break;
+            }
+            if(command==null)return false;
+            BuildCommand(me,command);BuildCommand(me,command);
+            if(report)Check(game.structures.Count==1&&pack.wood==27,"repeat foundation order charges once");
+            me.rb.position=spot-F*5+U*2;
+            void Craft(int kind,int angle,Vector3 position,bool remove=false){
+                Physics.SyncTransforms();
+                var aim=(position-me.pos-U*.49f).normalized;
+                if(!remove&&PlanPiece(me,aim,kind,angle,out _,out _) is string reason)Debug.Log("BUILD TRACE "+kind+" "+reason);
+                BuildCommand(me,new Order{action=remove?"remove":"build",option=kind,angle=angle,aim=aim,revision=game.buildRevision});
+            }
+            Craft(2,0,spot);Craft(2,1,spot);Craft(2,3,spot);
+            if(report)Check(game.structures.Count==4&&pack.wood==21,"three snapped walls with rotation");
+            Craft(0,0,spot,true);
+            if(report)Check(game.structures.Count==4,"occupied support cannot be dismantled");
+            Craft(5,0,spot+F*1.89f+U*1.62f);
+            Craft(3,2,spot);
+            Physics.SyncTransforms();
+            if(report){
+                Check(game.structures.Count==6&&pack.wood==16&&game.Valid(),"gable and open door");
+                Check(!Physics.SphereCast(spot-F*3+U,.4f,F,out _,3),"construction door admits a capsule");
+                var built=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
+                Check(built.Valid()&&built.structures[4].support==2,"serialized roof support");
+                built.structures[4].support=5;
+                Check(!built.Valid(),"reject cyclic support");
+                Craft(0,0,spot-F*1.885f+R*1.44f+U,true);
+                Check(game.structures.Count==5&&pack.wood==17,"dismantle refunds half of the doorway cost");
+            }
+            me.rb.position=spot-F*6+U*1.3f;heading=F;pitch=6;
+            return true;
         }
         IEnumerator Start()
         {
@@ -243,6 +290,7 @@ namespace Liminal
                 Application.Quit();yield break;
             }
             yield return Capture("title");
+            playing=true;if(TrialHouse(false))yield return Capture("timber");
             playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
             panel="map";yield return Capture("chart");panel="";
             Scene(-1);heading=R;pitch=12;

@@ -29,7 +29,7 @@ namespace Liminal
             if(Court)return;
             var t=Stats(b);
             bool fire=NearCamp(b.pos,"fire",6,out _);
-            bool hut=NearCamp(b.pos,"shelter",4,out _);
+            bool hut=NearCamp(b.pos,"shelter",4,out _)||NearCamp(b.pos,"gable",3.1f,out _);
             bool wet=b.pos.y<tide+1;
             float demand=b.input.fast&&b.drive>.5f&&b.grounded?1:0;
             t.stamina=Mathf.Clamp(t.stamina+(demand>0&&!b.tired?-10:14*(t.water<20?.5f:1))*dt,0,100);
@@ -44,12 +44,21 @@ namespace Liminal
             }
             if(fire||hut)b.stable=Mathf.Min(100,b.stable+dt*20);
         }
+        int lastRevision=-1;
         void CampModels(){
+            if(lastRevision!=game.buildRevision){
+                foreach(var old in camps)if(old){old.gameObject.SetActive(false);Destroy(old.gameObject);}
+                camps.Clear();lastRevision=game.buildRevision;
+            }
             while(camps.Count<game.structures.Count){
                 var c=game.structures[camps.Count];
                 V p=new V(c.x,c.y,c.z);
                 var t=Group(c.id,p);camps.Add(t);
-                if(c.id=="fire"){
+                if(Modular(c)){
+                    t.rotation=Quaternion.LookRotation(Edge(c.turn));
+                    t.gameObject.AddComponent<SitePiece>().slot=camps.Count-1;
+                    Joinery(t,Array.IndexOf(parts,c.id),true);
+                }else if(c.id=="fire"){
                     for(int i=0;i<8;i++)Carve(t,Quaternion.AngleAxis(i*45,U)*R*.7f+U*.16f,V.one*.49f,Rock,1);
                     for(int i=-1;i<=1;i++)Carve(t,R*i*.21f+U*.61f,new V(.43f,1.15f,.45f),i==0?Gold:Red,3,true).Rotate(0,0,i*17);
                 }else if(c.id=="shelter"){
@@ -113,7 +122,7 @@ namespace Liminal
             if(Button(x,y+599,488,"Camp",!smith,40))smith=false;
             if(Button(x+500,y+599,500,"Craft weapons & inspect relics",smith,40))smith=true;
             if(smith){Workbench(x,y,t);return;}
-            Text(x,y+130,1000,36,$"Stamina {(int)t.stamina}    Food {(int)t.food}    Water {(int)t.water}    Warmth {(int)t.heat}",18,Mint,true);
+            Text(x,y+130,1000,36,$"Stamina {(int)t.stamina}    Food {(int)t.food}    Water {(int)t.water}    Warmth {(int)t.heat}       N    Construction",18,Mint,true);
             for(int i=0;i<recipes.recipes.Length;i++){
                 var r=recipes.recipes[i];
                 float row=y+182+i*49;

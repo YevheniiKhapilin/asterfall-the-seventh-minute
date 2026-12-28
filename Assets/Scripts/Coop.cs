@@ -153,6 +153,7 @@ namespace Liminal
                 AddPlayer((int)sender,tag);Save();return;
             }
             if(!string.IsNullOrEmpty(o.action)){
+                if(o.action=="build"||o.action=="remove"){BuildCommand(b,o);return;}
                 if(o.action=="ring"){StrikeBell(b,o.option);return;}
                 if(o.action=="make"){Make(b,o.option);return;}
                 if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option,o.key);

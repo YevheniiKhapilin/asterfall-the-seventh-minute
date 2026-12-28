@@ -59,7 +59,7 @@ namespace Liminal
         void Scene(int where,bool resume=false)
         {
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
-            ClearReach();camps.Clear();
+            DropPreview();ClearReach();camps.Clear();
             if(stage){
                 foreach(var f in stage.GetComponentsInChildren<MeshFilter>(true))
                     if(f.sharedMesh&&f.sharedMesh.name=="Copse")Destroy(f.sharedMesh);
@@ -268,6 +268,12 @@ namespace Liminal
             if(me==null)return;
             near=Nearest(me);
             if(unfocused&&!probe)return;
+            if(building&&(panel!=""||Court))DropPreview();
+            if(panel==""&&!Court&&Input.GetKeyDown(KeyCode.N)){
+                if(building)DropPreview();else building=true;
+                return;
+            }
+            if(building&&Input.GetKeyDown(KeyCode.Escape)){DropPreview();return;}
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
             if(!Court&&Input.GetKeyDown(KeyCode.B)){panel=panel=="pack"?"":"pack";return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
@@ -288,7 +294,8 @@ namespace Liminal
             if(Input.GetKeyDown(KeyCode.Tab)){panel="help";return;}
             for(int i=0;i<8;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))selected=i;
             int wheel=Math.Sign(Input.mouseScrollDelta.y);
-            if(Input.GetKey(KeyCode.LeftAlt))selected=(selected+wheel+8)%8;
+            if(building)part=(part+wheel+parts.Length)%parts.Length;
+            else if(Input.GetKey(KeyCode.LeftAlt))selected=(selected+wheel+8)%8;
             else zoomGoal=Mathf.Clamp(zoomGoal-Input.mouseScrollDelta.y*1.35f,2.4f,23);
             V aim=eye.transform.forward;
             if(!first&&Physics.Raycast(eye.transform.position,aim,out var look,zoom+48)&&look.rigidbody!=me.rb){
@@ -300,6 +307,10 @@ namespace Liminal
             o.key=Input.GetKeyDown(KeyCode.Y)?13:Input.GetKeyDown(KeyCode.Z)?10:Input.GetKeyDown(KeyCode.X)?11:Input.GetKeyDown(KeyCode.H)?12:Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
                 Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.LeftControl)||Input.GetKeyDown(KeyCode.C)?5:
                 Input.GetKeyDown(KeyCode.Q)?8:Input.GetMouseButton(0)?6:Input.GetMouseButton(1)?7:0;
+            if(building){
+                Blueprint(o);
+                if(o.key==6||o.key==7||o.key==8)o.key=0;
+            }
             if(o.key==13)o.option=lesson;
             me.input=o;
             if(guest){elapsed+=Time.deltaTime;if(elapsed>.033f||o.key!=0){Send(o);elapsed=0;}}

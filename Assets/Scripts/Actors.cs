@@ -10,7 +10,7 @@ namespace Liminal
     {
         public V aim, move;
         public bool fast, glide;
-        public int key,option;
+        public int key,option,angle,revision;
         public string action;
     }
     class Body : Gravity.IGravityBody

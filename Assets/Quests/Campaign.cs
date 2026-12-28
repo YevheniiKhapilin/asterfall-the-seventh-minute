@@ -66,6 +66,7 @@ namespace Liminal
     {
         public string id;
         public float x,y,z,ready;
+        public int turn,support;
     }
 
     [Serializable] public class EarthEdit
@@ -79,7 +80,7 @@ namespace Liminal
         public List<Structure> structures=new List<Structure>();
         public float time,pulseUntil;
         public bool battle;
-        public int lessons,practice;
+        public int lessons,practice,buildRevision;
         public int seed=71407;
         public List<EarthEdit> earth=new List<EarthEdit>();
         public int version=3, age=-1, ending=-1, mission=-1, seals;
@@ -189,9 +190,32 @@ namespace Liminal
             && c.tuned>=0&&c.tuned<=7&&c.evidence>=0&&c.evidence<=3&&c.dials>=0&&c.dials<64
             && Enumerable.Range(0,3).All(i=>((c.dials>>(i*2))&3)<3)
             && (!c.chest||c.resolution==1)&&(!c.balanced||c.evidence==3)&&(!c.warden||c.balanced)&&(!c.relic||c.warden);
-        static bool ValidBuild(Structure s)=>s!=null&&(s.id=="fire"||s.id=="shelter"||s.id=="garden")
-            && Math.Abs(s.x)<=3010&&Math.Abs(s.z)<=3010&&Math.Abs(s.y)<=24&&s.ready>=0&&!float.IsInfinity(s.ready);
-        public bool Valid() => version==3 && pulseUntil>=0&&!float.IsInfinity(pulseUntil) && time>=0&&!float.IsInfinity(time)&&structures!=null&&structures.All(ValidBuild) && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
+        bool ValidBuilds(){
+            if(structures==null||buildRevision<0)return false;
+            for(int i=0;i<structures.Count;i++){
+                var s=structures[i];
+                if(s==null||!(Math.Abs(s.x)<=3010&&Math.Abs(s.z)<=3010&&Math.Abs(s.y)<=24&&s.ready>=0&&!float.IsInfinity(s.ready)))return false;
+                if(s.turn<0||s.turn>3||s.support<0||s.support>i)return false;
+                if(s.id=="fire"||s.id=="shelter"||s.id=="garden"||s.id=="plinth"){
+                    if(s.support!=0)return false;
+                    continue;
+                }
+                if(s.support==0)return false;
+                var parent=structures[s.support-1];
+                bool upper=s.id=="board"||s.id=="gable";
+                if(upper){
+                    if(parent.id!="partition"&&parent.id!="arch"&&!(s.id=="board"&&parent.id=="steps"))return false;
+                }else if((s.id!="steps"&&s.id!="arch"&&s.id!="rail"&&s.id!="partition")||
+                    (parent.id!="plinth"&&parent.id!="board"))return false;
+                int turn=parent.turn;
+                int dx=parent.id!="steps"?0:turn==1?4:turn==3?-4:0;
+                int dz=parent.id!="steps"?0:turn==0?4:turn==2?-4:0;
+                if(Math.Abs(s.x-parent.x-dx)>.002||Math.Abs(s.z-parent.z-dz)>.002||
+                    Math.Abs(s.y-parent.y-(s.id=="board"?3:0))>.002)return false;
+            }
+            return true;
+        }
+        public bool Valid() => version==3 && pulseUntil>=0&&!float.IsInfinity(pulseUntil) && time>=0&&!float.IsInfinity(time)&&ValidBuilds() && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
             && (age<0 || firstAct?.Length==8&&firstAct.All(ValidChapter))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
             && seals>=0&&seals<=7&&(mission>=0?age>=0:seals==0)&&(seals!=7||ending>=0)

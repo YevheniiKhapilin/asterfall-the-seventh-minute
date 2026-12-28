@@ -80,7 +80,7 @@ namespace Liminal
         }
         void ShowPin(){
             if(!playing||me==null)return;
-            bool show=SurfaceHit(me,out var hit)&&panel==""&&(V.Dot(hit.normal,me.up)<.93f||me.anchored);
+            bool show=SurfaceHit(me,out var hit)&&panel==""&&!building&&(V.Dot(hit.normal,me.up)<.93f||me.anchored);
             if(!show){if(reticle)reticle.gameObject.SetActive(false);return;}
             if(!reticle){
                 reticle=Group("Fall target",O);
