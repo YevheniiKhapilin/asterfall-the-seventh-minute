@@ -101,6 +101,12 @@ namespace Liminal
                 float h=Dice(2,7);
                 var s=Carve(stage,p+new V(Dice(-.32f,.32f)*width,-h*.65f-1,Dice(-.3f,.3f)*depth),new V(width*.49f,h*1.25f,depth*.54f),i%2==0?Ink:"36425D",4);
                 s.Rotate(Dice(-13,13),Dice(-26,26),Dice(-13,13));
+                // Clamp in deck space, including rotation and non-uniform scale.
+                var rock=s.GetComponent<MeshFilter>().sharedMesh.bounds;
+                var m=Matrix4x4.TRS(s.localPosition,s.localRotation,s.localScale);
+                float y=m.MultiplyPoint3x4(rock.center).y;
+                float high=y+Mathf.Abs(m.m10)*rock.extents.x+Mathf.Abs(m.m11)*rock.extents.y+Mathf.Abs(m.m12)*rock.extents.z;
+                s.localPosition-=U*Mathf.Max(0,high-p.y+.12f);
             }
             if(trees){Tree(p+new V(-width*.39f,0,depth*.33f),Dice(.85f,1.62f));Tree(p+new V(width*.4f,0,-depth*.34f),1);}
             for(int i=0;i<20;i++){
