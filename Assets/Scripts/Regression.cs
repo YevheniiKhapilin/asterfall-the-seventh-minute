@@ -127,6 +127,62 @@ namespace Liminal
             Test(me.pos.y>.8f&&me.grounded,"85 m/s landing on seam");
             Test(Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Medium")&&Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Bold")&&Resources.Load<Font>("Type/spectral-Spectral-SemiBold"),"font assets");
             Test(Resources.Load<Shader>("Stone")&&Resources.Load<Shader>("Sky")&&Resources.Load<Shader>("Sea"),"material resources present");
+            panel="pause";yield return null;yield return null;
+            Test(AudioListener.pause||!breeze.isPlaying,"offline pause suspends sound");
+            panel="";yield return null;yield return null;
+            Test(!AudioListener.pause,"sound resumes on unpause");
+            me.input=new Order{move=F,fast=true,aim=F};
+            SendMessage("OnApplicationFocus",false,SendMessageOptions.DontRequireReceiver);
+            Test(me.input.move==O&&!me.input.fast,"focus loss clears movement");
+            SendMessage("OnApplicationFocus",true,SendMessageOptions.DontRequireReceiver);
+            panel="";
+            game=new Campaign();Scene(0);
+            me.rb.position=Centre(0)+U*1.5f;
+            me.up=R;me.anchored=true;me.rb.linearVelocity=O;
+
+            me.rb.position=Centre(0)+U*1.35f;
+            me.anchored=true;me.up=R;me.rb.linearVelocity=O;
+            me.input=new Order{aim=F,move=F};
+            axis=U;heading=F;
+            yield return null;
+            Test(!float.IsNaN(eye.transform.forward.x)&&Mathf.Abs(eye.transform.forward.magnitude-1)<.01f,"sideways camera finite");
+            me.up=-U;me.anchored=true;
+            yield return null;
+            Test(!float.IsNaN(eye.transform.forward.x)&&Mathf.Abs(eye.transform.forward.magnitude-1)<.01f,"inverted camera finite");
+            me.anchored=false;me.up=U;
+            foreach(var body in bodies.Values.Where(t=>t.foe).ToArray())Vanish(body);
+            var shot=Spawn(5,me.pos+F*3);shot.rb.linearVelocity=F*10;
+            me.boost=1;me.mode=6;
+            Walk(me,.02f);
+            var velocity=shot.rb.linearVelocity;
+            Walk(me,.02f);
+            Test(!shot.enemyShot&&velocity.z<0&&shot.rb.linearVelocity==velocity,"Lens reflects once");
+            int otherId=1;
+            AddPlayer(otherId,"Other");
+            var companion=party[otherId];companion.rb.position=me.pos+F*2;me.input.aim=F;
+            int life=companion.hp;me.cast=0;me.stable=100;Act(me,8,0);
+            Test(companion.hp==life&&companion.rb.linearVelocity.z>2,"teammate launch preserves health");
+            game.Change(0,"anchor","A");game.Change(0,"talk","A");
+            Test(game.Change(0,"give","Other")&&!game.Change(0,"sell","Keeper"),"competing decisions resolve only once");
+            int old=Stats(companion).ore;
+            game.Change(0,"open","Other");game.Change(0,"open","Keeper");
+            Test(Stats(companion).ore==old+2,"party cannot duplicate coffer");
+            var removed=points.First(t=>t.action=="open"&&t.area==0);
+            me.rb.position=removed.pos+U;me.boost=0;me.stable=65;clock=35;Refresh();
+            Walk(me,.02f);
+            Test(me.stable<65,"removed chest cannot shelter from storm");
+            me.rb.position=Centre(0)+U*1.2f;
+            var survivor=Stats(me);
+            survivor.wood=12;me.grounded=true;me.wait=0;TrailAction(me,4);
+            Test(survivor.wood==12&&game.structures.Count==0,"reject camp inside protected district");
+            var player=game.Player("Overflow");player.wood=int.MaxValue;
+            Test(!game.Valid(),"inventory arithmetic has overflow headroom");
+            player.wood=0;
+            for(int j=0;j<16;j++){
+                if(j==8){for(int k=0;k<8;k++)game.Change(k,"anchor","A");game.Wake();}
+                Scene(j);
+                Test(points.Count(m=>m.area==j&&m.action=="rune")==3&&points.Count(m=>m.area==j&&m.action=="relic")==1,"intact district "+j);
+            }
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }
