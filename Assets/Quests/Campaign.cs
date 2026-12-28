@@ -42,6 +42,12 @@ namespace Liminal
         public float x,y,z,spinUntil;
         public int cargo;
         public int fruit,wood,relics,caches,weapons,weapon,windLoot;
+        public const int Timber=1,Fruit=2,Ore=4,Soil=8;
+        public int discoveries;
+        public int Known=>discoveries|(wood>0||weapons!=0||windLoot!=0?Timber:0)|(fruit>0?Fruit:0)
+            |(ore>0||weapons!=0||ranks>0||caches!=0||windLoot!=0||hunts!=0||sold!=0||coffers!=0?Ore:0)|(soil>0?Soil:0);
+        public bool Knows(int resources)=>(Known&resources)==resources;
+        public void Discover()=>discoveries=Known;
         public float water=100,food=100,heat=100,stamina=100;
         public int soil, ore, ranks, coffers, blessings, hunts, sold;
         public bool Has(int index) => (blessings & (1 << index)) != 0;
@@ -58,7 +64,7 @@ namespace Liminal
         public bool Forge()
         {
             if(ore < Cost || ranks>=10) return false;
-            ore-=Cost; ranks++; return true;
+            Discover();ore-=Cost; ranks++; return true;
         }
     }
 
@@ -163,6 +169,7 @@ namespace Liminal
             if(c.resolution==1) p.blessings|=flag;
             if(c.resolution==2 && (p.sold&flag)==0){p.sold|=flag;p.ore+=6;}
             if(c.chest && (p.coffers&flag)==0){p.coffers|=flag;p.ore+=2;}
+            p.Discover();
         }
         public void Upgrade()
         {
@@ -181,7 +188,7 @@ namespace Liminal
         static bool ValidPack(Traveller t)=>t!=null&&!string.IsNullOrEmpty(t.id)
             && t.cargo>=0&&t.cargo<=3&&t.spinUntil>=0&&!float.IsInfinity(t.spinUntil)
             && t.weapon>=0&&t.weapon<6&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
-            && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
+            && t.discoveries>=0&&t.discoveries<=15 && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
         static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2
             && c.bells>=0&&c.bells<=3&&(!c.windCache||c.bells==3)

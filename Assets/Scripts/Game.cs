@@ -120,6 +120,7 @@ namespace Liminal
         {
             if(guest||!playing)return;
             needsSync=true;
+            foreach(var p in game.players)p.Discover();
             if(probe)return;
             game.time=clock;
             if(pending==99)foreach(var b in party.Values)Remember(b);
@@ -218,8 +219,16 @@ namespace Liminal
                 if(guest)Send(new Order{action="ring",option=room});else StrikeBell(me,room);
                 return;
             }
-            if(near==null)return;
+            if(near==null){
+                if(closeSupply){
+                    if(guest)Send(new Order{action="gather",option=closeSupply.key});
+                    else Gather(me,closeSupply.key);
+                }
+                return;
+            }
             int id=near.index;
+            if(near.action=="plot"){OpenBook(3,Math.Min(2,game.chapters[near.area].house));return;}
+            if(near.action=="forge"){OpenBook(1,6);return;}
             if(near.action=="talk"){dialog=id;panel="talk";SendUse("talk",id);}
             else if(near.action=="read"){panel="read";SendUse("read",id);}
             else if(near.action=="choice"||near.action=="gate"&&id==-2){
@@ -266,16 +275,16 @@ namespace Liminal
             var mist=Color.Lerp(Dye("49415D"),Dye("CEBB90"),daylight);
             RenderSettings.fogColor=mist;sky.SetColor("_Mist",mist);
             if(me==null)return;
-            near=Nearest(me);
+            near=Nearest(me);FindSupplies();
             if(unfocused&&!probe)return;
             if(building&&(panel!=""||Court))DropPreview();
             if(panel==""&&!Court&&Input.GetKeyDown(KeyCode.N)){
-                if(building)DropPreview();else building=true;
+                if(building)DropPreview();else OpenBook(2,part);
                 return;
             }
             if(building&&Input.GetKeyDown(KeyCode.Escape)){DropPreview();return;}
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
-            if(!Court&&Input.GetKeyDown(KeyCode.B)){panel=panel=="pack"?"":"pack";return;}
+            if(Input.GetKeyDown(KeyCode.B)){if(panel=="pack")panel="";else OpenBook(0);return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
             if(Input.GetKeyDown(KeyCode.K)){panel=panel=="guide"?"":"guide";return;}
             if(Input.GetKeyDown(KeyCode.J)){panel=panel=="journal"?"":"journal";return;}

@@ -187,6 +187,7 @@ namespace Liminal
                 Visit("anchor",8);
                 Check(game.chapters[8].anchor&&Legacy(8)==route,"recover without Ada "+route);
             }
+            TrialGather();
             Check(TrialHouse(true),"buildable wilderness site");
             Debug.Log("RUNTIME CHECK COMPLETE");
             Application.Quit();
@@ -213,6 +214,42 @@ namespace Liminal
                 Debug.Log("CLOCK CHECK COMPLETE");
             }finally{Physics.simulationMode=prior;}
             Application.Quit();
+        }
+        void TrialGather(){
+            game=new Campaign();Scene(-1);panel="";Physics.SyncTransforms();
+            var bag=Stats(me);
+            OpenBook(2);ChoosePiece(0);
+            Check(!building&&bag.Known==0,"cannot bypass timber discovery with construction hotkey");
+            panel="";near=null;
+            for(int k=0;k<3;k++){
+                var node=stage.GetComponentsInChildren<Supply>().First(n=>n.kind==k&&n.foot.sqrMagnitude>900);
+                int id=node.key;var tile=node.tile;
+                var others=chunks[tile].GetComponentsInChildren<Supply>().Where(n=>n.key!=id).ToDictionary(n=>n.key,n=>n.foot);
+                me.rb.position=U*1.35f;me.wait=0;Gather(me,id);FindSupplies();
+                Check(!closeSupply&&!game.harvested.Contains(id),"out of range hidden and denied "+k);
+                me.rb.position=node.foot+U*1.38f-F*1.53f;
+                Physics.SyncTransforms();FindSupplies();
+                Check(closeSupply==node&&gleam.gameObject.activeSelf,"close resource glint "+k);
+                for(int n=0;n<blows[k];n++){
+                    me.wait=0;Gather(me,id);
+                    if(n+1<blows[k])Check(!game.harvested.Contains(id),"no early material "+k+" hit "+n);
+                }
+                Physics.SyncTransforms();me.wait=0;Gather(me,id);
+                var after=chunks[tile].GetComponentsInChildren<Supply>();
+                Check(game.harvested.Count==k+1&&after.Length==others.Count&&after.All(n=>others.TryGetValue(n.key,out var pos)&&pos==n.foot),"harvest once without moving neighbours "+k);
+            }
+            Check(bag.wood==8&&bag.ore==3&&bag.fruit==2,"three harvest yields");
+            OpenBook(2);ChoosePiece(2);
+            Check(building&&part==2&&panel=="","learned wall can enter placement");
+            DropPreview();bag.wood=bag.fruit=bag.ore=0;
+            game=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));Scene(-1);
+            Check(game.Valid()&&Stats(me).Knows(7)&&!Stats(me).Knows(8)&&stage.GetComponentsInChildren<Supply>().All(n=>!game.harvested.Contains(n.key)),"spent supplies stay learned and harvested nodes stay gone after reload");
+            var visitor=new Traveller{id="Visitor"};
+            game.chapters[2].cache=true;game.Reward(visitor,2);
+            Check(visitor.Knows(Traveller.Ore)&&!visitor.Knows(Traveller.Timber),"dungeon ore discovery");
+            var hunter=new Traveller{id="Hunter"};
+            game.chapters[3].hunted=true;game.Reward(hunter,3);
+            Check(hunter.Knows(Traveller.Ore)&&hunter.ore==3,"miniboss ore discovery");
         }
         bool TrialHouse(bool report){
             game=new Campaign();clock=1;Scene(-1);Physics.SyncTransforms();
@@ -333,7 +370,9 @@ namespace Liminal
             me.input.aim=F;Act(me,13,0);yield return Capture("gravity");
             me.rb.position=Centre(0)+switchback[switchback.Length-1]+U*1.3f;zoomGoal=zoom=12;pitch=24;
             yield return Capture("vault");
-            panel="pack";yield return Capture("pack");smith=true;yield return Capture("weapons");smith=false;panel="";
+            OpenBook(0);yield return Capture("pack");
+            Stats(me).wood=9;Stats(me).ore=4;
+            OpenBook(1,1);yield return Capture("weapons");OpenBook(2,2);yield return Capture("construction");panel="";
             zoomGoal=zoom=7.4f;
             Scene(0);Stats(me).wood=9;Visit("talk",0);
             for(int k=0;k<3;k++)Visit("plot",2);

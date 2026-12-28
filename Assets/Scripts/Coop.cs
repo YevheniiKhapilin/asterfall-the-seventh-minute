@@ -156,6 +156,7 @@ namespace Liminal
             if(!string.IsNullOrEmpty(o.action)){
                 if(o.action=="build"||o.action=="remove"){BuildCommand(b,o);return;}
                 if(o.action=="ring"){StrikeBell(b,o.option);return;}
+                if(o.action=="gather"){Gather(b,o.option);return;}
                 if(o.action=="make"){Make(b,o.option);return;}
                 if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option,o.key);
                 return;
@@ -175,11 +176,11 @@ namespace Liminal
 
             int localPlace=game.location;
             bool rebuild=me==null||(s.campaign!=null&&(s.campaign.age!=old||game.battle!=s.campaign.battle||game.mission!=s.campaign.mission));
-            int edits=game.earth.Count;
+            int edits=game.earth.Count,picked=game.harvested.Count;
             if(s.campaign!=null){
                 game=s.campaign;
                 if(!rebuild){
-                    game.location=localPlace;
+                    game.location=localPlace;SyncHarvest(picked);
                     for(int i=edits;i<game.earth.Count;i++)Recut(game.earth[i]);
                 }
             }

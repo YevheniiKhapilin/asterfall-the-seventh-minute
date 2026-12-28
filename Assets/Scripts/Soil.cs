@@ -119,7 +119,7 @@ namespace Liminal
                 Flash("Keep anchors, structures and travellers clear");return;
             }
             foreach(var c in game.structures)if((p-new V(c.x,c.y,c.z)).sqrMagnitude<36){Flash("Keep the ground under camp intact");return;}
-            var who=Stats(b);
+            var who=Stats(b);who.Discover();
             if(add&&who.soil<1){Flash("Dig soil first");return;}
             var edit=new EarthEdit{x=p.x,y=p.y,z=p.z,radius=add?-3.2f:3.2f};
             game.earth.Add(edit);Recut(edit);who.soil+=add?-1:1;

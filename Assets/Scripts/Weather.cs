@@ -98,15 +98,15 @@ namespace Liminal
             if(me.anchored){
                 V g=-me.up;
                 string dir=Mathf.Abs(g.y)>.82f?(g.y>0?"Ceiling":"Floor"):Mathf.Abs(g.x)>.82f?(g.x>0?"East wall":"West wall"):Mathf.Abs(g.z)>.82f?(g.z>0?"North wall":"South wall"):"Slope";
-                Fill(cx-145,h-251,290,31,Deep,.9f);
-                Text(cx-144,h-251,288,31,"G   "+dir+"    /    R   Release",16,Mint,true,true);
+                Fill(cx-145,h-73,290,31,Deep,.9f);
+                Text(cx-144,h-73,288,31,"G   "+dir+"    /    R   Release",16,Mint,true,true);
             }
             if(Court||Aloft)return;
             float front=Front(me.pos);
             if(Pressure(me.pos)>.02f||front>23&&front<44){
-                Fill(w-247,150,223,56,Deep,.9f);
-                Text(w-245,150,219,28,front>23?"Front in "+Mathf.CeilToInt((front-23)/speedOfFront)+" s":"Walking storm",16,Gold,true,true);
-                Text(w-245,176,219,26,"G   Anchor against wind",15,Mint,true,true);
+                Fill(w-247,68,223,56,Deep,.9f);
+                Text(w-245,68,219,28,front>23?"Front in "+Mathf.CeilToInt((front-23)/speedOfFront)+" s":"Walking storm",16,Gold,true,true);
+                Text(w-245,94,219,26,"G   Anchor against wind",15,Mint,true,true);
             }
         }
     }

@@ -1,6 +1,6 @@
 {
   "recipes": [
-    {"id":"forage","name":"Gather","description":"Dry wilderness • collect three timber and two fruit per patch."},
+    {"id":"forage","name":"Gather","description":"Stand beside a pine, ore stone or fallen branches. E gathers in the field."},
     {"id":"water","name":"Refill","description":"Collect water at the hearth, your rain tent or the tide."},
     {"id":"eat","name":"Eat fruit","fruit":1,"description":"One fruit restores 18 food."},
     {"id":"fire","name":"Light a fire","wood":3,"description":"Three timber • stand near the flames to recover warmth."},

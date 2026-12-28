@@ -81,13 +81,14 @@ namespace Liminal
         void TrailAction(Body b,int choice){
             if(Area(b.pos)==-2||Area(b.pos)==-4||b.wait>0||choice<0||choice>=recipes.recipes.Length)return;
             Formula r=recipes.recipes[choice];var t=Stats(b);
+            t.Discover();
+            if(!t.Knows(Needs(r)))return;
             if(t.wood<r.wood||t.fruit<r.fruit||t.ore<r.ore||t.soil<r.soil){Flash("Missing supplies");return;}
             switch(r.id){
                 case "forage":
-                    if(!b.grounded||Area(b.pos)>=0||b.pos.sqrMagnitude<23*23){Flash("Gather on dry land outside town");return;}
-                    int patch=(Mathf.FloorToInt(b.pos.x/12)+256)*512+Mathf.FloorToInt(b.pos.z/12)+256;
-                    if(game.harvested.Contains(patch)){Flash("Picked clean • move twelve metres");return;}
-                    game.harvested.Add(patch);t.wood+=3;t.fruit+=2;break;
+                    var node=InReach(b);
+                    if(node)Gather(b,node.key);else Flash("Approach a pine, ore stone or windfall");
+                    return;
                 case "water":
                     if(b.pos.y>tide+1.6f&&!NearCamp(b.pos,"shelter",5,out _)&&b.pos.sqrMagnitude>13*13){
                         Flash("Visit the hearth, a tent or the tide");return;
@@ -116,22 +117,6 @@ namespace Liminal
             t.wood-=r.wood;t.fruit-=r.fruit;t.ore-=r.ore;t.soil-=r.soil;b.wait=.45f;
             Tone(510);Flash(r.name+" • complete");Save();
         }
-        void Pack(float x,float y){
-            var t=Stats(me);
-            Text(x,y+88,1000,40,$"Timber {t.wood}     Fruit {t.fruit}     Soil {t.soil}     Ore {t.ore}           Day {(int)(clock/1200)+1}   /   {(int)((sunTime*24+8)%24):00} h",22,Gold,true);
-            if(Button(x,y+599,488,"Camp",!smith,40))smith=false;
-            if(Button(x+500,y+599,500,"Craft weapons & inspect relics",smith,40))smith=true;
-            if(smith){Workbench(x,y,t);return;}
-            Text(x,y+130,1000,36,$"Stamina {(int)t.stamina}    Food {(int)t.food}    Water {(int)t.water}    Warmth {(int)t.heat}       N    Construction",18,Mint,true);
-            for(int i=0;i<recipes.recipes.Length;i++){
-                var r=recipes.recipes[i];
-                float row=y+182+i*49;
-                if(Button(x,row,210,r.name,false,42)){
-                    if(guest)Send(new Order{action="camp",option=i,aim=eye.transform.forward});else TrailAction(me,i);
-                }
-                Text(x+228,row,649,42,r.description,16);
-                if(Button(x+900,row,110,pinned==i?"Pinned":"Pin",pinned==i,42))pinned=pinned==i?-1:i;
-            }
-        }
+
     }
 }

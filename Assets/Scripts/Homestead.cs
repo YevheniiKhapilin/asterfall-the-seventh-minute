@@ -50,7 +50,7 @@ namespace Liminal
                 int price=c.house==0?3:6;
                 if(bag.wood<price){Flash("Gather "+price+" timber outside town with B");return;}
                 if(!ClearPlot(id,side,false)){Flash("Clear the building site first");return;}
-                bag.wood-=price;c.lot=side;c.house++;
+                bag.Discover();bag.wood-=price;c.lot=side;c.house++;
                 line=c.house==1?"The frame is up. Six more timber will close the roof.":"A bed, a stove and a spare key. Invite the local witness here.";
             }else if(c.dead){
                 if(c.lit)return;
@@ -117,6 +117,19 @@ namespace Liminal
             Plank(U*.81f+R*1.85f-F*1.58f,new V(.47f,.22f,.81f),Bone);
             Hoop(home,U*4.01f+F*2.51f,.54f,Gold,12);
             Gem(home,U*4.01f+F*2.54f,.43f,c.lit?Gold:tint);
+            foreach(int side in new[]{-1,1}){
+                V ledge=R*side*1.89f+F*2.52f+U*1.07f;
+                Plank(ledge,new V(1.37f,.12f,.29f),tint);
+                for(int s=-1;s<=1;s+=2){
+                    Plank(ledge+U*.72f+R*s*.65f,new V(.19f,1.42f,.13f),tint);
+                    Plank(ledge+U*.36f+R*s*.65f+F*.07f,new V(.24f,.086f,.043f),Gold);
+                }
+                V hook=R*side*2.78f+F*2.53f+U*3.13f;
+                Stroke(home,hook,hook-U*.59f,.041f,Gold);
+                Gem(home,hook-U*.65f,.26f,c.house==3&&!c.dead?Gold:tint);
+                for(int j=0;j<=id%4;j++)
+                    Stroke(home,hook-U*(.91f+.1f*j),hook-U*(.99f+.1f*j),.063f,j%2==0?Gold:tint);
+            }
         }
     }
 }

@@ -185,7 +185,8 @@ namespace Liminal
                 pack.wood+=price[index]/2;
             }else{
                 if(why!=null){if(b==me)Flash(why);return;}
-                pack.wood-=price[o.option];game.structures.Add(piece);
+                if(!pack.Knows(Traveller.Timber))return;
+                pack.Discover();pack.wood-=price[o.option];game.structures.Add(piece);
             }
             game.buildRevision++;
             CampModels();Save();Tone(280);

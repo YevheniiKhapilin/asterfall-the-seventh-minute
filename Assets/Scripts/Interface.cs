@@ -137,73 +137,83 @@ namespace Liminal
         void Hud()
         {
             var p=Stats(me);
-            if(Aloft)Evidence();else Bearing();
-            if(!Court){
-                Fill(25,h-148,265,44,Deep,.88f);
-                Text(37,h-148,244,26,"B  Camp    Food "+(int)p.food+"    Water "+(int)p.water,15,Mathf.Min(p.food,p.water,p.heat)<20?Gold:Pale);
-                Bar(39,h-118,110,p.stamina/100,Mint);Bar(159,h-118,116,p.heat/100,Gold);
-                if(pinned>=0)Text(32,h-205,260,53,recipes.recipes[pinned].description,15,Gold,true);
+            bool bell=district&&InsideBell(me)==region;
+            bool detail=Input.GetKey(KeyCode.LeftAlt);
+            if(me.reaction>0){
+                float a=.65f*me.reaction/.22f;
+                float right=V.Dot(me.recoil,eye.transform.right);
+                if(Mathf.Abs(right)>.45f)Fill(right<0?w-8:0,0,8,h,Red,a);
+                else Fill(0,V.Dot(me.recoil,eye.transform.forward)>0?h-8:0,w,8,Red,a);
             }
-            foreach(var m in points){
-                if(!m.model.activeSelf)continue;
-                float dist=V.Distance(me.pos,m.pos);
-                if(dist>23 || (m.action=="open"&&dist>5))continue;
-                V q=eye.WorldToScreenPoint(m.pos+U*(m.action=="gate"?3.8f:m.action=="talk"?3.13f:2.5f));
-                if(q.z<.3f||m==near||Aloft&&q.y/uiScale>h-162)continue;
-                float x=q.x/uiScale,y=h-q.y/uiScale;
-                string label=m.action=="seal"?Inscription(m.index):m.action=="plot"?BuildingLabel(m.area,m.index):m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
-                if(m.action=="rune"&&(game.chapters[m.area].tuned&(1<<m.index))!=0)label+="   tuned";
-                float size=Mathf.Clamp(label.Length*8+23,42,224);
-                if(x<size/2||x>w-size/2||y<5||y>h-28)continue;
-                Fill(x-size/2,y,size,24,Deep,.78f);Text(x-size/2,y,size,24,label,14,m==near?Gold:Pale,true,true);
+            Fill(cx-5,cy,11,1,Pale);Fill(cx,cy-5,1,11,Pale);
+            Fill(24,h-101,252,77,Deep,.82f);
+            Text(39,h-97,221,24,me.hp+" / "+me.limit+"    •    Stability "+(int)me.stable+"%",16,Pale,true);
+            Bar(39,h-67,222,me.hp/(float)me.limit,Red);
+            Bar(39,h-53,222,me.stable/100,Mint);
+            if(p.stamina<99)Bar(39,h-39,222,p.stamina/100,Gold);
+            if(!Court&&(detail||Mathf.Min(p.food,p.water,p.heat)<24)){
+                Fill(24,h-136,294,32,Deep,.89f);
+                Text(37,h-136,272,32,$"Food {(int)p.food}    Water {(int)p.water}    Heat {(int)p.heat}",16,Gold,true);
             }
+            if(pinned>=0&&!building)Text(32,h-207,258,64,recipes.recipes[pinned].description,15,Gold,true);
+            if(building){WorkshopHud();return;}
+            if(bell)BellStatus();
+            else{
+                if(Aloft)Evidence();else Bearing();
+                Fill(24,22,416,71,Deep,.82f);
+                Text(39,26,394,26,Aloft?ruins.sites[region].name:Place,19,Gold,true);
+                Text(39,51,385,38,Objective(),16);
+                if(district&&!Aloft&&detail)BellStatus();
+            }
+            if(Tempest||Storm&&Pulse>24||echoUntil>clock){
+                Fill(w-237,22,211,38,Deep,.86f);
+                Text(w-234,22,205,38,Tempest?"Storm   •   Seek shelter":echoUntil>clock?"Echo bridge   "+Mathf.CeilToInt(echoUntil-clock)+" s":"Storm in "+Mathf.CeilToInt(31-Pulse)+" s",16,Gold,true,true);
+            }
+            WeatherHud();
             foreach(var b in bodies.Values){
                 if(!b.live||b==me||(!b.foe&&!b.human))continue;
-                V q=eye.WorldToScreenPoint(b.pos+U*(b.kind==3?4:b.kind==2?2.45f:1.55f));
-                if(q.z<.3f||q.z>35)continue;
+                V q=eye.WorldToScreenPoint(b.pos+b.up*(b.kind==3?4:b.kind==2?2.45f:1.55f));
+                if(q.z<.3f||q.z>35||Blocked(me,b))continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
-                if(x<104||x>w-104||y<30||y>h-32)continue;
-                if(b.kind==1&&q.z<19)Text(x-110,y-27,220,24,guide.species[b.species].name,15,b.windup>0?Gold:Pale,true,true);
-                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":b.guard?ruins.sites[Math.Max(0,Area(b.pos))].warden:book.tales[Math.Max(0,Area(b.pos))].hunt,16,Pale,true,true);
+                if(x<104||x>w-104||y<115||y>h-105)continue;
+                bool focused=Mathf.Abs(x-cx)<115&&Mathf.Abs(y-cy)<192;
+                if(b.kind==1&&!focused&&b.windup<=0&&b.hp==b.limit)continue;
+                if(b.kind==1&&focused)Text(x-110,y-27,220,24,guide.species[b.species].name,15,b.windup>0?Gold:Pale,true,true);
+                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":b.guard?ruins.sites[b.home].warden:book.tales[b.home].hunt,16,Pale,true,true);
                 if(b.windup>0)Bar(x-46,y+8,92,b.windup/.62f,Gold);
                 Bar(x-46,y,92,b.hp/(float)b.limit,b.human?Mint:Red);
             }
-            Fill(24,22,445,83,Deep,.89f);
-            Text(43,30,409,29,Aloft?ruins.sites[region].name:Place,21,Gold,true);
-            Text(43,58,409,43,Objective(),16);
-            Fill(w-247,22,223,80,Deep,.88f);
-            Text(w-232,32,200,25,Tempest?"GRAVITY STORM":"STABILITY    "+(int)me.stable+"%",16,Tempest?Gold:Mint,true);
-            Bar(w-231,62,188,me.stable/100,Mint);Text(w-231,72,190,20,online?"Party "+party.Count+"/4    •    Esc for details":Storm?Tempest?"Find shelter by a beacon":"Storm in "+(int)(32-Pulse)+"s":"Sheltered",14,Dim);
-            Fill(25,h-101,265,76,Deep,.9f);
-            Text(41,h-98,239,35,"Vitality   "+me.hp+" / "+me.limit,19,Pale,true);
-            Bar(42,h-59,228,me.hp/(float)me.limit,Red);
-            Text(42,h-51,230,24,"Ore  "+p.ore+"    Gear  "+p.ranks+"    Soil  "+p.soil,14,Dim);
-            Fill(cx-160,h-92,320,66,Deep,.92f);
-            Text(cx-154,h-88,308,33,"Q   /   "+powers[selected]+(me.cast>0?"     "+me.cast.ToString("0.0"):""),21,Gold,true,true);
-            for(int j=0;j<8;j++) Fill(cx-135+j*34,h-46,29,4,j==selected?Gold:Rock);
-            Fill(w-280,h-74,254,48,Deep,.85f);
-            Text(w-278,h-74,250,48,Court?"K   Guide    J   Log    Tab   Help":"M   Map    J   Log    Tab   Help",16,Pale,true,true);
-            Fill(cx-8,cy,17,2,Pale);Fill(cx,cy-8,2,17,Pale);
-            if(district&&!Aloft){
-                Text(w-248,106,223,40,"Current   /   "+tale.wind,16,Pale,true,true);
-                Fill(cx-205,h-129,410,31,Deep,.82f);
-                Text(cx-205,h-129,410,31,echoUntil>clock?"Echo bridge   /   "+Mathf.CeilToInt(echoUntil-clock)+"s":"T   /   Restore a missing bridge",16,Mint,true,true);
-            }
+            Fill(w-247,h-83,223,59,Deep,.82f);
+            Text(w-244,h-82,217,31,"Q    "+powers[selected]+(me.cast>0?"    "+me.cast.ToString("0.0"):""),18,Gold,true,true);
+            Text(w-244,h-53,217,23,"B   Crafting      Tab   Help",15,Dim,true,true);
             if(game.lessons!=0){
-                int active=(game.lessons&(1<<lesson))!=0?lesson:FirstSchool();
-                lesson=active;
-                Fill(w-280,h-116,254,36,Deep,.9f);
-                Text(w-279,h-116,252,36,"Y   "+schools[active]+"     U   Switch",16,Mint,true,true);
+                if((game.lessons&(1<<lesson))==0)lesson=FirstSchool();
+                if(detail)Text(w-282,h-119,256,33,"Y   "+schools[lesson]+"     U   Switch",16,Mint,true,true);
             }
-            if(near!=null){
-                Fill(cx-195,cy+74,390,43,Deep,.95f);
-                Text(cx-192,cy+74,384,43,Prompt(near),18,Gold,true,true);
+            if(detail){
+                Fill(cx-273,h-80,546,51,Deep,.87f);
+                Text(cx-270,h-79,540,49,"M   Map     J   Journal     K   Creatures     T   Echo     N   Build",16,Pale,true,true);
+                foreach(var m in points){
+                    if(!m.model.activeSelf||m==near||V.Distance(me.pos,m.pos)>17||m.action=="open")continue;
+                    V q=eye.WorldToScreenPoint(m.pos+U*2.35f);
+                    if(q.z<.3f)continue;
+                    float x=q.x/uiScale,y=h-q.y/uiScale;
+                    if(x<30||x>w-30||y<126||y>h-125)continue;
+                    Fill(x-3,y-3,6,6,Gold);
+                }
             }
-            WeatherHud();BellStatus();if(building)WorkshopHud();
-            if(Time.unscaledTime<expires){
-                Fill(cx-330,h-210,660,64,Deep,.9f);Text(cx-311,h-208,622,60,message,17,Pale,true,true);
+            string prompt=near!=null?Prompt(near):closeSupply?"E    "+harvestNames[closeSupply.kind]+
+                (closeSupply.kind==2?"":"     "+closeSupply.blows+" / "+blows[closeSupply.kind]):null;
+            if(prompt!=null&&(!bell||BellSurface(me,region)<0||quest.bells==3)){
+                Fill(cx-194,cy+81,388,37,Deep,.9f);
+                Text(cx-191,cy+81,382,37,prompt,17,Gold,true,true);
+            }
+            if(Time.unscaledTime<expires&&message!=Place){
+                Fill(cx-287,h-165,574,56,Deep,.88f);
+                Text(cx-280,h-165,560,56,message,16,Pale,true,true);
             }
         }
+
         string Prompt(Point m){
             if(m.action=="plot")return "E    /    "+BuildingLabel(m.area,m.index);
             if(m.action!="seal"&&m.action!="hub")return "E    /    "+m.label;
@@ -232,7 +242,7 @@ namespace Liminal
             float x=cx-510,y=cy-322;
             Fill(x-38,y-24,1096,692,Deep,.975f);
             Fill(x,y+74,1018,1,Rock);
-            string title=panel=="guide"?"The field guide":panel=="pack"?"Camp & provisions":panel=="map"?"The tide chart":panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
+            string title=panel=="guide"?"The field guide":panel=="pack"?"Crafting & building":panel=="map"?"The tide chart":panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
             Text(x,y,940,57,title,37,Pale,true);
             if(Button(x+947,y+6,72,"ESC",false,39)){if(panel=="waiting")Home();else panel="";return;}
             if(panel=="guide"){Catalogue(x,y);return;}
@@ -256,7 +266,7 @@ namespace Liminal
                 return;
             }
             if(panel=="intro"||panel=="help"){
-                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"K opens the guide. N builds. B opens camp. M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. T restores a bridge. Find the bell stair or cross a violet storm road.",21,Light);
+                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"B opens crafting. N opens construction. E gathers up close. Hold Alt for bearings. K lists creatures. M opens the chart. H recalls you. Z digs soil and X raises earth. T restores a bridge. G turns gravity toward a surface. R releases.",21,Light);
                 string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";

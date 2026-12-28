@@ -15,7 +15,9 @@ namespace Liminal
         {
             var rng=new System.Random(unchecked(game.seed^key.x*73856093^key.y*19349663));
             V basePoint=tile.transform.position;
+            bool absent=false;
             void Part(V a,V b,float width,string pigment,int model){
+                if(absent)return;
                 if(!strokes.TryGetValue(pigment,out var brush))strokes[pigment]=brush=new List<CombineInstance>();
                 V line=b-a;
                 brush.Add(new CombineInstance{mesh=Cut(model),transform=Matrix4x4.TRS((a+b)*.5f,Quaternion.FromToRotation(U,line),new V(width,line.magnitude,width))});
@@ -32,15 +34,20 @@ namespace Liminal
                 foreach(var e in game.earth){
                     if((basePoint+a-new V(e.x,e.y,e.z)).sqrMagnitude<25){cut=true;break;}
                 }
-                if(cut)continue;
+                // Keep consuming the same random draws after a harvest or terrain cut.
+                // Otherwise every later tree in the tile would move.
+                absent=cut||game.harvested.Contains(SourceId(key,j));
                 if(j<11&&y> -3.4f){
                     float warmth=Mathf.PerlinNoise(p.x*.008f+13,p.z*.008f+21);
                     float size=.53f+sample()*1.23f;
                     V lean=R*(sample()-.5f)*size;
                     V tip=a+lean+U*4*size;
-                    var trunk=Group("Pine",a+U*2*size,tile.transform);
-                    trunk.localPosition+=lean*.5f;trunk.localRotation=Quaternion.FromToRotation(U,(tip-a).normalized);
-                    var col=trunk.gameObject.AddComponent<CapsuleCollider>();col.radius=.235f*size;col.height=4*size;
+                    if(!absent){
+                        var trunk=Group("Pine",a+U*2*size+lean*.5f,tile.transform);
+                        trunk.localRotation=Quaternion.FromToRotation(U,(tip-a).normalized);
+                        var col=trunk.gameObject.AddComponent<CapsuleCollider>();col.radius=.235f*size;col.height=4*size;
+                        Source(col,key,j,basePoint+a,0);
+                    }
                     Part(a,tip,.55f*size,Bark,2);
                     for(int i=0;i<4;i++){
                         V dir=Quaternion.AngleAxis(j*33+i*145,U)*F;
@@ -66,10 +73,11 @@ namespace Liminal
                         V q=a+Quaternion.AngleAxis(i*120+j,U)*F*width*.53f;
                         Part(q,q+U*height*(.45f+.31f*sample()),width*.63f,"8C786B",1);
                     }
-                    if(height>1.05f){
+                    if(!absent&&height>1.05f){
                         var stone=Group("Glacial erratic",a+U*height*.49f+R*.09f,tile.transform);
                         var hull=stone.gameObject.AddComponent<SphereCollider>();
                         hull.radius=height*.41f;
+                        Source(hull,key,j,basePoint+a,1);
                     }
                 }else{
                     for(int i=-2;i<=2;i++){
@@ -77,6 +85,15 @@ namespace Liminal
                         Part(a,a+U*(.52f+sample()*.67f)+dir*(.21f+sample()*.48f),.15f,i<0?"395145":Moss,8);
                     }
                     if(j%3==0)Bush(a,Part,j);
+                    if(!absent&&j%7==0&&y> -3.2f){
+                        V nest=a+U*.49f;
+                        Part(nest-R*.6f,nest+R*.55f+F*.3f,.21f,Bark,6);
+                        Part(nest+R*.37f,nest-R*.42f+F*.49f,.16f,"A67D48",6);
+                        for(int i=0;i<3;i++)Part(nest+R*(i-1)*.22f,nest+R*(i-1)*.22f+U*.24f,.27f,i==0?Gold:Red,1);
+                        var pile=Group("Windfall",nest,tile.transform);
+                        var reach=pile.gameObject.AddComponent<SphereCollider>();reach.radius=.49f;reach.isTrigger=true;
+                        Source(reach,key,j,basePoint+a,2);
+                    }
                 }
             }
             BindBrush(tile.transform);
@@ -148,6 +165,7 @@ namespace Liminal
         }
         void ClearCopse(MeshFilter tile){
             foreach(Transform child in tile.transform){
+                child.gameObject.SetActive(false);
                 var mf=child.GetComponent<MeshFilter>();
                 if(mf&&mf.sharedMesh&&mf.sharedMesh.name=="Copse")Destroy(mf.sharedMesh);
                 Destroy(child.gameObject);
