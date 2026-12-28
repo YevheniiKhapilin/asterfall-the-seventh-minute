@@ -126,7 +126,7 @@ namespace Liminal
         void Home()
         {
             Save();StopNet();playing=false;guest=online=false;game=new Campaign();
-            invite="";panel="home";Scene(-1);Time.timeScale=1;
+            invite="";panel="home";Scene(-1);Time.timeScale=1;AudioListener.pause=false;
         }
         void Flash(string line){message=line;expires=Time.unscaledTime+3.4f;}
         void Change(string what,Body actor,string line)
@@ -212,6 +212,7 @@ namespace Liminal
             bool free=panel!=""||me==null;
             Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=free;
             Time.timeScale=playing&&Frozen?0:1;
+            AudioListener.pause=playing&&Frozen;
             if(!playing)return;
             if(pending!=99){
                 // Swapping the court architecture must never transport a party member.
