@@ -112,7 +112,7 @@ namespace Liminal
                 b.respawn+=dt;
                 if(b.respawn>.5f){b.hp=Mathf.Min(b.limit,b.hp+(p.Wears(13)?7:3));b.respawn=0;}
             }
-            if(b.stable<=0)Restore(b);
+            if(b.stable<=0){int hp=b.hp;Restore(b);b.hp=hp;}
             if(b.boost>0 && (b.mode==4||b.mode==6)){
                 foreach(var t in bodies.Values){
                     if(t.removed || V.Distance(b.pos,t.pos)>7)continue;
@@ -227,7 +227,7 @@ namespace Liminal
             }
             if((key==6||key==7)&&b.wait<=0){
                 bool melee=key==6;
-                if(melee&&!Pay(b,p.weapon))return;
+                if(melee&&!Pay(b,p.weapon,false))return;
                 BeginStroke(b,melee?p.weapon:Rifle,dir,power);
                 if(!melee){
                     if(target!=null&&target.foe){

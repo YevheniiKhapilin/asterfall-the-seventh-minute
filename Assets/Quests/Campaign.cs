@@ -38,7 +38,9 @@ namespace Liminal
     [Serializable] public class Traveller
     {
         public string id;
-        public bool placed;
+        public bool placed,hasVitals;
+        public int vitality;
+        public float stability,manaDelay,armorDelay;
         public float x,y,z,spinUntil;
         public int cargo;
         public int fruit,wood,relics,caches,weapons,weapon,windLoot;
@@ -293,6 +295,7 @@ namespace Liminal
         static bool Meter(float x)=>x>=0&&x<=100;
         static bool ValidPack(Traveller t)=>t!=null&&!string.IsNullOrEmpty(t.id)
             && t.cargo>=0&&t.cargo<=3&&t.spinUntil>=0&&!float.IsInfinity(t.spinUntil)
+            && (!t.hasVitals||t.vitality>=1&&t.vitality<=512&&Meter(t.stability)&&t.manaDelay>=0&&t.manaDelay<=3&&t.armorDelay>=0&&t.armorDelay<=6)
             && t.weapon>=0&&t.weapon<14&&t.SoundLoadout()&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
             && t.discoveries>=0&&t.discoveries<=15 && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);

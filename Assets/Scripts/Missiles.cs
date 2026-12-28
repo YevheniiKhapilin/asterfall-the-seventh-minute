@@ -22,7 +22,7 @@ namespace Liminal
             if(b.dry<=0)p.spent=Mathf.Max(0,p.spent-dt*(p.Wears(3)?16:10));
             if(Time.time-b.hitAt>6)p.broken=Mathf.Max(0,p.broken-dt*5);
         }
-        bool Pay(Body b,int n){
+        bool Pay(Body b,int n,bool spend=true){
             var t=Stats(b);int cost=t.Price(designs.arms[n].mana);
             if(cost==0)return true;
             if(t.Mana<cost){
@@ -31,7 +31,7 @@ namespace Liminal
                 }
                 return false;
             }
-            t.spent+=cost;b.dry=1.2f;return true;
+            if(spend){t.spent+=cost;b.dry=1.2f;}return true;
         }
         float dryNotice;
         void Launch(Body b,int n,V aim,float power){

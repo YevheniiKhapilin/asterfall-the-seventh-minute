@@ -91,7 +91,12 @@ namespace Liminal
             for(int j=0;j<16;j++)game.Reward(p,j);
             var start=Centre(region)+U*1.35f+R*(party.Count*1.25f);
             if(resume&&p.placed)start=new V(p.x,p.y,p.z);
-            Spawn(0,start,id,player);Rescale();
+            var actor=Spawn(0,start,id,player);
+            if(resume&&p.hasVitals){
+                actor.hp=Math.Min(actor.limit,p.vitality);actor.stable=p.stability;
+                actor.dry=p.manaDelay;actor.hitAt=Time.time-(6-p.armorDelay);
+            }
+            Rescale();
             if(!chunks.ContainsKey(Tile(start)))LandTile(Tile(start));
         }
         void Refresh()
@@ -132,6 +137,9 @@ namespace Liminal
             var p=Stats(b);var a=b.grounded&&V.Dot(b.up,U)>.98f?b.pos:b.checkpoint;
             if(Mathf.Abs(a.x)>3000||Mathf.Abs(a.z)>3000||a.y< -17||a.y>230)return;
             p.placed=true;p.x=a.x;p.y=a.y;p.z=a.z;
+            p.hasVitals=true;p.vitality=Math.Clamp(b.hp,1,b.limit);
+            p.stability=Mathf.Clamp(b.stable,0,100);p.manaDelay=Mathf.Clamp(b.dry,0,3);
+            p.armorDelay=Mathf.Clamp(6-(Time.time-b.hitAt),0,6);
         }
         void OnApplicationQuit(){Save();}
         void Home()

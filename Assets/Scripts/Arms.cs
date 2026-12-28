@@ -16,7 +16,7 @@ namespace Liminal
             if(!b.pendingHit||b.attack>recovery[b.swing]-contact[b.swing])return;
             b.pendingHit=false;
             if(!b.live||b.hp<=0||Stats(b).weapon!=b.swing)return;
-            if(b.swing>=6){Launch(b,b.swing,b.swingDir,b.swingPower);return;}
+            if(b.swing>=6){if(Pay(b,b.swing))Launch(b,b.swing,b.swingDir,b.swingPower);return;}
             Strike(b,bodies.Values.ToArray(),b.swingDir,b.swingPower,b.swing);
         }
         // Keep the times used for damage and animation on the same simulation clock.
