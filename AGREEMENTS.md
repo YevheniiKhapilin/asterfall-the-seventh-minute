@@ -78,7 +78,7 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Reproducible benchmarks, 60 FPS at 1080p Medium on M1/GTX 1650, no regular GC, 1440p and soak | In progress | M4 samples only. Target platforms and two-hour soak UNTESTED. |
 | macOS, Windows, Linux, Steam-quality playable final game | In progress | Desktop builds compiled. Native Windows and Linux execution and store readiness UNTESTED. |
 | Git, LFS, audit, decision log, agent handoff, change log, source ownership and licenses | Done | Local history. MIT for original code only. Art and story reserved. Third-party terms preserved. |
-| Public YevheniiKhapilin/asterfall-the-seventh-minute after scanning all history, source, paths and asset rights, binaries via Releases | In progress | Authorized. CLI sign-in and final safety scan pending. No public release. |
+| Public YevheniiKhapilin/asterfall-the-seventh-minute after scanning all history, source, paths and asset rights, binaries via Releases | In progress | Local review identified paths in debug metadata. Neutral staging and archive checks added. GitHub CLI sign-in and final publication review pending. No public release. |
 | Full sixteen-category bug hunt, repeat every changed area, individual fixes and regression tests | In progress | See Docs/QA.md for reproduced failures, repeated checks and remaining UNTESTED cases. |
 | Preserve requested scope. Ask about credentials, paid services or irreversible choices. | In progress | No unapproved paid services, account changes or store submission. |
 

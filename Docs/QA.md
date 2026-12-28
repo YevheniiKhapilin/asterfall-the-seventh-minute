@@ -1,6 +1,6 @@
 # Asterfall playtest audit
 
-This report covers the development player through 77150b8. QA uses a disposable campaign on one Apple M4 Mac. The production builds omit the test commands. **Verified** below applies to the stated reproduction only. Anything outside that test is UNTESTED unless stated. A scripted win does not establish that a new player can complete the game unaided.
+This report covers the development player through 58be5f1. QA uses a disposable campaign on one Apple M4 Mac. The production builds omit the test commands. **Verified** below applies to the stated reproduction only. Anything outside that test is UNTESTED unless stated. A scripted win does not establish that a new player can complete the game unaided.
 
 ## Findings and retests
 
@@ -32,10 +32,12 @@ The isolated baseline had 18 failures in 32 checks. The expanded run found four 
 | Witness position intersects a new column in eight districts | High | Northern spawn one metre from gauge | Move coordinate and query all 16 × 5 capsules | Verified, 8 failures before and none after |
 | Talk through a closed cottage wall | Medium | Distance alone authorized conversation | Check the line to the witness | Verified, behind window |
 | Replayed guest order buys both frame and roof | High | Order lacked construction stage | Host validates expected district and building phase | Verified, repeated guest command in host simulation. Packet faults UNTESTED |
+| Long-session time drift | High | Per-step rounding to single precision accumulates error. The old 20 ms loop reached 7,206.41 seconds after 360,000 steps. | Use double precision internally. Keep save and packet values compatible. | Verified with the two-hour physics test and 12.6 million clock ticks for 70 hours |
+| Developer home path in 13 compiled files across the three builds | High for public distribution | Unity embedded symbol names and Burst linker paths | Stage source in a neutral build directory and reject binaries containing the home path | Reproduced on local archives. Clean staged rebuild passed the check. Nine Mono mappings matched installed configuration files byte for byte. |
 
 ## Feature and platform coverage
 
-Run `Tools/build.sh QA`, then `python3 Tools/playtest.py`. The latter runs two standalone processes and checks exit status, completion, counts and logged failures. For the other commands see [the build guide](../README.md).
+Run `Tools/build.sh QA`, then `python3 Tools/playtest.py`. The latter runs three standalone processes and checks exit status, completion, counts and logged failures. For the other commands see [the build guide](../README.md).
 
 | Area | Checked | Remaining UNTESTED |
 |---|---|---|
@@ -53,7 +55,9 @@ Run `Tools/build.sh QA`, then `python3 Tools/playtest.py`. The latter runs two s
 | 12. Audio | Offline pause and resume | Device changes, spatial mix, footsteps, music and listening tests |
 | 13. Saves | Legacy upgrade, backup, temporary recovery, rejected corrupt input, failed write, edited terrain | Actual disk exhaustion, process termination during every write stage, long-running save |
 | 14. Multiplayer | Host plus three clients on one Mac, independent positions, local party rules and contested coffer | Physical LAN, Relay, latency, hostile input, disconnect and rejoin stress, full campaign |
-| 15. Performance | Short uncapped 1080p Medium [camera benchmark](perf.md) | Two-hour soak, sustained GC, 1440p, M1 and GTX 1650. The zero allocation counter is inconclusive |
+| 15. Performance | Short uncapped 1080p Medium [camera benchmark](perf.md), accelerated 360,000-step idle physics check and 70-hour timer arithmetic | Two-hour soak, sustained GC, 1440p, M1 and GTX 1650. The zero allocation counter is inconclusive |
 | 16. Platforms | Mac QA and desktop compilation | Native Windows and Linux execution, monitor changes, sleep, permissions, signing and store launch |
+
+The Mac suites passed twice with 125 audit, 58 gameplay and seven accelerated physics checks per run. See [the recorded test names](checks.txt). The 70-hour arithmetic check advances the clock alone. The six simulated days at the hearth cover timing, grounding, survival and campaign validity without a two-hour wall-clock wait.
 
 The procedural sky vaults share a graph family. Enemy entries combine ten body families with six attack castes and three visual variants. The finale checks enter the court directly and clear enemies to isolate the puzzle. They cover action rules, persistence and outcomes. Full traversal, combat difficulty and network timing remain separate playtest questions.

@@ -16,6 +16,6 @@ The current checkpoint extends the project in place. [Agreements](AGREEMENTS.md)
 
 ## Current checks
 
-On the animation revision, the Mac audit and gameplay suites passed twice with 123 and 58 checks respectively. The .NET suite passed 3,526 campaign assertions and 10,000 logical dungeon seeds. The Mac graphical run covered 20 views, including [stride](Docs/art/stride.png), [night](Docs/art/night.png), [the sky vault](Docs/art/vault.png) and [recap](Docs/art/tree.png). The short [performance sample](Docs/perf.md) cannot establish a hardware target. A zero value in the allocation column is inconclusive.
+The final Mac regression pass ran twice. Each run passed 125 audit checks, 58 gameplay checks and seven accelerated physics checks. See [recorded results](Docs/checks.txt). The .NET suite passed 3,526 campaign assertions and 10,000 logical dungeon seeds. The Mac graphical run covered 20 views, including [stride](Docs/art/stride.png), [night](Docs/art/night.png), [the sky vault](Docs/art/vault.png) and [recap](Docs/art/tree.png). The short [performance sample](Docs/perf.md) cannot establish a hardware target. A zero value in the allocation column is inconclusive.
 
-A public or Steam release remains pending. The 50 + 20 hour goal has no qualifying playthrough and the current content is much shorter.
+The first packages included build paths in debug metadata. The clean packaging procedure stages committed code under a temporary build root and checks the ZIPs again. Internet publication and Steam release remain pending. The 50 + 20 hour goal has no qualifying playthrough and the current content is much shorter.

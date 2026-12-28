@@ -1,0 +1,201 @@
+Mac QA standalone, gameplay revision 58be5f1
+Matching results from two runs. Probe output only.
+
+audit-run  /  125 passed twice
+AUDIT OK newer saves never rolled back
+AUDIT OK invalid state cannot overwrite good save
+AUDIT OK bad NPC seat recovers from backup
+AUDIT OK interrupted initial save recovered
+AUDIT OK write failure preserves primary
+AUDIT OK null structures refused
+AUDIT OK negative stock refused
+AUDIT OK impossible act refused
+AUDIT OK impossible dials refused
+AUDIT OK unowned weapon refused
+AUDIT OK invalid clock refused
+AUDIT OK resting capsule on seam
+AUDIT OK jump cannot refresh coyote time on takeoff
+AUDIT OK respawn clears stun and buffered inputs
+AUDIT OK midfall save uses safe ground
+AUDIT OK hearth recall cannot heal or grant immunity
+AUDIT OK blade respects wall
+AUDIT OK slam respects wall
+AUDIT OK field respects wall
+AUDIT OK enemy cannot strike through wall
+AUDIT OK unblocked blade still hits
+AUDIT OK insufficient ingredients retain stock
+AUDIT OK one charge per weapon
+AUDIT OK one witness after reload
+AUDIT OK dead witness stays inactive
+AUDIT OK echo span materializes
+AUDIT OK echo expires after timer
+AUDIT OK signed tile boundary
+AUDIT OK 41 floor samples across seam
+AUDIT OK 85 m/s landing on seam
+AUDIT OK font assets
+AUDIT OK material resources present
+AUDIT OK offline pause suspends sound
+AUDIT OK sound resumes on unpause
+AUDIT OK focus loss clears movement
+AUDIT OK sideways camera finite
+AUDIT OK inverted camera finite
+AUDIT OK Lens reflects once
+AUDIT OK teammate launch preserves health
+AUDIT OK competing decisions resolve only once
+AUDIT OK party cannot duplicate coffer
+AUDIT OK removed chest cannot shelter from storm
+AUDIT OK reject camp inside protected district
+AUDIT OK inventory arithmetic has overflow headroom
+AUDIT OK five witness locations clear in district 0
+AUDIT OK intact district 0
+AUDIT OK five witness locations clear in district 1
+AUDIT OK intact district 1
+AUDIT OK five witness locations clear in district 2
+AUDIT OK intact district 2
+AUDIT OK five witness locations clear in district 3
+AUDIT OK intact district 3
+AUDIT OK five witness locations clear in district 4
+AUDIT OK intact district 4
+AUDIT OK five witness locations clear in district 5
+AUDIT OK intact district 5
+AUDIT OK five witness locations clear in district 6
+AUDIT OK intact district 6
+AUDIT OK five witness locations clear in district 7
+AUDIT OK intact district 7
+AUDIT OK five witness locations clear in district 8
+AUDIT OK intact district 8
+AUDIT OK five witness locations clear in district 9
+AUDIT OK intact district 9
+AUDIT OK five witness locations clear in district 10
+AUDIT OK intact district 10
+AUDIT OK five witness locations clear in district 11
+AUDIT OK intact district 11
+AUDIT OK five witness locations clear in district 12
+AUDIT OK intact district 12
+AUDIT OK five witness locations clear in district 13
+AUDIT OK intact district 13
+AUDIT OK five witness locations clear in district 14
+AUDIT OK intact district 14
+AUDIT OK five witness locations clear in district 15
+AUDIT OK intact district 15
+AUDIT OK frame reserves one plot and enforces timber cost
+AUDIT OK construction cannot entomb a party member
+AUDIT OK invitation and rest never charge twice
+AUDIT OK one housed witness after reload
+AUDIT OK no conversation through cottage walls
+AUDIT OK night moves witness indoors
+AUDIT OK cottage doorway stays walkable
+AUDIT OK memorial preserves death
+AUDIT OK invalid plot refused
+AUDIT OK duplicate frame order never buys a roof
+AUDIT OK 60 distinct attack pairings and 180 rig instantiations
+AUDIT OK no bypass for Thread the Sky
+AUDIT OK partial save Thread the Sky
+AUDIT OK complete Thread the Sky
+AUDIT OK no bypass for Last Ferry
+AUDIT OK partial save Last Ferry
+AUDIT OK complete Last Ferry
+AUDIT OK no bypass for Iron Regent
+AUDIT OK partial save Iron Regent
+AUDIT OK complete Iron Regent
+AUDIT OK no bypass for No More Flags
+AUDIT OK partial save No More Flags
+AUDIT OK complete No More Flags
+AUDIT OK no bypass for Common Ground
+AUDIT OK partial save Common Ground
+AUDIT OK complete Common Ground
+AUDIT OK no bypass for Small Republics
+AUDIT OK partial save Small Republics
+AUDIT OK complete Small Republics
+AUDIT OK no bypass for First Shift
+AUDIT OK partial save First Shift
+AUDIT OK complete First Shift
+AUDIT OK no bypass for Cold Stars
+AUDIT OK partial save Cold Stars
+AUDIT OK complete Cold Stars
+AUDIT OK no bypass for One Tomorrow
+AUDIT OK partial save One Tomorrow
+AUDIT OK complete One Tomorrow
+AUDIT OK no bypass for Return the Minute
+AUDIT OK partial save Return the Minute
+AUDIT OK complete Return the Minute
+AUDIT OK two gravity-aligned boots
+AUDIT OK guardian release pose
+AUDIT OK guardian phase expands the halo
+AUDIT OK hurt response follows damage
+AUDIT OK respawn clears gestures
+AUDIT OK attunement gesture follows quest progress
+AUDIT OK clock after two simulated hours
+AUDIT OK clock after seventy simulated hours
+AUDIT COMPLETE 125 checks 0 failed
+
+quest-test  /  58 passed twice
+PASS migrate previous slot
+PASS recover damaged slot
+PASS gravity axis (1.00, 0.00, 0.00)
+PASS gravity axis (-1.00, 0.00, 0.00)
+PASS gravity axis (0.00, 1.00, 0.00)
+PASS gravity axis (0.00, -1.00, 0.00)
+PASS gravity axis (0.00, 0.00, 1.00)
+PASS gravity axis (0.00, 0.00, -1.00)
+PASS gravity blend and exit
+PASS gravity priority
+PASS player grounded
+PASS jump impulse
+PASS forage consumption
+PASS cross a district without changing stage
+PASS district progress remains independent
+PASS echo span
+PASS archive teaches directional stream
+PASS rune record
+PASS quest, buff and coffer
+PASS no double reward
+PASS stair sign does not teleport
+PASS continuous sky stair 1
+PASS continuous sky stair 2
+PASS continuous sky stair 3
+PASS continuous sky stair 4
+PASS continuous sky stair 5
+PASS continuous sky stair 6
+PASS continuous sky stair 7
+PASS continuous sky stair 8
+PASS sky vault landing
+PASS reject an unproven answer
+PASS solve and summon warden
+PASS relic delivered
+PASS deny missing relic
+PASS craft and re-equip without duplicate cost
+PASS learned field alters local fall
+PASS walk from hearth to guardian
+PASS guardian starts without teleport
+PASS gravity damage
+PASS guardian to tree
+PASS immutable recap
+PASS Unity save round trip
+PASS second act
+PASS finale starts without teleport
+PASS clock requires reversal 2
+PASS clock requires reversal 1
+PASS clock requires reversal 0
+PASS ending reached
+PASS generated terrain geometry
+PASS terrain cut survives reload
+PASS Second Harbour route 0
+PASS recover without Ada 0
+PASS Second Harbour route 1
+PASS recover without Ada 1
+PASS Second Harbour route 2
+PASS recover without Ada 2
+PASS Second Harbour route 3
+PASS recover without Ada 3
+RUNTIME CHECK COMPLETE
+
+clock-test  /  7 passed twice
+PASS hearth day 1
+PASS hearth day 2
+PASS hearth day 3
+PASS hearth day 4
+PASS hearth day 5
+PASS hearth day 6
+PASS 360000 physics steps retain world time
+CLOCK CHECK COMPLETE
