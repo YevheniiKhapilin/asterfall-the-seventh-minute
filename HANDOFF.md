@@ -1,5 +1,7 @@
 # Asterfall — The Seventh Minute
 
+The public [playtest-1 release](https://github.com/YevheniiKhapilin/asterfall-the-seventh-minute/releases/tag/playtest-1) points to a7654f3. The distribution contains the original code license, art and story reservations, and dependency notices. Keep future releases on separate tags.
+
 ## Armor and first-person playtest
 
 The host validates coat purchases. Keep the serialized coat indices stable, including zero for travelling clothes. Aiming, contact and payment use the same attack clock. The three bowstrings and two camera views share its timing. Check [the equipment plan](Docs/EquipmentPlan.md) and [recent regressions](Docs/StormQA.md) before changing fall protection or alert timing. Full armor sets, durability, human balance tests and the longer campaign remain in the register.

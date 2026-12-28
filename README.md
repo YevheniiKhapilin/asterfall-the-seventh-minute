@@ -8,6 +8,10 @@ A work-in-progress 3D survival RPG built in Unity 6. The current playtest has tw
 
 ## Play
 
+[Download the desktop playtest](https://github.com/YevheniiKhapilin/asterfall-the-seventh-minute/releases/tag/playtest-1) · [Equipment and dungeon fieldbook](Docs/Fieldbook.md) · [Known limits and verification](Docs/StormQA.md)
+
+Choose the Asterfall ZIP for your operating system under Assets. The four named ZIPs match the SHA-256 values in SHA256SUMS.txt. The source archive includes the third-party notices. The two automatically generated source snapshots contain no playable build.
+
 Extract the entire archive. Open Asterfall.app on macOS, Asterfall.exe on Windows or Asterfall.x86_64 on Linux. Keep the executable beside its data folder. Start offline in an unused campaign slot. These are local playtest builds. Store certification and macOS notarization are outstanding.
 
 1. Walk north from the hearth to Saltwind Quay, or press **M** to chart another destination. The bearing tracks your chosen district. Cross water, take the land route or use gravity. **H** is the only voluntary teleport. It recalls you to the hearth outside a live court.

@@ -15,7 +15,7 @@ The current checkpoint extends the project in place. [Agreements](AGREEMENTS.md)
 
 | Stage | Status and evidence |
 |---|---|
-| S0 | Versioned local working tree, baseline, generated content checks and distribution notices. Public upload pending sign-in and review. |
+| S0 | Versioned local working tree, baseline, generated content checks and distribution notices. The [first public playtest](https://github.com/YevheniiKhapilin/asterfall-the-seventh-minute/releases/tag/playtest-1) includes all three desktop packages and source. |
 | S1 | Quest, save, terrain, dungeon and gravity assemblies. Recovery and migration tests. Further runtime separation pending. |
 | S2 | Field sampling, combat powers and four learned techniques work in representative tests. Full body and orientation coverage outstanding. |
 | S3 | Tile streaming, editable ground, split-party traversal, tides and a continuous court road. Authored density and Undercity outstanding. |
@@ -29,4 +29,4 @@ The current checkpoint extends the project in place. [Agreements](AGREEMENTS.md)
 
 The final Mac regression pass ran twice. Each run passed 125 audit checks, 58 gameplay checks and seven accelerated physics checks. See [recorded results](Docs/checks.txt). The .NET suite passed 3,526 campaign assertions and 10,000 logical dungeon seeds. The Mac graphical run covered 20 views, including [stride](Docs/art/stride.png), [night](Docs/art/night.png), [the sky vault](Docs/art/vault.png) and [recap](Docs/art/tree.png). The short [performance sample](Docs/perf.md) cannot establish a hardware target. A zero value in the allocation column is inconclusive.
 
-The first packages included build paths in debug metadata. The clean packaging procedure stages committed code under a temporary build root and checks the ZIPs again. Internet publication and Steam release remain pending. The 50 + 20 hour goal has no qualifying playthrough and the current content is much shorter.
+The first packages included build paths in debug metadata. The clean packaging procedure stages committed code under a temporary build root and checks the ZIPs again. GitHub hosts the public playtest. Steam release remains pending. The 50 + 20 hour goal has no qualifying playthrough and the current content is much shorter.
