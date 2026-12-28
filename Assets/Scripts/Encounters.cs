@@ -40,6 +40,7 @@ namespace Liminal
                 int phase=b.hp>b.limit*.66f?0:b.hp>b.limit*.33f?1:2;
                 if(stageIndex%4==0){
                     foreach(var p in party.Values){
+                        if(Area(p.pos)!=-2)continue;
                         if(phase==0)p.rb.linearVelocity=U*11;
                         if(phase==1)p.rb.linearVelocity=(b.pos-p.pos).normalized*15;
                         if(phase==2){p.stable=Mathf.Max(6,p.stable-16);Shoot(b,p.pos-b.pos,0);}

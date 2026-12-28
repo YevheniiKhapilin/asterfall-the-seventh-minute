@@ -191,9 +191,9 @@ namespace Liminal
                 Spawn(4,site+R*2+U);
                 if(region>=8&&Legacy(region)==2)Spawn(1,site-F*23+U*3);
             }else if(region==-2 || region==-4){
-                if(region==-2) Spawn(3,F*16+U*4);
-                else for(int i=0;i<6;i++)Spawn(1,new V(i*4-10,3,10+i%2*6));
-                for(int j=0;j<6;j++)Spawn(4,new V(j*4-10,2,5));
+                if(region==-2) Spawn(3,Dais+F*10+U*4);
+                else for(int i=0;i<6;i++)Spawn(1,Dais+new V(i*4-10,3,10+i%2*6));
+                for(int j=0;j<6;j++)Spawn(4,Dais+new V(j*4-10,2,5));
             }
         }
         void Vanish(Body b)

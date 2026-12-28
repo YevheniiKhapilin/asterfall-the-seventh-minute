@@ -8,7 +8,8 @@ namespace Liminal
     public partial class Game
     {
         int context=99;
-        bool Court=>game.location==-2||game.location==-4;
+        bool Court=>region==-2||region==-4;
+        int Encounter=>game.age<0&&game.battle?-2:game.mission>=0?-4:99;
         int Shore=>game.age<0?-1:-3;
         int CountSites=>game.age<0?8:16;
         int progress=>district?Stats(me).Count(quest.tuned):0;
@@ -18,7 +19,7 @@ namespace Liminal
         float survey;
         int waypoint=0;
         int Area(V p){
-            if(Court)return game.location;
+            if(Encounter!=99&&p.y>6&&(p-Dais-F*9).sqrMagnitude<29*29)return Encounter;
             for(int i=0;i<CountSites;i++){
                 V a=Centre(i)-p;
                 if(a.x*a.x+a.z*a.z<62*62)return i;
@@ -34,7 +35,7 @@ namespace Liminal
             survey=0;context=99;
         }
         void Track(){
-            if(Court||me==null)return;
+            if(me==null)return;
             int at=Area(me.pos);
             if(at!=game.location){
                 game.location=at;
@@ -73,12 +74,27 @@ namespace Liminal
             context=Shore;
             Compass(O,5);
             Mark("forge",0,R*-5+F*2,"Temper gear",Gold);
-            if(game.age<0)Mark("gate",-2,F*9,"Guardian",Gold);
-            else{
-                NewSky();
-                if(game.mission<0)for(int j=0;j<2;j++)Mark("choice",j,new V(j*8-4,0,7),age.fates[j].name,age.color);
-                else if(game.ending<0)Mark("gate",-4,R*5+F*5,fate.name,age.color);
+            if(game.age>=0)NewSky();
+            V start=-F*12,stop=Dais+F*26+U*.04f;
+            var road=Box((start+stop)*.5f-U*.27f,new V(6,.5f,(stop-start).magnitude+.5f),Bark,true);
+            road.localRotation=Quaternion.LookRotation(stop-start);
+            for(int j=0;j<=10;j++){
+                var foot=V.Lerp(start,stop,j/10f);
+                for(int sign=-1;sign<=1;sign+=2){
+                    V post=foot+R*sign*2.88f;
+                    Stroke(stage,post-U*4,post+U*1.1f,.27f,Bark);
+                    Gem(stage,post+U*1.32f,.33f,Gold);
+                }
             }
+            var sceneRoot=stage;
+            stage=Group("Southern court",Dais,sceneRoot);
+            if(Encounter!=99)context=Encounter;
+            Arena();
+            if(Encounter==99){
+                if(game.age<0)Mark("gate",-2,F*20,"Challenge the guardian",Gold);
+                else for(int j=0;j<2;j++)Mark("choice",j,new V(j*8-4,0,20),age.fates[j].name,age.color);
+            }
+            stage=sceneRoot;context=Shore;
             House(new V(-10,0,7),25,1.15f);
             Tree(new V(8,0,6),1.2f);Tree(new V(-9,0,-5),.9f);
             foreach(int sign in new[]{1,-1}){

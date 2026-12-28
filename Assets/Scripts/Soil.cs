@@ -19,7 +19,8 @@ namespace Liminal
             new V(37,0,332),new V(245,0,253),new V(362,0,27),new V(302,0,-226),
             new V(48,0,-348),new V(-234,0,-290),new V(-358,0,-62),new V(-297,0,212)
         };
-        static V Centre(int id)=>id<0?V.zero:sitesByChapter[id];
+        static readonly V Dais=new V(0,10,-112);
+        static V Centre(int id)=>id==-2||id==-4?Dais:id<0?V.zero:sitesByChapter[id];
         Transform sea;
         Material water;
         float tide=>-4.9f+Mathf.Sin(clock*.021f)*.61f;
@@ -114,7 +115,7 @@ namespace Liminal
         {
             if(b.wait>0||!Aim(b,13,out var hit,.09f)||hit.collider.name!="Landscape")return;
             var p=hit.point+hit.normal*(add?1.1f:-1.1f);
-            if(Area(p)>=0&&(Centre(Area(p))-p).sqrMagnitude<39*39 || p.sqrMagnitude<22*22 || p.y< -16||p.y>8||points.Exists(m=>(m.pos-p).sqrMagnitude<35)||add&&System.Linq.Enumerable.Any(party.Values,t=>(t.pos-p).sqrMagnitude<20)){
+            if(Mathf.Abs(p.x)<22&&p.z<0&&p.z> -129 || Area(p)>=0&&(Centre(Area(p))-p).sqrMagnitude<39*39 || p.sqrMagnitude<22*22 || p.y< -16||p.y>8||points.Exists(m=>(m.pos-p).sqrMagnitude<35)||add&&System.Linq.Enumerable.Any(party.Values,t=>(t.pos-p).sqrMagnitude<20)){
                 Flash("Keep anchors, structures and travellers clear");return;
             }
             foreach(var c in game.structures)if((p-new V(c.x,c.y,c.z)).sqrMagnitude<36){Flash("Keep the ground under camp intact");return;}

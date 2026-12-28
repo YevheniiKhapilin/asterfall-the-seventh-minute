@@ -30,8 +30,7 @@ namespace Liminal
                 if(b.removed)continue;
                 b.wait-=dt;b.cast-=dt;b.boost-=dt;b.stun-=dt;b.attack-=dt;b.protect-=dt;b.drift-=dt;b.hook-=dt;
                 var rb=b.rb;
-                if(Court?(b.pos.y < -15||b.pos.y>64||Mathf.Abs(b.pos.x)>50||b.pos.z>86||b.pos.z< -30):
-                    (b.pos.y< -22||b.pos.y>240||Mathf.Abs(b.pos.x)>3000||Mathf.Abs(b.pos.z)>3000)){
+                if(b.pos.y< -22||b.pos.y>240||Mathf.Abs(b.pos.x)>3000||Mathf.Abs(b.pos.z)>3000){
                     if(b.human)Restore(b);
                     else if(b.foe){
                         if(b.stun>0)Damage(b,4000);
@@ -164,14 +163,14 @@ namespace Liminal
         {
             var p=Stats(b);V dir=b.input.aim.normalized;
             if(key==13){Technique(b,option);return;}
-            if(!Court&&key==12){
+            if(key==12&&Area(b.pos)!=-2&&Area(b.pos)!=-4){
                 b.checkpoint=U*1.35f+R*(b.id%4)*1.25f;
                 if(!chunks.ContainsKey(Tile(b.checkpoint)))LandTile(Tile(b.checkpoint));
                 int life=b.hp;float stable=b.stable,protection=b.protect;
                 Restore(b);b.hp=life;b.stable=stable;b.protect=protection;return;
             }
             if(dir.sqrMagnitude<.5f)return;
-            if(!Court&&(key==10||key==11)){Dig(b,key==11);return;}
+            if(key==10||key==11){Dig(b,key==11);return;}
             float range=game.ending==5?50:34;
             bool found=Aim(b,range,out var hit);
             V focus=found?hit.point:b.pos+dir*11;

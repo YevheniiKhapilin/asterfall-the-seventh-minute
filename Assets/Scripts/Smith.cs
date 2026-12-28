@@ -16,7 +16,7 @@ namespace Liminal
         bool smith;
         Vector2 relicScroll;
         void Make(Body actor,int n){
-            if(Court||n<0||n>=designs.arms.Length)return;
+            if(Area(actor.pos)==-2||Area(actor.pos)==-4||n<0||n>=designs.arms.Length)return;
             var t=Stats(actor);var w=designs.arms[n];
             if(n!=0&&(t.weapons&(1<<n))==0){
                 if(t.Count(t.relics)<w.relics||t.wood<w.wood||t.ore<w.ore){Flash("Recover the required relics and supplies first");return;}

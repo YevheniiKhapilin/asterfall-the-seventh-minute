@@ -124,7 +124,7 @@ namespace Liminal
         {
             if(!online)return;
             if(guest){lost=true;return;}
-            if(party.TryGetValue((int)id,out var b)){if(!Court)Remember(b);Vanish(b);party.Remove((int)id);bodies.Remove((int)id);Destroy(b.rb.gameObject);Rescale();Save();}
+            if(party.TryGetValue((int)id,out var b)){Remember(b);Vanish(b);party.Remove((int)id);bodies.Remove((int)id);Destroy(b.rb.gameObject);Rescale();Save();}
         }
         void StopNet()
         {
@@ -168,9 +168,9 @@ namespace Liminal
             r.ReadValueSafe(out string json);
             var s=JsonUtility.FromJson<Sync>(json);
             int old=game.age,previous=game.ending;
-            bool arena=s.location==-2||s.location==-4;
+
             int localPlace=game.location;
-            bool rebuild=me==null||((arena||Court)&&s.location!=localPlace)||(s.campaign!=null&&s.campaign.age!=old);
+            bool rebuild=me==null||(s.campaign!=null&&(s.campaign.age!=old||game.battle!=s.campaign.battle||game.mission!=s.campaign.mission));
             int edits=game.earth.Count;
             if(s.campaign!=null){
                 game=s.campaign;
@@ -194,7 +194,7 @@ namespace Liminal
                 b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
-            if(!Court&&me!=null&&rebuild){StreamGround(true);Survey();}
+            if(me!=null&&rebuild){StreamGround(true);Survey();}
             if(s.campaign!=null){
                 CampModels();Refresh();
                 if(game.journal.Count>0 && !rebuild)Flash(game.journal.Last());

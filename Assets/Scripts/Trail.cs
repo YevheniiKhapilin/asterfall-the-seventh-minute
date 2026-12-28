@@ -45,7 +45,6 @@ namespace Liminal
             if(fire||hut)b.stable=Mathf.Min(100,b.stable+dt*20);
         }
         void CampModels(){
-            if(Court)return;
             while(camps.Count<game.structures.Count){
                 var c=game.structures[camps.Count];
                 V p=new V(c.x,c.y,c.z);
@@ -71,7 +70,7 @@ namespace Liminal
             }
         }
         void TrailAction(Body b,int choice){
-            if(Court||b.wait>0||choice<0||choice>=recipes.recipes.Length)return;
+            if(Area(b.pos)==-2||Area(b.pos)==-4||b.wait>0||choice<0||choice>=recipes.recipes.Length)return;
             Formula r=recipes.recipes[choice];var t=Stats(b);
             if(t.wood<r.wood||t.fruit<r.fruit||t.ore<r.ore||t.soil<r.soil){Flash("Missing supplies");return;}
             switch(r.id){
@@ -95,7 +94,7 @@ namespace Liminal
                     t.fruit+=5;plot.ready=clock+120;break;
                 case "shelter":case "fire":case "garden":
                     V target=b.pos+V.ProjectOnPlane(b.input.aim,U).normalized*4.5f;
-                    if(!b.grounded||target.sqrMagnitude<25*25||Area(target)>=0||
+                    if(!b.grounded||(Mathf.Abs(target.x)<22&&target.z<0&&target.z> -129)||target.sqrMagnitude<25*25||Area(target)>=0||
                         !Physics.Raycast(target+U*3,-U,out var hit,7)||hit.collider.name!="Landscape"||
                         hit.point.y<tide+1||hit.normal.y<.92f||Physics.CheckBox(hit.point+U*2.1f,new V(2,1.1f,2))){
                         Flash("Face clear, level wilderness four metres ahead");return;

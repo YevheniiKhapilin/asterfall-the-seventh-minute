@@ -43,6 +43,8 @@ namespace Archipelago
                 h=math.lerp(h,-8,river*shore);
                 h=math.lerp(h,-.04f,road*shore);
             }
+            if(p.y<0&&p.y> -138)
+                h=math.lerp(math.min(h,-.04f),h,math.smoothstep(7,15,math.abs(p.x)));
             return h;
         }
         void Edge(int at,int step,float3 along,ref float3 sum,ref int count){

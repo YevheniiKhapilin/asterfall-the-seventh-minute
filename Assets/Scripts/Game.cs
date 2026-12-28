@@ -58,6 +58,7 @@ namespace Liminal
             if(stage){stage.gameObject.SetActive(false);Destroy(stage.gameObject);}
             stage=new GameObject("The Reach").transform;
             fieldArt.Clear();eddies.Clear();fields.fields.Clear();
+            if(where==-2)game.battle=true;
             game.location=where;serial=100;pending=99;
             points.Clear();bodies.Clear();party.Clear();near=null;heading=F;axis=U;pitch=12;
             Terrain();
@@ -65,8 +66,8 @@ namespace Liminal
             if(playing&&!guest){
                 if(members.Count==0)members.Add((0,"Keeper"));
                 foreach(var m in members)AddPlayer(m.id,m.name,resume);
-                if(Court)Populate();
-                else{StreamGround(true);Survey();}
+                StreamGround(true);Survey();
+                if(Encounter!=99&&game.ending<0){context=Encounter;Populate();context=99;}
             }
             Refresh();
             if(playing){
@@ -80,9 +81,9 @@ namespace Liminal
             var p=game.Player(player);
             for(int j=0;j<16;j++)game.Reward(p,j);
             var start=Centre(region)+U*1.35f+R*(party.Count*1.25f);
-            if(!Court&&resume&&p.placed)start=new V(p.x,p.y,p.z);
+            if(resume&&p.placed)start=new V(p.x,p.y,p.z);
             Spawn(0,start,id,player);Rescale();
-            if(!Court&&!chunks.ContainsKey(Tile(start)))LandTile(Tile(start));
+            if(!chunks.ContainsKey(Tile(start)))LandTile(Tile(start));
         }
         void Refresh()
         {
@@ -111,7 +112,7 @@ namespace Liminal
             needsSync=true;
             if(probe)return;
             game.time=clock;
-            if(!Court&&pending==99)foreach(var b in party.Values)Remember(b);
+            if(pending==99)foreach(var b in party.Values)Remember(b);
             try{
                 saves.Commit(SaveFile,game);
             }catch(Exception ex){Flash("Save error: "+ex.Message);Debug.LogError(ex);}
@@ -155,10 +156,9 @@ namespace Liminal
             switch(verb){
                 case "trace":case "cache":case "dial":case "balance":case "relic":case "stairs":
                     VaultAct(b,verb,index);break;
-                case "gate":case "return":
-                    if(index==-2 && game.Anchors(0)<4){Flash("Recover four anchors to face the guardian");return;}
-                    if(index>=8&&game.age<0)return;
-                    pending=index;break;
+                case "gate":
+                    if(index!=-2||game.battle||game.age>=0||game.Anchors(0)<4){Flash("Recover four anchors to face the guardian");return;}
+                    game.battle=true;pending=-2;break;
                 case "choice":
                     if(game.Begin(index)){pending=-4;Save();}else Flash("Recover four city anchors first");break;
                 case "forge":
@@ -181,7 +181,11 @@ namespace Liminal
                 case "open":Change(verb,b,"Coffer • +2 ore and +3.5% power");break;
                 case "seal":
                     if(bodies.Values.Any(t=>t.live&&t.foe&&V.Distance(t.pos,m.pos)<8)){Flash("Clear the sentinels first");break;}
-                    if(game.Seal(index)){
+                    int previousArea=game.location;
+                    game.location=-4;
+                    bool sealedWard=game.Seal(index);
+                    game.location=previousArea;
+                    if(sealedWard){
                         game.Note(b.owner+" • "+fate.order+" / "+(index+1));Save();
                         if(game.ending>=0){Refresh();panel="ending";}
                     }
@@ -209,7 +213,21 @@ namespace Liminal
             Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=free;
             Time.timeScale=playing&&Frozen?0:1;
             if(!playing)return;
-            if(pending!=99){Scene(pending);return;}
+            if(pending!=99){
+                // Swapping the court architecture must never transport a party member.
+                var old=party.Values.Select(p=>(id:p.id,pos:p.pos,velocity:p.rb.linearVelocity,hp:p.hp,stable:p.stable,up:p.up,anchor:p.anchored,foot:p.checkpoint)).ToArray();
+                foreach(var b in party.Values)Remember(b);
+                var dir=heading;var previousAxis=axis;float tilt=pitch;
+                int destination=pending;
+                Scene(destination,true);
+                foreach(var a in old)if(party.TryGetValue(a.id,out var p)){
+                    p.rb.position=a.pos;p.rb.linearVelocity=a.velocity;p.hp=a.hp;p.stable=a.stable;
+                    p.up=a.up;p.anchored=a.anchor;p.checkpoint=a.foot;
+                }
+                heading=dir;axis=previousAxis;pitch=tilt;
+                if(me!=null)game.location=Area(me.pos);
+                StreamGround(true);Survey();Save();return;
+            }
             NetworkTick();
             breeze.volume=Mathf.MoveTowards(breeze.volume,Tempest?.79f:.22f,Time.deltaTime);
             Track();FieldArt();
@@ -255,7 +273,12 @@ namespace Liminal
             if(guest){elapsed+=Time.deltaTime;if(elapsed>.033f||o.key!=0){Send(o);elapsed=0;}}
             else if(o.key!=0)Act(me,o.key,o.option);
         }
-        void FixedUpdate(){if(!Frozen&&!guest&&pending==99)Simulate(Time.fixedDeltaTime);}
+        void FixedUpdate(){
+#if ASTER_QA || UNITY_EDITOR
+            if(probe&&me!=null&&scriptMove!=O)me.input=new Order{move=scriptMove,aim=scriptMove,fast=true};
+#endif
+            if(!Frozen&&!guest&&pending==99)Simulate(Time.fixedDeltaTime);
+        }
         void LateUpdate()
         {
             if(!playing){

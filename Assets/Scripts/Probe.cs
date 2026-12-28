@@ -9,6 +9,7 @@ namespace Liminal
     {
         bool probe;
 #if ASTER_QA || UNITY_EDITOR
+        Vector3 scriptMove;
         string folder;
         IEnumerator Capture(string label)
         {
@@ -119,7 +120,20 @@ namespace Liminal
             Check((game.practice&1)!=0&&fields.Sample(me.pos).z>20,"learned field alters local fall");
             me.cast=0;
             for(int j=1;j<4;j++)game.Change(j,"anchor","Keeper");
-            Scene(-2);
+            Act(me,12,0);
+            me.input.aim=-F;heading=-F;
+            // Run the real fixed-step controller down the entire causeway.
+            for(int j=0;j<800&&me.pos.z> -91;j++){
+                scriptMove=-F;
+                if(j%80==0)Debug.Log("ROUTE "+j+" @ "+me.pos+" grounded "+me.grounded);
+                yield return new WaitForFixedUpdate();
+            }
+            scriptMove=O;Track();Debug.Log("ROUTE end "+me.pos+" near "+Nearest(me)?.action);
+            Check(me.pos.z<= -91&&me.pos.y>10&&Nearest(me)?.action=="gate","walk from hearth to guardian");
+            Use(me,"gate",-2);
+            var positionBefore=me.pos;
+            yield return null;yield return null;
+            Check(region==-2&&(me.pos-positionBefore).magnitude<1,"guardian starts without teleport");
             var boss=bodies.Values.First(b=>b.kind==3);
             me.input.aim=(boss.pos-me.pos).normalized;
             Act(me,8,7);
@@ -135,8 +149,10 @@ namespace Liminal
             Check(snapshot.Valid()&&snapshot.players[0].ore==ore,"Unity save round trip");
             for(int j=8;j<12;j++)game.Change(j,"anchor","Keeper");
             Visit("choice",1);
+            positionBefore=me.pos;
             yield return null;yield return null;
             Check(region==-4,"second act");
+            Check((me.pos-positionBefore).magnitude<1,"finale starts without teleport");
             foreach(var t in bodies.Values.Where(b=>b.foe).ToArray())Damage(t,9999);
             for(int i=0;i<3;i++)Visit("seal",i);
             Check(game.ending==9&&panel=="ending","ending reached");

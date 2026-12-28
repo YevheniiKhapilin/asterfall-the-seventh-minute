@@ -122,7 +122,7 @@ namespace Liminal
         {
             if(Aloft)return quest.relic?"Relic secured   /   B   Workshop":quest.warden?"Recover "+ruins.sites[region].relic:quest.balanced?"Defeat "+ruins.sites[region].warden:"Read the side tablets and balance the three scales";
             if(region==-2)return "Break the guardian • reflect its fire with Lens";
-            if(region==-4)return game.ending<0?fate.order+"  •  "+Stats(me).Count(game.seals)+" / 3":fate.name+"  •  Return to the city";
+            if(region==-4)return game.ending<0?fate.order+"  •  "+Stats(me).Count(game.seals)+" / 3":fate.name+"  •  Walk north to the hearth";
             if(district){
                 if(!quest.anchor)return progress<3?"Tune the shrines in any order   ("+progress+"/3)":"Claim the record between the north flags";
                 if(!quest.dead&&quest.resolution==0)return "Bring the record back to "+tale.npc;
@@ -132,7 +132,7 @@ namespace Liminal
             if(game.ending>=0)return fate.name+"   /   Free exploration";
             int n=game.Anchors(city?1:0);
             if(!city&&age!=null)return "Enter the returned city";
-            return n<4?"Recover "+(city?"city":"island")+" anchors     "+n+" / 4":city?"Decide the fate of the city":"Face the guardian at the golden ring";
+            return n<4?"Recover "+(city?"city":"island")+" anchors     "+n+" / 4":city?"Take the southern road to the court":"Follow the lantern road south to the guardian";
         }
         void Hud()
         {

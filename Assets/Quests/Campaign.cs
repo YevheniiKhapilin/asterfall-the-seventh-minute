@@ -75,6 +75,7 @@ namespace Liminal
         public List<int> harvested=new List<int>();
         public List<Structure> structures=new List<Structure>();
         public float time;
+        public bool battle;
         public int lessons,practice;
         public int seed=71407;
         public List<EarthEdit> earth=new List<EarthEdit>();
@@ -110,7 +111,7 @@ namespace Liminal
         {
             if(age>=0 || Anchors(0)<4) return false;
             firstAct=chapters.Take(8).Select(c=>new Chapter{spoken=c.spoken,dead=c.dead,anchor=c.anchor,hunted=c.hunted,chest=c.chest,read=c.read,resolution=c.resolution,killer=c.killer,decisionBy=c.decisionBy}).ToArray();
-            age=Forecast(); location=-3; return true;
+            battle=false;age=Forecast(); location=-3; return true;
         }
         public bool Begin(int i)
         {

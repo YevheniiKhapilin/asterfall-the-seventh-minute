@@ -29,8 +29,8 @@ namespace Liminal
             if(b.stable<=18||b.hook>0)return;
             int at=Area(b.pos);
             if(at>=0){int old=context;context=at;RestoreSpan();context=old;b.stable-=18;b.hook=.8f;}
-            else if(region==-2||region==-4){
-                foreach(var t in bodies.Values)if(t.live&&t.kind==5){t.enemyShot=false;t.rb.linearVelocity*=-1;}
+            else if(at==-2||at==-4){
+                foreach(var t in bodies.Values)if(t.live&&t.kind==5&&Area(t.pos)==at){t.enemyShot=false;t.rb.linearVelocity*=-1;}
                 b.stable-=18;b.hook=2;
             }
         }

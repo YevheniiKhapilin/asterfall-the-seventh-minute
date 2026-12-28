@@ -158,7 +158,7 @@ namespace Liminal
             RenderSettings.fogColor=Dye("CEBB90");
             sky.SetColor("_Mist",RenderSettings.fogColor);
             sky.SetColor("_Zenith",Dye("535059"));
-            if(playing&&!Court){OpenReach();return;}
+            if(playing){OpenReach();return;}
             for(int i=0;i<52;i++){
                 float a=i*2.39996f;
                 V v=(R*Mathf.Sin(a)+F*Mathf.Cos(a))*Dice(61,155)+U*Dice(-32,16)+F*18;
@@ -202,11 +202,11 @@ namespace Liminal
         void Arena()
         {
             Island(F*9,33,34); if(region==-4)Summit();
-            Mark("return",region==-2?-1:-3,-F*5,"Retreat",Light);
+
             Hoop(stage,F*22+U*8,8,hue,48);
             for(int i=0;i<3;i++){
                 V p=new V(i*11-11,0,i==1?20:9);
-                Tower(p+F*3,9,true);
+                Tower(p+F*3+(i==1?R*7:O),9,true);
                 if(region==-4) Mark("seal",i,p,fate.order,hue);
             }
         }
