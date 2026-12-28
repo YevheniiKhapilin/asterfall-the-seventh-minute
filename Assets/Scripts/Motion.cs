@@ -79,6 +79,8 @@ namespace Liminal
             }
             rb.MoveRotation(Quaternion.LookRotation(dir,up));
             if(b.grounded){
+                // The ground sweep anticipates contact. Keep launch protection until the descent has stopped.
+                if(b.stun<=0&&Mathf.Abs(V.Dot(v,up))<1)b.allyLift=false;
                 b.coyote=.1f;
                 if(b.buffer>0){b.buffer=0;Jump(b,p);}
             }else b.coyote-=dt;
@@ -88,7 +90,7 @@ namespace Liminal
             }
             if(b.drift<=0&&b.stun<=0&&(b.gravity.sqrMagnitude>.001f||horizontal!=O)){
                 float sprint=o.fast&&!b.tired?10.3f+p.Bonus(7)*1.5f+(p.Wears(17)?2:0):6.4f;
-                if(o.glide && !b.grounded)sprint=(game.ending==1?16:10)+(p.Wears(8)?4:0);
+                if(o.glide && !b.grounded)sprint=(game.ending==1?16:10)+(p.Wears(8)?4:0)+(p.coat==1?2:0);
                 V flat=V.ProjectOnPlane(v,up);
                 rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
             }
@@ -157,7 +159,7 @@ namespace Liminal
             b.wait=(b.kind==3&&b.hp<b.limit/2?.9f:b.kind==1?2.4f:1.55f)*(city&&game.age==1&&game.ending!=3?.64f:1)*(game.ending==3?1.7f:1);
             if(b.kind==1){Volley(b,target,delta);return;}
             if(b.kind>=2)Counter(b,target,delta);
-            if(d<3.35f){Damage(target,b.kind==1?10:21,b.pos);target.rb.AddForce(delta.normalized*6,ForceMode.VelocityChange);}
+            if(d<3.35f){Damage(target,21,b.pos,Harm.Crush);target.rb.AddForce(delta.normalized*6,ForceMode.VelocityChange);}
             else {
                 Shoot(b,delta,0);
                 if(b.kind==3||b.mode==1){Shoot(b,delta,13);Shoot(b,delta,-13);}
@@ -171,7 +173,7 @@ namespace Liminal
         {
             V dir=Quaternion.AngleAxis(angle,b.up)*delta.normalized;
             var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f),species:b.species);
-            ball.seeking=seeker;
+            ball.seeking=seeker;ball.shooter=b;
             ball.rb.linearVelocity=dir*(city?15:11);
         }
         bool Aim(Body b,float range,out RaycastHit hit,float radius=.18f)
@@ -223,7 +225,7 @@ namespace Liminal
             if(key==5 && b.wait<=0){
                 b.rb.linearVelocity=(b.grounded?V.ProjectOnPlane(dir,b.up).normalized:-b.up)*23;
                 b.wait=.68f;b.drift=.32f;b.protect=.32f;
-                foreach(var t in bodies.Values.Where(t=>t.live&&t.foe&&V.Distance(t.pos,b.pos)<5&&!Blocked(b,t)).ToArray())Damage(t,(int)(32*power));
+                foreach(var t in bodies.Values.Where(t=>t.live&&t.foe&&V.Distance(t.pos,b.pos)<5&&!Blocked(b,t)).ToArray())Damage(t,(int)((!b.grounded&&p.coat==3?48:32)*power));
             }
             if((key==6||key==7)&&b.wait<=0){
                 bool melee=key==6;
@@ -242,7 +244,7 @@ namespace Liminal
                 if(!melee||p.weapon<6)Tone(melee?180:490);
             }
             if(key!=8||b.cast>0||option<0||option>=powers.Length)return;
-            float cost=option==7?45:13;
+            float cost=p.Charge(option==7?45:13);
             if(b.stable<=cost)return;
             b.reachTime=.45f;b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1)*(p.Wears(14)?.75f:1);b.stable-=cost;b.mode=option;b.boost=3;
             Ritual(b,option);SealFlash(focus-dir*.12f,dir,option);
@@ -267,6 +269,7 @@ namespace Liminal
                     case 7:kick=(focus-t.pos).normalized*26+b.up*6;break;
                 }
                 if(t.kind==5)t.enemyShot=false;
+                if(t.human)t.allyLift=true;
                 t.rb.linearVelocity=kick*amp*scale;
                 if(t.foe)Damage(t,(int)(power*amp*(option==7?110:option==3?43:23)));
             }

@@ -17,9 +17,9 @@ try:
         result=player.wait(timeout=65)
         data=log.read_text(errors="replace")
         for line in data.splitlines():
-            if line.startswith(("PROBE sync","PROBE split","PROBE party")):
+            if line.startswith(("PROBE sync","PROBE dressed","PROBE split","PROBE party")):
                 print(log.name,line)
-        if result or "Exception:" in data or not all(k in data for k in ("PROBE sync 4 /","PROBE split 4 /","PROBE party 4 /")):
+        if result or "Exception:" in data or not all(k in data for k in ("PROBE sync 4 /","PROBE dressed 4 /","PROBE split 4 /","PROBE party 4 /")):
             raise SystemExit(f"Party failed. See {log.name}")
 finally:
     for player,_ in runs:

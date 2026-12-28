@@ -48,31 +48,68 @@ namespace Liminal
         {
             Game world;
             Transform haft;
+            BowRig bowArt;
             int equipped=-1;
             void Equip(int style){
                 if(style==equipped)return;
                 equipped=style;
                 if(haft){haft.gameObject.SetActive(false);Object.Destroy(haft.gameObject);}
                 haft=world.Group("Grip",-U*.61f,limbs[2]);
-                world.WeaponArt(haft,style);
+                bowArt=world.WeaponArt(haft,style);
             }
         }
-        void WeaponArt(Transform h,int style){
+        sealed class BowRig
+        {
+            readonly int style;
+            readonly Transform upper,lower;
+            public readonly Transform arrow;
+            public BowRig(Game g,Transform root,int style,string trim){
+                this.style=style;
+                upper=g.Group("Upper string",O,root);
+                lower=g.Group("Lower string",O,root);
+                g.Carve(upper,O,V.one,Bone,6);g.Carve(lower,O,V.one,Bone,6);
+                arrow=g.Group("Nocked arrow",O,root);
+                g.Stroke(arrow,O,F*1.11f,.032f,Bone);
+                g.Stroke(arrow,F*1.08f,F*1.14f,.061f,Gold);
+                g.Stroke(arrow,F*1.14f,F*1.36f,.118f,trim,2);
+                for(int s=-1;s<=1;s+=2){
+                    g.Stroke(arrow,F*.04f+U*(s*.064f),F*.24f,.059f,style==6?Red:trim,2);
+                }
+                Draw(0);
+            }
+            public void Draw(float remaining){
+                float age=recovery[style]-remaining;
+                float t=age-contact[style];
+                float pull=Mathf.SmoothStep(0,1,age/contact[style])*(1-Mathf.SmoothStep(0,1,t/.052f));
+                V nock=U*.184f-R*.049f-F*(.345f+.29f*pull);
+                arrow.localPosition=nock;
+                arrow.gameObject.SetActive(t<0||remaining<=.17f);
+                void String(Transform cord,int s){
+                    V tip=U*s*.98f-F*.22f;
+                    cord.localPosition=(tip+nock)*.5f;
+                    cord.localRotation=Quaternion.FromToRotation(U,tip-nock);
+                    cord.localScale=new V(.017f,(tip-nock).magnitude,.017f);
+                }
+                String(upper,1);String(lower,-1);
+            }
+        }
+        BowRig WeaponArt(Transform h,int style){
             float len=style==3?1.95f:style==0?.58f:style==Rifle?.86f:1.13f;
             void Line(V a,V b,float w,string col,int model=6)=>Stroke(h,a,b,w,col,model);
             if(Bow(style)){
                 string trim=style==6?Bone:style==9?Gold:Mint;
-                V centre=F*.21f;
+                V centre=O;
                 Line(-U*.19f+centre,U*.19f+centre,.14f,Gold);
                 foreach(int s in new[]{-1,1}){
                     V bend=centre+U*s*.55f+F*.16f;
                     V tipBow=centre+U*s*.98f-F*.22f;
                     Line(centre,bend,.111f,Bark);Line(bend,tipBow,.083f,trim);
-                    Line(tipBow,-F*.17f,.024f,Bone);
+                    Line(bend-U*s*.044f-F*.013f,bend+U*s*.045f-F*.024f,.14f,Gold);
+                    Line(centre+U*s*.15f,centre+U*s*.207f,.159f,trim);
                     Gem(h,bend,.109f,trim);
                     if(style!=6)Line(bend,bend+F*.24f+U*s*.19f,.116f,trim,2);
                 }
-                Line(-F*.23f,F*.75f,.043f,Light);Line(F*.64f,F*.91f,.14f,trim,2);return;
+                return new BowRig(this,h,style,trim);
             }
             if(Tome(style)){
                 string dye=style==7?"527C77":style==10?"844975":"97403B";
@@ -83,16 +120,40 @@ namespace Liminal
                     V centre=R*s*.17f;
                     Shape(leaf,centre,new V(.36f,.092f,.48f),dye);
                     Shape(leaf,centre+U*.06f,new V(.32f,.061f,.44f),Bone);
-                    for(int i=0;i<5;i++)Shape(leaf,centre+U*.096f+F*(i-2)*.063f,new V(.21f,.008f,.018f),Soot);
-                    Gem(leaf,centre+U*.29f,.119f,style==10?Gold:Mint);
+                    V paper=centre+U*.095f;
+                    string ink=style==7?"2E5957":style==10?"662D4C":"81322D";
+                    for(int d=-1;d<=1;d+=2){
+                        Shape(leaf,paper+F*d*.188f,new V(.275f,.004f,.007f),ink);
+                        Shape(leaf,paper+R*d*.136f,new V(.007f,.004f,.382f),ink);
+                        Shape(leaf,centre+R*s*.155f+F*d*.21f,new V(.053f,.109f,.049f),Gold);
+                    }
+                    if(s==-1){
+                        // Map the current school as a little inked constellation.
+                        V Star(int i)=>paper+Quaternion.AngleAxis(i*(style==10?144:style==7?108:135),U)*F*.098f;
+                        int count=style==10?5:style==7?10:8;
+                        for(int i=0;i<count;i++){
+                            V a=Star(i),b=Star(i+1),v=b-a;
+                            Shape(leaf,(a+b)*.5f,new V(.008f,.004f,v.magnitude),ink).localRotation=Quaternion.LookRotation(v);
+                            Shape(leaf,a+U*.003f,new V(.019f,.007f,.019f),Gold).Rotate(0,45,0);
+                        }
+                        Gem(leaf,paper+U*.021f,.043f,style==10?Gold:Mint);
+                        for(int d=-1;d<=1;d+=2)
+                            Shape(leaf,paper+F*d*.15f,new V(.133f,.004f,.009f),ink);
+                    }else{
+                        for(int j=0;j<7;j++){
+                            float lineLength=.178f+.038f*Mathf.Cos(j*5.57f+style);
+                            Shape(leaf,paper+F*(3-j)*.046f+R*(lineLength*.5f-.108f),new V(lineLength,.004f,.013f),j==0?ink:Soot);
+                        }
+                        Shape(leaf,paper+R*.087f-F*.238f,new V(.038f,.009f,.196f),Red);
+                    }
                 }
-                return;
+                return null;
             }
-            if(style==8){Hoop(h,F*.31f,.43f,Gold,16);Hoop(h,F*.31f,.34f,Mint,12);return;}
+            if(style==8){Hoop(h,F*.31f,.43f,Gold,16);Hoop(h,F*.31f,.34f,Mint,12);return null;}
             if(style==11){
                 Line(-F*.28f,F*1.03f,.42f,Soot);
                 for(int i=0;i<4;i++)Line(F*i*.28f,F*(i*.28f+.087f),.49f,Gold);
-                return;
+                return null;
             }
             Line(-F*.28f,F*len,.09f,Bark);
             for(int j=-2;j<3;j++)Line(F*(j*.09f-.035f),F*(j*.09f+.035f),.117f,j%2==0?Gold:Soot);
@@ -102,7 +163,12 @@ namespace Liminal
                 case 0:
                     Line(F*.2f-U*.24f,F*.2f+U*.19f,.09f,Gold);
                     Line(F*.23f,F*1.06f+U*.13f,.215f,Bone,2);
-                    Line(F*.26f-U*.074f,F*1.06f+U*.13f,.063f,Mint,2);break;
+                    Line(F*.26f-U*.074f,F*1.06f+U*.13f,.063f,Mint,2);
+                    Gem(h,F*.2f-U*.207f,.086f,Gold);
+                    Line(F*.2f-U*.064f,F*.2f+U*.064f,.173f,Gold);
+                    for(int j=0;j<3;j++)
+                        Gem(h,F*(.31f+j*.094f)-R*(.101f-j*.012f)+U*j*.014f,.043f,j==0?Gold:Mint);
+                    break;
                 case 1:
                     for(int i=0;i<8;i++){
                         V Hook(int j)=>tip+U*.26f+Quaternion.AngleAxis(j*29,R)*(-U*.26f);
@@ -140,6 +206,7 @@ namespace Liminal
                     for(int j=0;j<3;j++)Line(U*.12f+F*(.8f+.1f*j),U*.12f+F*(.86f+.1f*j),.18f,Gold);
                     Gem(h,U*.22f+F*.88f,.074f,Red);break;
             }
+            return null;
         }
     }
 }

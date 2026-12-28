@@ -185,7 +185,10 @@ namespace Liminal
             }
             Fill(w-247,h-108,223,84,Deep,.86f);
             Text(w-244,h-106,217,27,designs.arms[p.weapon].name,17,Pale,true,true);
-            Text(w-244,h-82,217,31,"Q    "+powers[selected]+(me.cast>0?"    "+me.cast.ToString("0.0"):""),18,Gold,true,true);
+            int charge=p.Charge(selected==7?45:13);
+            bool depleted=me.stable<=charge;
+            string use=me.cast>0?me.cast.ToString("0.0")+" s":depleted?"Low":charge.ToString();
+            Text(w-244,h-82,217,31,"Q    "+powers[selected]+"    "+use,18,depleted?"FF987F":Gold,true,true);
             Text(w-244,h-53,217,23,"B   Crafting      Tab   Help",15,Dim,true,true);
             if(game.lessons!=0){
                 if((game.lessons&(1<<lesson))==0)lesson=FirstSchool();
@@ -268,9 +271,11 @@ namespace Liminal
             }
             if(panel=="intro"||panel=="help"){
                 Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"B opens crafting. N opens construction. E gathers up close. Hold Alt for bearings. K lists creatures. M opens the chart. H recalls you. Z digs soil and X raises earth. T restores a bridge. G turns gravity toward a surface. R releases.",21,Light);
-                string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
+                string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Primary       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";
+                if(panel=="help"&&Button(x+416,y+573,278,"Weapons and relics"))OpenBook(1,Stats(me).weapon);
+                if(panel=="help"&&Button(x+714,y+573,264,"Compare armor"))OpenBook(5,Stats(me).coat);
                 return;
             }
             if(panel=="decision"){

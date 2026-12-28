@@ -35,6 +35,25 @@ namespace Liminal
         public string killer, decisionBy;
     }
 
+    public enum Harm { Cut, Crush, Pierce, Cold, Time, Hunger }
+    public sealed class Mantle
+    {
+        public readonly string name;
+        public readonly int armor,wood,ore,fruit,hunts,vaults,level;
+        public readonly float cost;
+        Mantle(string name,int armor,int wood,int ore,int fruit=0,int hunts=0,int vaults=0,int level=1,float cost=1){
+            this.name=name;this.armor=armor;this.wood=wood;this.ore=ore;this.fruit=fruit;
+            this.hunts=hunts;this.vaults=vaults;this.level=level;this.cost=cost;
+        }
+        public static readonly Mantle[] all={
+            new Mantle("Travelling clothes",0,0,0),
+            new Mantle("Windfall silk",6,3,0,fruit:2,cost:.85f),
+            new Mantle("Ferryman’s brigandine",14,6,3,hunts:1),
+            new Mantle("Keel of the drowned bell",24,5,8,vaults:2,level:4,cost:1.25f)
+        };
+        public int Charge(int amount)=>(int)Math.Round(amount*cost,MidpointRounding.AwayFromZero);
+    }
+
     [Serializable] public class Traveller
     {
         public string id;
@@ -55,9 +74,40 @@ namespace Liminal
         public bool Wears(int i)=>(attuned&(1<<i))!=0;
         public bool Owns(int i)=>i==0||(weapons&(1<<i))!=0;
         public int ManaLimit=>80+Level*4+(Wears(9)?44:0)+(Wears(16)?20:0);
+        public int coat,coats;
+        public bool HasCoat(int i)=>i==0||(coats&(1<<i))!=0;
+        public bool CanDress(int i){
+            if(i<0||i>=Mantle.all.Length||i==coat)return false;
+            var m=Mantle.all[i];
+            return HasCoat(i)||Level>=m.level&&Count(hunts)>=m.hunts&&Vaults>=m.vaults&&
+                wood>=m.wood&&ore>=m.ore&&fruit>=m.fruit;
+        }
+        public bool Dress(int i){
+            if(!CanDress(i))return false;
+            if(!HasCoat(i)){
+                var m=Mantle.all[i];
+                Discover();wood-=m.wood;ore-=m.ore;fruit-=m.fruit;
+                coats|=1<<i;
+            }
+            coat=i;return true;
+        }
+        public int Charge(int amount)=>Mantle.all[coat].Charge(amount);
+        public float Drag=>coat==3?.55f:1;
+        public int Reduce(int amount,Harm type){
+            float rate=1;
+            if(coat==1&&type==Harm.Cold)rate=.5f;
+            if(coat==2&&(type==Harm.Cut||type==Harm.Pierce))rate=.75f;
+            if(coat==3&&(type==Harm.Crush||type==Harm.Time))rate=.8f;
+            float effective=type==Harm.Hunger?0:Armor;
+            return (int)Math.Ceiling(amount*(1-.18f*Bonus(5))*rate*100/(100+effective));
+        }
+        public int Fall(float speed,float gravity){
+            float excess=Math.Max(0,speed-23);
+            return (int)Math.Min(90,excess*2.5f*Math.Min(2,gravity/23)*(coat==3?1.6f:coat==1?.8f:1));
+        }
         public int ArmorLimit{
             get{
-                int protection=2*ranks;
+                int protection=2*ranks+Mantle.all[coat].armor;
                 for(int i=0;i<plating.Length;i++)if(Wears(i))protection+=plating[i];
                 return protection;
             }
@@ -72,6 +122,7 @@ namespace Liminal
             return true;
         }
         public bool SoundLoadout(){
+            if(coat<0||coat>=Mantle.all.Length||(coats&~14)!=0||!HasCoat(coat))return false;
             if((attuned&~relics)!=0||attuned<0||relics<0||relics>524287||Count(attuned)>3||
                records<0||records>65535||fieldXp<0||fieldXp>720||weapons<0||weapons>16383||
                !(spent>=0&&spent<=192&&broken>=0&&broken<=96))return false;

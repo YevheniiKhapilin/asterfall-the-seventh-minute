@@ -19,7 +19,7 @@ namespace Liminal
     {
         public int id,kind,hp,max,species,morph,swing;
         public bool hostile;
-        public float windup,reaction,reachTime,spent,broken;
+        public float windup,reaction,reachTime,spent,broken,dry,armorDelay;
         public V p,u,recoil;
         public Quaternion q;
         public string owner;
@@ -157,6 +157,7 @@ namespace Liminal
                 if(o.action=="build"||o.action=="remove"){BuildCommand(b,o);return;}
                 if(o.action=="ring"){StrikeBell(b,o.option);return;}
                 if(o.action=="gather"){Gather(b,o.option);return;}
+                if(o.action=="coat"){Outfit(b,o.option);return;}
                 if(o.action=="socket"){Socket(b,o.option,o.key);return;}
                 if(o.action=="make"){Make(b,o.option);return;}
                 if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option,o.key);
@@ -197,7 +198,10 @@ namespace Liminal
             foreach(var p in s.poses){
                 if(!bodies.TryGetValue(p.id,out var b))b=Spawn(p.kind,p.p,p.id,p.owner,p.species,p.morph);
                 if((b.pos-p.p).sqrMagnitude>400)b.rb.position=p.p;
-                if(b.human){Stats(b).spent=p.spent;Stats(b).broken=p.broken;}
+                if(b.human){
+                    Stats(b).spent=p.spent;Stats(b).broken=p.broken;
+                    b.dry=p.dry;b.hitAt=Time.time-6+p.armorDelay;
+                }
                 b.swing=p.swing;b.recoil=p.recoil;b.enemyShot=p.hostile;
                 b.anchored=p.anchored;b.reaction=p.reaction;b.reachTime=p.reachTime;b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
@@ -223,7 +227,9 @@ namespace Liminal
             if((int)(clock*15)%45==0)needsSync=true;
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
             var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
-                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,spent=b.human?Stats(b).spent:0,broken=b.human?Stats(b).broken:0,swing=b.swing,recoil=b.recoil,hostile=b.enemyShot,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
+                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,
+                    dry=Mathf.Max(b.dry,0),armorDelay=b.human?Mathf.Clamp(6-Time.time+b.hitAt,0,6):0,
+                    spent=b.human?Stats(b).spent:0,broken=b.human?Stats(b).broken:0,swing=b.swing,recoil=b.recoil,hostile=b.enemyShot,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
                     max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,anchored=b.anchored,attack=b.attack,cast=b.cast}).ToArray()};
             var data=JsonUtility.ToJson(s);
             using var w=new FastBufferWriter(data.Length*2+16,Allocator.Temp);

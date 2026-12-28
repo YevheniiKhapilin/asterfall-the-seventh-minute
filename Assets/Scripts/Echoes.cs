@@ -26,12 +26,13 @@ namespace Liminal
         }
         void Shift(Body b)
         {
-            if(b.stable<=18||b.hook>0)return;
+            int cost=Stats(b).Charge(18);
+            if(b.stable<=cost||b.hook>0)return;
             int at=Area(b.pos);
-            if(at>=0){int old=context;context=at;RestoreSpan();context=old;b.stable-=18;b.hook=.8f;}
+            if(at>=0){int old=context;context=at;RestoreSpan();context=old;b.stable-=cost;b.hook=.8f;}
             else if(at==-2||at==-4){
                 foreach(var t in bodies.Values)if(t.live&&t.kind==5&&Area(t.pos)==at){t.enemyShot=false;t.rb.linearVelocity*=-1;}
-                b.stable-=18;b.hook=2;Ritual(b,8);
+                b.stable-=cost;b.hook=2;Ritual(b,8);
             }
         }
         void WindField(Body b,float dt)

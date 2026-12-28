@@ -299,6 +299,7 @@ namespace Liminal
             }
             if(building&&Input.GetKeyDown(KeyCode.Escape)){DropPreview();return;}
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
+            if(panel=="pack"&&typingKit)return;
             if(Input.GetKeyDown(KeyCode.B)){if(panel=="pack")panel="";else OpenBook(0);return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
             if(Input.GetKeyDown(KeyCode.K)){panel=panel=="guide"?"":"guide";return;}
@@ -363,7 +364,7 @@ namespace Liminal
                 if(b.foe)Flutter(b);
                 if(b.kind==5)SpinDart(b);
             }
-            ShowPin();
+            Hands();ShowPin();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
 #endif

@@ -26,9 +26,24 @@ class Check
             Expect(items.SoundLoadout()&&items.ArmorLimit==Traveller.plating[a]+Traveller.plating[b]+Traveller.plating[d]);
             Expect(!items.Wear(a,true)&&items.Count(items.attuned)==3);
             Expect(items.Wear(a,false)&&items.Wear(a,true)&&items.SoundLoadout());
+            int baseArmor=items.ArmorLimit;
+            items.wood=14;items.ore=11;items.fruit=2;items.hunts=1;
+            for(int i=1;i<=3;i++){
+                Expect(items.Dress(i)&&items.ArmorLimit==baseArmor+Mantle.all[i].armor&&items.SoundLoadout());
+                Expect(!items.Dress(i));
+            }
+            Expect(items.wood==0&&items.ore==0&&items.fruit==0&&items.coats==14);
+            Expect(items.Dress(0)&&items.Dress(2)&&items.Dress(3)&&items.Dress(1)&&items.Dress(0)&&items.ArmorLimit==baseArmor);
             combinations++;
         }
         Console.WriteLine(combinations+" three-relic loadouts");
+        var weight=new Traveller{coats=14};
+        Expect(!weight.CanDress(-1)&&!weight.CanDress(int.MaxValue)&&weight.Fall(21,46)==0);
+        int fall=weight.Fall(36,23);
+        Expect(fall>0&&weight.Fall(36,12)<fall&&weight.Fall(36,34)>fall);
+        Expect(weight.Dress(3)&&weight.Fall(36,23)>fall&&weight.Charge(13)==16&&weight.Charge(45)==56);
+        Expect(weight.Dress(1)&&weight.Fall(36,23)<fall&&weight.Reduce(20,Harm.Cold)<weight.Reduce(20,Harm.Cut));
+        weight.coats=-1;Expect(!weight.SoundLoadout());
         var fresh=new Traveller();
         Expect(fresh.SoundLoadout()&&fresh.Level==1&&fresh.Mana==84&&fresh.Armor==0);
         Expect(!fresh.Wear(18,true));

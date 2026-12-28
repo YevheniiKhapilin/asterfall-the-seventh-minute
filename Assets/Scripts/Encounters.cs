@@ -42,7 +42,7 @@ namespace Liminal
                     foreach(var p in party.Values){
                         if(Area(p.pos)!=-2)continue;
                         if(phase==0)p.rb.linearVelocity=U*11;
-                        if(phase==1)p.rb.linearVelocity=(b.pos-p.pos).normalized*15;
+                        if(phase==1)p.rb.linearVelocity=(b.pos-p.pos).normalized*15*Stats(p).Drag;
                         if(phase==2){p.stable=Mathf.Max(6,p.stable-16);Shoot(b,p.pos-b.pos,0);}
                     }
                     Flash(new[]{"The guardian lifts the court","The guardian draws you in","The guardian takes a second"}[phase]);
@@ -51,7 +51,7 @@ namespace Liminal
             }
             if(stageIndex%3!=0)return;
             switch(region){
-                case 0:player.rb.linearVelocity=-delta.normalized*12+U*5;break;
+                case 0:player.rb.linearVelocity=-delta.normalized*12*Stats(player).Drag+U*5;break;
                 case 1:for(int a=-30;a<=30;a+=15)Shoot(b,delta,a);break;
                 case 2:b.rb.linearVelocity=delta.normalized*19; b.stun=.38f;b.force=O;break;
                 case 3:player.stable=Mathf.Max(6,player.stable-20);break;

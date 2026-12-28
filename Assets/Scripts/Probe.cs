@@ -344,6 +344,25 @@ namespace Liminal
                 while(party.Count<4&&Time.realtimeSinceStartup<until)yield return null;
                 yield return new WaitForSecondsRealtime(.8f);
                 Debug.Log("PROBE sync "+party.Count+" / local "+local+" / "+region+" / "+error);
+                if(!guest){
+                    foreach(var b in party.Values){
+                        var t=Stats(b);t.wood=3;t.fruit=2;t.relics=1<<18;t.fieldXp=60;
+                    }
+                    Save();
+                }
+                until=Time.realtimeSinceStartup+9;
+                while((me==null||Stats(me).wood<3)&&Time.realtimeSinceStartup<until)yield return null;
+                if(guest){
+                    Send(new Order{action="coat",option=1});Send(new Order{action="coat",option=1});
+                    Send(new Order{action="socket",option=18,key=1});
+                }else{Outfit(me,1);Socket(me,18,1);}
+                int Dressed()=>party.Values.Count(b=>{
+                    var t=Stats(b);
+                    return t.coat==1&&t.ArmorLimit==20&&t.Wears(18)&&t.wood==0&&t.fruit==0;
+                });
+                until=Time.realtimeSinceStartup+9;
+                while(Dressed()<4&&Time.realtimeSinceStartup<until)yield return null;
+                Debug.Log("PROBE dressed "+Dressed()+" / "+local);
                 if(!guest && party.Count>1){
                     int j=0;
                     foreach(var b in party.Values){
@@ -366,9 +385,17 @@ namespace Liminal
             zoomGoal=zoom=7.4f;playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
             var heroKit=Stats(me);heroKit.relics=524287;heroKit.weapons=16382;heroKit.fieldXp=720;
             heroKit.Wear(7,true);heroKit.Wear(9,true);heroKit.Wear(18,true);
-            heroKit.weapon=10;heroKit.broken=6;heroKit.spent=52;me.hp=74;me.stable=66;me.dry=3;
+            heroKit.weapon=10;heroKit.broken=6;heroKit.spent=52;me.hp=74;me.stable=66;me.dry=1.2f;me.hitAt=Time.time-2;
             yield return Capture("dial");
+            heroKit.coats=14;heroKit.coat=2;
+            OpenBook(5,3);yield return Capture("armor");
             OpenBook(4,9);yield return Capture("relics");OpenBook(1,10);yield return Capture("atlas");
+            kitQuery="bow";entry=9;yield return Capture("comparison");
+            panel="";heroKit.coat=3;zoom=zoomGoal=3.1f;yield return Capture("keel");
+            first=true;yield return Capture("folio");
+            heroKit.weapon=6;yield return Capture("archer");
+            heroKit.weapon=0;yield return Capture("blade");
+            first=false;zoom=zoomGoal=7.4f;
             panel="";game=new Campaign();Scene(-1);
             panel="map";yield return Capture("chart");panel="";
             Scene(-1);heading=R;pitch=12;

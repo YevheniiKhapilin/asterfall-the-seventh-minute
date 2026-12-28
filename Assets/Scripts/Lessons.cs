@@ -35,7 +35,8 @@ namespace Liminal
         }
         void Technique(Body b,int n){
             if(n<0||n>3||(game.lessons&(1<<n))==0){Flash("Study the district archives first");return;}
-            if(b.stable<=24||b.cast>0)return;
+            int cost=Stats(b).Charge(24);
+            if(b.stable<=cost||b.cast>0)return;
             V dir=b.input.aim.normalized;
             if(dir.sqrMagnitude<.9f)return;
             var target=Aim(b,21,out var hit)?hit.point:b.pos+dir*9;
@@ -48,7 +49,7 @@ namespace Liminal
             else if(n==2){field.shape=Gravity.Geometry.Cylinder;field.axis=b.up;field.strength=30;}
             else field.shape=Gravity.Geometry.Still;
             fields.fields.Add(field);eddies.Add((field,clock+4.5f));
-            b.reachTime=.45f;b.cast=3;b.stable-=24;game.practice|=1<<n;
+            b.reachTime=.45f;b.cast=3;b.stable-=cost;game.practice|=1<<n;
             var frame=Group(schools[n],n==0?b.pos:target);
             frame.rotation=Quaternion.LookRotation(dir);
             for(int i=0;i<3;i++){
@@ -75,7 +76,7 @@ namespace Liminal
             Text(x,y+216,1000,46,schools[i]+"    /    "+((game.practice&(1<<i))!=0?"Practised":"Field lesson"),26,Gold,true);
             Text(x,y+278,990,90,memories[i],20);
             Text(x,y+380,990,86,drills[i],20,Mint);
-            Text(x,y+473,994,60,"Y    Cast for 24 stability       U    Switch technique       R    Release wall gravity",19,Gold,true);
+            Text(x,y+473,994,60,"Y    Cast for "+Stats(me).Charge(24)+" stability       U    Switch technique       R    Release wall gravity",19,Gold,true);
             if(Button(x,y+554,454,"Equip "+schools[i],true)){lesson=i;panel="";}
         }
     }

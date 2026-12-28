@@ -32,8 +32,8 @@ namespace Liminal
             test(t.Wear(18,true)&&t.Wear(9,true)&&t.Wear(7,true)&&!t.Wear(6,true),"mix three relics and refuse fourth");
             test(t.ManaLimit==172&&t.ArmorLimit==29&&t.Price(22)==17,"mixed mana, armor and cost modifiers");
             int hp=me.hp;me.protect=0;Damage(me,21);
-            test(me.hp==hp&&t.Armor==8,"armor absorbs first hit");
-            Damage(me,11);test(me.hp==hp-3&&t.Armor==0,"only excess damage reaches vitality");
+            test(me.hp==hp&&t.Armor==12,"29 plates mitigate 21 damage to 17 and absorb the hit");
+            Damage(me,16);test(me.hp==hp-3&&t.Armor==0,"only excess damage reaches vitality");
             t.Wear(18,false);t.Wear(18,true);
             test(t.Armor==0,"swapping relics cannot repair broken armor");
             var backup=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
@@ -105,6 +105,98 @@ namespace Liminal
             test(me.hp==26,"losing stability cannot heal wounds");
         }
 
+        void CheckMantles(Action<bool,string> test){
+            game=new Campaign();Scene(-1);var t=Stats(me);
+            t.wood=t.ore=30;t.fruit=2;
+            Outfit(me,-1);Outfit(me,4);Outfit(me,2);Outfit(me,3);
+            test(t.coat==0&&t.wood==30&&t.ore==30,"locked or invalid coats never spend supplies");
+            Outfit(me,1);Outfit(me,1);
+            test(t.coat==1&&t.wood==27&&t.fruit==0&&t.Knows(Traveller.Fruit),"silk craft debits once and remembers fruit");
+            me.stable=100;me.input=new Order{aim=F};Act(me,8,0);
+            test(me.stable==89&&t.Charge(24)==20,"light coat reduces field costs");
+            t.hunts=1;Outfit(me,2);
+            test(t.coat==2&&t.ore==27&&t.Reduce(20,Harm.Cut)<t.Reduce(20,Harm.Time),"hunt coat resists blades");
+            t.relics=3;Outfit(me,3);
+            test(t.coat==2,"early vaults still require mastery for heavy armor");
+            t.fieldXp=60;Outfit(me,3);
+            test(t.coat==3&&t.Armor==24&&t.Drag<1&&t.Charge(24)==30,"heavy coat charges more and resists pulls");
+            me.protect=0;Damage(me,20,null,Harm.Time);
+            test(t.Armor==11&&me.hp==me.limit,"time resistance and plate protection combine");
+            Outfit(me,0);Outfit(me,1);Outfit(me,3);
+            test(t.ore==19&&t.wood==16&&t.Armor==11,"swapping coats cannot duplicate materials or mend plates");
+            var copy=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
+            test(copy.Valid()&&copy.players[0].coat==3&&copy.players[0].coats==14,"coat collection survives save");
+            copy.players[0].coats=2;
+            test(!copy.Valid(),"reject an unowned coat on load");
+            me.render.Animate(me,false);
+            test(me.art.GetComponentsInChildren<Collider>().Length==0,"mantle art does not obstruct movement");
+            test(MatchesKit(true,7,"Mana")&&MatchesKit(false,10,"SPELLBOOK")&&!MatchesKit(false,2,"bow"),"gear filter matches effects and weapon classes");
+            test(Shortage(t,17,20,1,3)=="Need 1 timber, 1 ore, 1 fruit, 1 vault relic","guide reports exact shortfall");
+            var prior=Physics.simulationMode;Physics.simulationMode=SimulationMode.Script;
+            try{
+                var floor=Box(U*35,new V(20,.4f,20),Bark,true);
+                int Drop(float speed,bool lifted){
+                    me.rb.position=U*39;me.rb.rotation=Quaternion.identity;me.up=U;
+                    me.rb.linearVelocity=-U*speed;me.gravity=-U*23;
+                    t.broken=0;me.protect=0;me.hp=me.limit;me.allyLift=lifted;
+                    Physics.SyncTransforms();
+                    for(int i=0;i<13;i++)Physics.Simulate(.02f);
+                    return me.limit-me.hp+(int)t.broken;
+                }
+                test(Drop(18,false)==0,"ordinary landing spares health and armor");
+                int heavy=Drop(38,false);
+                Outfit(me,1);int light=Drop(38,false);
+                test(heavy>light&&light>0,"hard landing depends on coat and impact speed");
+                test(Drop(38,true)==0,"ally launch protects against landing damage");
+                // The ground probe reaches 12 cm farther than the actual capsule.
+                me.rb.position=U*36.24f;me.rb.linearVelocity=-U*38;
+                me.stun=0;me.takeoff=0;me.allyLift=true;me.protect=0;me.stable=100;
+                Physics.SyncTransforms();Walk(me,.02f);
+                test(me.grounded&&me.allyLift,"early floor probe retains teammate landing protection");
+                Physics.Simulate(.02f);
+                test(me.hp==me.limit&&t.broken==0,"protected descent with movement controller takes no damage");
+                Walk(me,.02f);
+                test(!me.allyLift,"landing protection ends when safely at rest");
+                floor.gameObject.SetActive(false);
+                var vertical=Box(U*35,new V(.4f,20,20),Bark,true);
+                int Side(V up){
+                    me.rb.position=U*35+R*4;me.rb.rotation=Quaternion.FromToRotation(U,up);
+                    me.up=up;me.rb.linearVelocity=-R*38;me.gravity=-up*23;
+                    t.broken=0;me.protect=0;me.hp=me.limit;me.allyLift=false;
+                    Physics.SyncTransforms();
+                    for(int i=0;i<13;i++)Physics.Simulate(.02f);
+                    return me.limit-me.hp+(int)t.broken;
+                }
+                test(Side(U)==0,"a wall brush with normal gravity is not a fall");
+                test(Side(R)==light,"rotating gravity makes the same wall a landing surface");
+                vertical.gameObject.SetActive(false);
+                me.rb.rotation=Quaternion.identity;me.up=U;me.gravity=-U*23;
+            }finally{Physics.simulationMode=prior;}
+            me.rb.position=U*39;me.rb.linearVelocity=O;
+            first=true;panel="";building=false;
+            eye.transform.SetPositionAndRotation(U*40,Quaternion.identity);
+            Physics.SyncTransforms();
+            for(int i=0;i<=Rifle;i++){
+                me.swing=i;me.attack=recovery[i]-contact[i];Hands();
+                if(Bow(i)){
+                    me.attack=recovery[i];Hands();float start=drawn.arrow.localPosition.z;
+                    me.attack-=contact[i]-.01f;Hands();
+                    test(drawn.arrow.gameObject.activeSelf&&drawn.arrow.localPosition.z<start-.2f,"bow draws before shot "+i);
+                    me.attack-=.02f;Hands();
+                    test(!drawn.arrow.gameObject.activeSelf,"bow releases at contact "+i);
+                    me.attack=.1f;Hands();
+                    test(drawn.arrow.gameObject.activeSelf,"bow reloads after launch "+i);
+                }
+                test(hand&&hand.gameObject.activeSelf&&hand.GetComponentsInChildren<Collider>().Length==0&&
+                     (i==Rifle?rifle:grip).gameObject.activeSelf&&V.Distance(hand.position,eye.transform.position)<.4f,
+                     "first-person stroke without gameplay colliders "+i);
+            }
+            var wall=Box(U*40+F*.32f,new V(3,3,.04f),Soot,true);
+            Physics.SyncTransforms();Hands();
+            test(!hand.gameObject.activeSelf,"lower first-person weapon at thin wall");
+            wall.gameObject.SetActive(false);first=false;Hands();
+            test(!hand.gameObject.activeSelf,"hide gauntlet in third person");
+        }
         IEnumerator AuditRun(){
             int failures=0,checks=0;
             void Test(bool ok,string label){
@@ -520,7 +612,7 @@ namespace Liminal
             Test(Mathf.Abs(clock-7200)<.01f,"clock after two simulated hours");
             for(int step=360000;step<12600000;step++)AdvanceClock(.02f);
             Test(Mathf.Abs(clock-252000)<.05f,"clock after seventy simulated hours");
-            CheckGear(Test);CheckCarry(Test);
+            CheckGear(Test);CheckCarry(Test);CheckMantles(Test);
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }

@@ -27,6 +27,7 @@ namespace Liminal
             V flow=Gust(b.pos);
             if(flow.sqrMagnitude<.001f)return;
             float factor=b.kind==3?.17f:b.kind==2?.55f:b.human&&b.grounded?.27f:b.kind==5?.66f:1;
+            if(b.human)factor*=Stats(b).Drag;
             b.rb.AddForce(flow*factor,ForceMode.Acceleration);
         }
         bool PathOpen(int id)=>stormWays[id]&&Mathf.Abs(Front(stormWays[id].position))<23;

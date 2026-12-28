@@ -138,7 +138,7 @@ namespace Liminal
                 case 2:Shoot(b,delta-side*.8f,0);Shoot(b,delta+side*.8f,0);break;
                 case 3:Shoot(b,delta+hero.rb.linearVelocity*.46f,0);break;
                 case 4:hero.rb.AddForce(b.up*8,ForceMode.VelocityChange);Shoot(b,delta+b.up,0);break;
-                case 5:hero.rb.AddForce(-dir*9,ForceMode.VelocityChange);hero.drift=.24f;break;
+                case 5:hero.rb.AddForce(-dir*9*Stats(hero).Drag,ForceMode.VelocityChange);hero.drift=.24f;break;
                 case 6:b.rb.linearVelocity=side*12;b.stun=.28f;b.force=O;Shoot(b,delta,0);break;
                 case 7:for(int j=-2;j<=2;j++)Shoot(b,delta,j*8);break;
                 case 8:hero.rb.AddForce(side*11,ForceMode.VelocityChange);hero.drift=.22f;Shoot(b,delta,0);break;
@@ -150,7 +150,7 @@ namespace Liminal
                 case 14:Shoot(b,delta,0);Shoot(b,delta,25);Shoot(b,delta,-25);break;
                 case 15:hero.drift=.32f;hero.rb.linearVelocity*=.38f;Shoot(b,delta,0);break;
             }
-            if(delta.sqrMagnitude<10)Damage(hero,9,b.pos);
+            if(delta.sqrMagnitude<10)Damage(hero,9,b.pos,attack==12?Harm.Time:attack==1||attack==9?Harm.Crush:Harm.Cut);
             return attack;
         }
         void Catalogue(float x,float y){

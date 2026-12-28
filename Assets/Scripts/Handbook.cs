@@ -5,7 +5,7 @@ namespace Liminal
     public partial class Game
     {
         int page,entry;
-        static readonly string[] pages={"Camp","Weapons","Construction","Cottages","Relics"};
+        static readonly string[] pages={"Camp","Weapons","Construction","Cottages","Relics","Armor"};
         static readonly string[] joinNotes={
             "Aim at dry ground outside town. Blue bases give 100 support. Green is stable, amber is weak. Shift + right click drops unsupported pieces.",
             "Aim at a wall or doorway for the floor above it. Aim at stairs to add a landing, or another upper floor to extend it. Unsupported spans lose 34 points per tile.",
@@ -26,7 +26,7 @@ namespace Liminal
             return "";
         }
         void OpenBook(int tab,int row=0){
-            DropPreview();page=tab;entry=row;kitScroll=new Vector2(0,Mathf.Max(0,row-5)*46);panel="pack";
+            DropPreview();kitQuery="";typingKit=false;page=tab;entry=row;kitScroll=new Vector2(0,Mathf.Max(0,row-5)*46);panel="pack";
             me.input=new Order{aim=eye.transform.forward};
             if(guest)Send(me.input);
         }
@@ -38,9 +38,10 @@ namespace Liminal
             var t=Stats(me);
             float left=x+359;
             Text(x+490,y+12,440,40,$"{t.wood} timber     {t.fruit} fruit     {t.ore} ore     {t.soil} soil",18,Gold,true);
-            for(int i=0;i<pages.Length;i++)if(Button(x+205*i,y+93,193,pages[i],page==i,40)){
-                page=i;entry=0;kitScroll=Vector2.zero;
+            for(int i=0;i<pages.Length;i++)if(Button(x+171*i,y+93,159,pages[i],page==i,40)){
+                page=i;entry=0;kitScroll=Vector2.zero;ClearSearch();
             }
+            if(page==5){Wardrobe(x,y,t);return;}
             if(page==1||page==4){Kit(x,y,t);return;}
             bool camp=page==0,frame=page==2;
             int count=camp?recipes.recipes.Length:frame?parts.Length:3;

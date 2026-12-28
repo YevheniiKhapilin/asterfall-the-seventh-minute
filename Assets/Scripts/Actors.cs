@@ -42,7 +42,7 @@ namespace Liminal
         public V pos=>rb.position;
         public V up=V.up, checkpoint, force, nextPos;
         public float takeoff,coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
-        public bool grounded,tired,guard;
+        public bool grounded,tired,guard,allyLift;
         public float exposure;
         public bool human=>kind==0;
         public bool foe=>kind>0&&kind<4;
@@ -115,9 +115,11 @@ namespace Liminal
             public void Animate(Body b,bool hide){
                 root.gameObject.SetActive(!hide);
                 if(hide)return;
+                DressMantle(world.Stats(b).coat);
                 Blink(Time.time*1.97f);
                 mask.localRotation=Quaternion.Euler(4*Mathf.Sin(Time.time*2),0,3*Mathf.Cos(Time.time*1.4f));
                 Equip(b.attack>0?b.swing:b.weapon);
+                bowArt?.Draw(b.attack);
                 Perform(b);
             }
         }
@@ -189,12 +191,12 @@ namespace Liminal
             b.removed=true; b.rb.gameObject.SetActive(false);
             if(b.kind==5){bodies.Remove(b.id);Destroy(b.rb.gameObject);}
         }
-        void Damage(Body b,int amount,V? from=null)
+        void Damage(Body b,int amount,V? from=null,Harm type=Harm.Crush)
         {
             if(b.removed||b.kind>=4||b.protect>0)return;
             if(b.human){
                 var pack=Stats(b);
-                amount=Mathf.CeilToInt(amount*(1-.18f*pack.Bonus(5)));
+                amount=pack.Reduce(amount,type);
                 int shield=Mathf.Min(amount,pack.Armor);
                 pack.broken+=shield;amount-=shield;
             }
@@ -233,7 +235,7 @@ namespace Liminal
             b.rb.position=b.checkpoint;
             b.rb.linearVelocity=O;b.up=U;b.anchored=false;b.hp=b.limit;
             b.takeoff=b.reachTime=b.reaction=b.stun=b.drift=b.coyote=b.buffer=b.boost=b.attack=b.exposure=0;
-            b.pendingHit=false;b.recoil=O;b.grounded=false;b.input=new Order{aim=F};
+            b.allyLift=false;b.pendingHit=false;b.recoil=O;b.grounded=false;b.input=new Order{aim=F};
             b.protect=2;b.stable=100;b.force=O;b.drift=0;
             if(b==me)Flash("Recalled to your last safe ground");
         }
@@ -244,8 +246,18 @@ namespace Liminal
             var other=relay?relay.body:null;
             if(b.kind==5){
                 if(b.morph==1){HitMissile(b,other);return;}
-                if(other!=null&&((other.human&&b.enemyShot)||(other.foe&&!b.enemyShot)))Damage(other,b.enemyShot?14:94,b.pos);
+                if(other!=null&&((other.human&&b.enemyShot)||(other.foe&&!b.enemyShot)))Damage(other,b.enemyShot?14:94,b.pos,b.shooter?.kind==3?Harm.Time:Harm.Pierce);
                 Vanish(b);return;
+            }
+            if(b.human&&other==null&&b.protect<=0&&!b.allyLift&&b.pos.y>tide+1){
+                // Only the normal component on a floor in the current gravity frame counts.
+                float closing=0;
+                for(int i=0;i<hit.contactCount;i++){
+                    var normal=hit.GetContact(i).normal;
+                    if(V.Dot(normal,b.up)>.46f)closing=Mathf.Max(closing,V.Dot(hit.relativeVelocity,normal));
+                }
+                int cost=Stats(b).Fall(closing,b.gravity.magnitude);
+                if(cost>0){Damage(b,cost);b.protect=Mathf.Max(b.protect,.12f);}
             }
             float speed=hit.relativeVelocity.magnitude;
             if(b.foe && speed>8 && Time.time-b.hitAt>.16f && (b.stun>0 || (other!=null&&other.kind==4&&other.stun>0))){

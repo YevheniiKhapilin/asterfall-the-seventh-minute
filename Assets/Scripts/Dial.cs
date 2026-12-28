@@ -70,18 +70,22 @@ namespace Liminal
             Text(l,y+15,228,23,"Vitality    "+me.hp+" / "+me.limit,16,Pale,true);
             Gauge(y+39,229,12,life,ruby,"FFAC80",echoHealth);
             int seats=Mathf.Clamp((p.ArmorLimit+4)/5,3,11);
-            Text(l,y+53,89,22,"Armor  "+p.Armor,15,ivory,true);
-            float span=148f/seats;
+            Text(l,y+53,110,22,"Armor  "+p.Armor+" / "+p.ArmorLimit,15,ivory,true);
+            float span=126f/seats;
             for(int i=0;i<seats;i++){
                 float amount=p.ArmorLimit==0?0:Mathf.Clamp01(p.Armor*seats/(float)p.ArmorLimit-i);
-                Lacquer(plate,l+81+i*span,y+59,span,11,"685249");
-                if(amount>0)Lacquer(plate,l+81+i*span,y+59,span*amount,11,ivory);
+                Lacquer(plate,l+103+i*span,y+59,span,11,"685249");
+                if(amount>0)Lacquer(plate,l+103+i*span,y+59,span*amount,11,ivory);
             }
+            // The hairline fills during the quiet period, then gives way to plate repairs.
+            float quiet=Mathf.Clamp01((Time.time-me.hitAt)/6);
+            if(p.broken>0&&p.ArmorLimit>0&&quiet<1)Fill(l+103,y+71,126*quiet,1,copper);
             int cost=p.Price(designs.arms[p.weapon].mana);
             string casts=cost==0?"": "    /    "+(int)(p.Mana/cost)+" casts";
             Text(l,y+74,235,22,"Mana    "+(int)p.Mana+" / "+p.ManaLimit+casts,15,cost>p.Mana?Gold:"ADE3F4",true);
             Gauge(y+98,229,9,p.Mana/p.ManaLimit,aqua,"CBF7FF");
             if(cost>0)for(int j=cost;j<p.ManaLimit;j+=cost)Fill(l+229f*j/p.ManaLimit,y+97,2,11,Soot,.8f);
+            if(me.dry>0&&p.spent>0)Fill(l,y+109,229*Mathf.Clamp01(1-me.dry/1.2f),1,"B7E3ED");
             GUI.DrawTexture(new Rect(x,y+3,126,126),clockFace);
             for(int j=0;j<32;j++){
                 float a=(j/31f*290-235)*Mathf.Deg2Rad;

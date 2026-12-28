@@ -40,7 +40,7 @@ namespace Liminal
             t.heat=Mathf.Clamp(t.heat+dt*(fire||hut||sheltered?4:t.Wears(1)?.15f:wet?-1.35f:daylight<.24f||b.pos.y>48?-.22f:.4f),0,100);
             if(t.food<=0||t.water<=0||t.heat<=0){
                 b.exposure+=dt;
-                if(b.exposure>=4){b.exposure=0;Damage(b,3);}
+                if(b.exposure>=4){b.exposure=0;Damage(b,3,null,t.food<=0||t.water<=0?Harm.Hunger:Harm.Cold);}
             }
             if(fire||hut)b.stable=Mathf.Min(100,b.stable+dt*20);
         }
