@@ -197,11 +197,25 @@ namespace Liminal
             }
             if(near!=null){
                 Fill(cx-195,cy+74,390,43,Deep,.95f);
-                Text(cx-192,cy+74,384,43,"E    /    "+(near.action=="seal"?Inscription(near.index):near.action=="plot"?BuildingLabel(near.area,near.index):near.label),18,Gold,true,true);
+                Text(cx-192,cy+74,384,43,Prompt(near),18,Gold,true,true);
             }
             if(Time.unscaledTime<expires){
                 Fill(cx-330,h-210,660,64,Deep,.9f);Text(cx-311,h-208,622,60,message,17,Pale,true,true);
             }
+        }
+        string Prompt(Point m){
+            if(m.action=="plot")return "E    /    "+BuildingLabel(m.area,m.index);
+            if(m.action!="seal"&&m.action!="hub")return "E    /    "+m.label;
+            if(game.ending>=0)return fate.name;
+            if(m.action=="hub")return Settlement==0?"6 + Q   /   Draw a cable":Settlement==6?"5 + Q   /   Spin flywheel":"E   /   "+m.label;
+            string name=Inscription(m.index);
+            return Settlement switch {
+                3=>"4 + Q   /   Crush gun",
+                5=>(anchors[m.index]+1)+" + Q   /   "+name,
+                8=>"7 + Q then T   /   Close echo",
+                9=>"T   /   "+name,
+                _=>"E   /   "+name
+            };
         }
         int FirstSchool(){for(int i=0;i<4;i++)if((game.lessons&(1<<i))!=0)return i;return 0;}
         string Who(string name)
