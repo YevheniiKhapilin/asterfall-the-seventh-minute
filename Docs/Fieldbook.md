@@ -6,9 +6,9 @@ Open **B** for the public crafting and building guide. **N** goes directly to Co
 
 ## Read the dial
 
-Red measures vitality. The gold plates absorb damage first and repair at five points per second after six seconds without a hit. Unarmored travellers start with empty plates. The violet dial measures gravitational stability. The three stones along its rim show occupied relic sockets.
+Red measures vitality. Gold shows remaining plates and total capacity. Plates reduce incoming hits, then absorb the damage before it reaches your health. Plates repair at five points per second after six seconds without a hit. Watch the fine lines below the armor and mana displays for the delay before each starts recovering. Unarmored travellers start with empty plates. The violet dial measures gravitational stability. The three stones along its rim show occupied relic sockets.
 
-Blue measures mana. The marks indicate the cost of the selected spellbook, including discounts. A book cannot fire without enough mana. Mana starts at 84, grows by four per level and recovers at ten per second after a 1.2 second pause. Gravity powers use stability.
+Blue measures mana. The marks indicate the cost of the selected spellbook, including discounts. A book needs enough mana to start a cast. The cost comes out when the spell leaves the page. Switching weapons during the windup cancels the cast for free. Mana starts at 84, grows by four per level and recovers at ten per second after a 1.2 second pause. Gravity powers use stability.
 
 ## A route through the equipment
 
@@ -20,7 +20,32 @@ Blue measures mana. The marks indicate the cost of the selected spellbook, inclu
 
 ![Relic detail and three filled sockets](art/relics.png)
 
+## Dress for the crossing
+
+Open **B → Armor**. Craft a coat once. Change freely outside the court. You keep all three sockets and any damage to your armor. The guide previews your new armor limit and how much stability a cast takes. Leave at least a sliver of stability in reserve.
+
+| Coat | Recipe | Plates | Ordinary Q / Horizon / Y / T | Reason to wear it |
+|---|---|---:|---|---|
+| Travelling clothes | Start here | 0 | 13 / 45 / 24 / 18 | Keeps your relic and forge protection |
+| Windfall silk | 3 timber and 2 fruit | 6 | 11 / 38 / 20 / 15 | Glide 2 m/s faster. Halve cold damage and soften hard landings. |
+| Ferryman’s brigandine | Win a hunt, then spend 6 timber and 3 ore | 14 | 13 / 45 / 24 / 18 | Take 25% less damage from cuts and piercing shots. |
+| Keel of the drowned bell | Reach level 4, recover two vault relics, then spend 5 timber and 8 ore | 24 | 16 / 56 / 30 / 23 | Aerial slams hit 50% harder. Resist 45% of direct pulls and walking gusts and 20% of crush and time damage. Heavy landings hurt more. |
+
+An impact faster than 23 m/s into the ground can hurt you. Ground follows your current gravity. Hold **Space** to slow your descent. A teammate can launch you and you can land safely.
+
+![Comparing the keel against a brigandine](art/armor.png)
+
+![The keel coat with brass shoulders and a three-stone back](art/keel.png)
+
 ## Weapons
+
+Press **V** to see your weapon in hand. Watch the bowstring draw or the book lift as you attack. The weapon lowers against nearby walls. Open **B → Weapons** and search for a name, reward source or effect. Try **bow** or **mana**. Compare a hit, recovery time and mana cost against what you have equipped. The Gale bow comparison shows damage per arrow.
+
+![First-person Atlas of the Fall](art/folio.png)
+
+![Searching the guide for a bow](art/comparison.png)
+
+![Juniper bow in first person](art/archer.png)
 
 The table gives base values before tier multipliers, resistances, ranks and relic bonuses. Left click uses the equipped design. Right click fires the service rifle outside construction.
 

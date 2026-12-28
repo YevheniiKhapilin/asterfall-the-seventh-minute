@@ -1,5 +1,9 @@
 # Asterfall playtest progress
 
+## Coats and weapon handling
+
+The first-person gauntlet, gear search, comparisons, armor choices and directional landing rules are playable. The latest full Mac suite passed 288 audit checks, 87 campaign checks and 7 clock checks. Four local processes verified a purchase and relic placement per player before moving apart. See [the fieldbook](Docs/Fieldbook.md) for recipes and [the test log](Docs/checks.txt) for individual checks.
+
 ## Brass dial playtest
 
 The [fieldbook](Docs/Fieldbook.md) lists current weapon and relic routes, the vaults and all monster pairings. [Verification](Docs/StormQA.md) covers the latest test scope. Preserve the existing save indices. The first six weapon IDs are unchanged. The updated agreement register tracks remaining production work.

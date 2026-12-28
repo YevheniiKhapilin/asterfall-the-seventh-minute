@@ -1,5 +1,9 @@
 # Asterfall — The Seventh Minute
 
+## Armor and first-person playtest
+
+The host validates coat purchases. Keep the serialized coat indices stable, including zero for travelling clothes. Aiming, contact and payment use the same attack clock. The three bowstrings and two camera views share its timing. Check [the equipment plan](Docs/EquipmentPlan.md) and [recent regressions](Docs/StormQA.md) before changing fall protection or alert timing. Full armor sets, durability, human balance tests and the longer campaign remain in the register.
+
 ## Brass dial playtest
 
 The [fieldbook](Docs/Fieldbook.md) lists current weapon and relic routes, the vaults and all monster pairings. [Verification](Docs/StormQA.md) covers the latest test scope. Preserve the existing save indices. The first six weapon IDs are unchanged. The updated agreement register tracks remaining production work.

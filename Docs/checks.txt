@@ -205,7 +205,7 @@ AUDIT OK level unlocks an already earned relic
 AUDIT OK one charge for crafted compass
 AUDIT OK mix three relics and refuse fourth
 AUDIT OK mixed mana, armor and cost modifiers
-AUDIT OK armor absorbs first hit
+AUDIT OK 29 plates mitigate 21 damage to 17 and absorb the hit
 AUDIT OK only excess damage reaches vitality
 AUDIT OK swapping relics cannot repair broken armor
 AUDIT OK loadout and depletion survive save
@@ -233,7 +233,60 @@ AUDIT OK empty mana blocks spell
 AUDIT OK regeneration delay
 AUDIT OK mana returns after casting delay
 AUDIT OK armor recovers after leaving combat
-AUDIT COMPLETE 235 checks 0 failed
+AUDIT OK resume preserves vitality and stability
+AUDIT OK resume preserves armor and mana recovery delays
+AUDIT OK resume preserves spent mana and broken plates
+AUDIT OK cancelled windup consumes no mana
+AUDIT OK completed windup spends once
+AUDIT OK losing stability cannot heal wounds
+AUDIT OK locked or invalid coats never spend supplies
+AUDIT OK silk craft debits once and remembers fruit
+AUDIT OK light coat reduces field costs
+AUDIT OK hunt coat resists blades
+AUDIT OK early vaults still require mastery for heavy armor
+AUDIT OK heavy coat charges more and resists pulls
+AUDIT OK time resistance and plate protection combine
+AUDIT OK swapping coats cannot duplicate materials or mend plates
+AUDIT OK coat collection survives save
+AUDIT OK reject an unowned coat on load
+AUDIT OK mantle art does not obstruct movement
+AUDIT OK gear filter matches effects and weapon classes
+AUDIT OK guide reports exact shortfall
+AUDIT OK ordinary landing spares health and armor
+AUDIT OK hard landing depends on coat and impact speed
+AUDIT OK ally launch protects against landing damage
+AUDIT OK early floor probe retains teammate landing protection
+AUDIT OK protected descent with movement controller takes no damage
+AUDIT OK landing protection ends when safely at rest
+AUDIT OK a wall brush with normal gravity is not a fall
+AUDIT OK rotating gravity makes the same wall a landing surface
+AUDIT OK first-person stroke without gameplay colliders 0
+AUDIT OK first-person stroke without gameplay colliders 1
+AUDIT OK first-person stroke without gameplay colliders 2
+AUDIT OK first-person stroke without gameplay colliders 3
+AUDIT OK first-person stroke without gameplay colliders 4
+AUDIT OK first-person stroke without gameplay colliders 5
+AUDIT OK bow draws before shot 6
+AUDIT OK bow releases at contact 6
+AUDIT OK bow reloads after launch 6
+AUDIT OK first-person stroke without gameplay colliders 6
+AUDIT OK first-person stroke without gameplay colliders 7
+AUDIT OK first-person stroke without gameplay colliders 8
+AUDIT OK bow draws before shot 9
+AUDIT OK bow releases at contact 9
+AUDIT OK bow reloads after launch 9
+AUDIT OK first-person stroke without gameplay colliders 9
+AUDIT OK first-person stroke without gameplay colliders 10
+AUDIT OK first-person stroke without gameplay colliders 11
+AUDIT OK first-person stroke without gameplay colliders 12
+AUDIT OK bow draws before shot 13
+AUDIT OK bow releases at contact 13
+AUDIT OK bow reloads after launch 13
+AUDIT OK first-person stroke without gameplay colliders 13
+AUDIT OK first-person stroke without gameplay colliders 14
+AUDIT OK lower first-person weapon at thin wall
+AUDIT OK hide gauntlet in third person
+AUDIT COMPLETE 288 checks 0 failed
 PASS migrate previous slot
 PASS recover damaged slot
 PASS gravity axis (1.00, 0.00, 0.00)
@@ -331,17 +384,18 @@ PASS hearth day 6
 PASS 360000 physics steps retain world time
 CLOCK CHECK COMPLETE
 crew-0.log PROBE sync 4 / local 0 / -1 /
+crew-0.log PROBE dressed 4 / 0
 crew-0.log PROBE split 4 / local area 0 / tiles 134
 crew-0.log PROBE party 4 /
 crew-1.log PROBE sync 4 / local 1 / -1 /
+crew-1.log PROBE dressed 4 / 1
 crew-1.log PROBE split 4 / local area 1 / tiles 59
 crew-1.log PROBE party 4 /
 crew-2.log PROBE sync 4 / local 2 / -1 /
+crew-2.log PROBE dressed 4 / 2
 crew-2.log PROBE split 4 / local area 2 / tiles 56
 crew-2.log PROBE party 4 /
 crew-3.log PROBE sync 4 / local 3 / -1 /
+crew-3.log PROBE dressed 4 / 3
 crew-3.log PROBE split 4 / local area 3 / tiles 59
 crew-3.log PROBE party 4 /
-7413 assertions passed
-10000 belfry seeds, one solution each, 80 local sites
-10000 dungeon seeds solved (graph and unique deduction)

@@ -5,6 +5,7 @@ import subprocess
 import json
 import zipfile
 import hashlib
+import re
 
 root=Path(__file__).resolve().parents[1]
 output=root/"Releases"
@@ -21,15 +22,35 @@ for info in sorted((root/"Library"/"PackageCache").glob("*/package.json")):
 for notice in (root/"Assets/Resources/Type").glob("*-OFL.txt"):
     shutil.copyfile(notice,licenses/notice.name)
 
+# Ship the illustrated controls and fieldbook offline, without development-only links.
+manuals={
+    "README.md": (root/"README.md").read_text().split("## Development")[0].rstrip()+"\n",
+    "Docs/Fieldbook.md": (root/"Docs/Fieldbook.md").read_text(),
+}
+pages=set()
+for name,body in manuals.items():
+    for ref in re.findall(r"!\[[^\]]*\]\(([^)]+)\)",body):
+        asset=Path(name).parent/ref
+        if asset.parent!=Path("Docs/art") or asset.suffix!=".png":
+            raise ValueError(f"Unexpected manual illustration {asset}")
+        pages.add(asset)
+
 for system,exe in (("macOS","Asterfall.app"),("Windows","Asterfall.exe"),("Linux","Asterfall.x86_64")):
     base=builds/system
     if not (base/exe).exists():
         print("Missing", system)
         continue
-    for extra in ("README.md","LICENSE","ASSETS.md","Notices"):
+    for extra in ("LICENSE","ASSETS.md","Notices"):
         src=(output if extra=="Notices" else root)/extra
         if src.is_dir():shutil.copytree(src,base/extra,dirs_exist_ok=True)
         else:shutil.copyfile(src,base/extra)
+    for name,body in manuals.items():
+        dest=base/name
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        dest.write_text(body)
+    (base/"Docs/art").mkdir(parents=True,exist_ok=True)
+    for asset in pages:
+        shutil.copyfile(root/asset,base/asset)
     archive=output/("Asterfall-"+system+".zip")
     if archive.exists():archive.unlink()
     files=[f.name for f in base.iterdir() if "DoNotShip" not in f.name and not f.name.startswith(".")]
@@ -37,7 +58,9 @@ for system,exe in (("macOS","Asterfall.app"),("Windows","Asterfall.exe"),("Linux
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
         assert {"Notices/spectral-OFL.txt","Notices/alegreyasans-OFL.txt","LICENSE","ASSETS.md"}.issubset(z.namelist())
-        print(archive.name,len(z.namelist()),"entries checked")
+        assert all(z.read(path.as_posix())==(root/path).read_bytes() for path in pages)
+        assert all(z.read(name)==body.encode() for name,body in manuals.items())
+        print(archive.name,len(z.namelist()),"entries checked",len(pages),"illustrations")
 
 with zipfile.ZipFile(output/"Asterfall-Source.zip","w",zipfile.ZIP_DEFLATED) as z:
     for folder in ("Assets","Packages","ProjectSettings","Tools","Previews","Docs",".github","Releases/Notices"):

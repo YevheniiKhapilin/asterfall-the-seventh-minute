@@ -13,5 +13,6 @@ jobs:
       - run: python3 Tools/chronicle.py --check
       - run: python3 Tools/ruins.py --check
       - run: python3 Tools/bestiary.py --check
+      - run: python3 Tools/fieldbook.py --check
       - run: python3 Tools/storybook.py && git diff --exit-code Story.md
       - run: dotnet run --project Tools/Check.csproj

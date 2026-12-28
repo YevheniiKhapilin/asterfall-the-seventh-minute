@@ -1,5 +1,14 @@
 # Changes
 
+## Coats and weapon handling
+
+- New **B → Armor** page with craftable silk, brigandine and keel coats. Compare gravity costs and protection before spending supplies.
+- New first-person gauntlet and animated weapons. The bowstring releases with the arrow. A wall close to the camera lowers the weapon.
+- Added gear search, material shortfalls, comparisons, armor capacity and recovery marks.
+- Spells spend mana on release. Wounds and recovery timers persist across reloads. Losing stability preserves wounds.
+- Landing damage follows local gravity and armor weight. Launching a teammate protects them through touchdown.
+- The [fieldbook](Docs/Fieldbook.md) and its illustrations now come with each desktop package.
+
 ## Brass dial playtest
 
 The [fieldbook](Docs/Fieldbook.md) lists current weapon and relic routes, the vaults and all monster pairings. [Verification](Docs/StormQA.md) covers the latest test scope. Preserve the existing save indices. The first six weapon IDs are unchanged. The updated agreement register tracks remaining production work.

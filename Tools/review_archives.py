@@ -22,13 +22,24 @@ def verify(folder, unity):
                 raise ValueError(f"{name} checksum mismatch")
             with zipfile.ZipFile(file) as z:
                 if z.testzip() is not None: raise ValueError(f"{name} ZIP failed")
+                if name!="Source":
+                    dlls=[path for path in z.namelist() if path.endswith("/Assembly-CSharp.dll")]
+                    if len(dlls)!=1:
+                        blocked.append(f"{name} has no unique gameplay assembly")
+                    else:
+                        gameplay=z.read(dlls[0])
+                        for method in (b"Hands", b"Outfit", b"CameraStop", b"MakeDial", b"HitMissile", b"FindGear"):
+                            if method not in gameplay:
+                                blocked.append(f"{name} missing {method.decode()}")
+                    if not {"README.md","Docs/Fieldbook.md","LICENSE","ASSETS.md"}.issubset(z.namelist()):
+                        blocked.append(f"{name} lacks the guide or notices")
                 for member in z.namelist():
                     if re.search(r"DoNotShip|(^|/)(Logs|obj|bin|\.git|\.local|Library|Temp)/|\.pdb$|\.DS_Store$",member):
                         blocked.append(f"{name}/{member} is a local artifact")
                     data=z.read(member)
                     if any(m in data for m in markers):
                         blocked.append(f"{name}/{member} contains a home path")
-                    if member.endswith("/Assembly-CSharp.dll") and b"AuditRun" in data:
+                    if member.endswith("/Assembly-CSharp.dll") and any(method in data for method in (b"AuditRun",b"LongClock",b"CheckMantles")):
                         blocked.append(f"{name}/{member} includes QA code")
                 z.extractall(scratch/name)
         result=scratch/"findings.json"

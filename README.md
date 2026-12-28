@@ -23,6 +23,8 @@ Extract the entire archive. Open Asterfall.app on macOS, Asterfall.exe on Window
 
 The three stones beneath stability indicate socketed relics. A book draws from the blue mana gauge. Gold armor plates absorb incoming damage and mend out of combat. Open **B** to browse the public guide. Press **K** for creatures. Hold **Left Alt** for more navigation and survival detail.
 
+Press **B → Armor** to try Windfall silk after collecting three timber and two fruit. **B → Weapons** and **B → Relics** support search and comparisons. **V** switches to the view through your traveller’s eyes. A spell spends mana at release. The number beside **Q** is the stability cost when the field is ready.
+
 The [equipment and dungeon fieldbook](Docs/Fieldbook.md) gives all 14 weapon routes, spell costs, vaults, wardens, relics and the sixty species. Recover two anchors to get your first spellbook. Look for an east or west bell stair, or follow a walking storm to its short-lived road. Solve the bell order by aiming at surfaces with **G**, pressing **E** after landing, and using **R** to return to the floor.
 
 ## Build in the wilderness
@@ -50,7 +52,7 @@ Meet a living witness. Approach wilderness pines and press **E** three times per
 | V, wheel | Switch first and third person, zoom |
 | Left and right mouse | Equipped weapon and rifle |
 | 1 through 8 or Alt + wheel, Q | Select and cast a gravity field |
-| U, Y | Cycle learned archive techniques, cast for 24 stability |
+| U, Y | Cycle archive techniques, cast for 20 to 30 stability depending on your coat |
 | T | Restore a span for twelve seconds or reverse shots in court |
 | B, N, Z, X | Crafting guide, construction guide, dig, fill |
 | M, H | Chart and district marker, recall to hearth |
@@ -64,7 +66,7 @@ Repel launches a target. Singularity pulls bodies to your aim point. Suspend arr
 
 Use matching builds on a trusted network. Host a private LAN party, open **Esc** and copy the invitation. Up to three guests can paste it at the title screen. A LAN code contains a local address and uses UDP 7977. Keep it private. The host owns the save and must stay connected. Everyone can choose their own destination. Any player can make lasting decisions for the campaign. Online menus leave the world running.
 
-Internet Relay requires a linked Unity Services project, enabled services and new builds. Relay and physical multi-device LAN sessions are UNTESTED. The local test runs four processes on one Mac.
+Internet Relay requires a linked Unity Services project, enabled services and new builds. Relay and physical multi-device LAN sessions are UNTESTED. The local test runs four processes on one Mac and checks coat purchases and relic sockets on every peer.
 
 ## Development
 

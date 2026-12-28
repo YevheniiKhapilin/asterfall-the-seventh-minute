@@ -1,18 +1,29 @@
 # Brass dial verification
 
-The gameplay checkpoint is 7109b63. A later test-only change gives co-op peers time to observe the same party before closing. The production compiler excludes that block. See [the executable check records](checks.txt), [fieldbook](Fieldbook.md), [plan](EquipmentPlan.md) and [earlier QA categories](QA.md).
+The gameplay checkpoint is fbb3c72. The production compiler excludes test commands. The QA and release builds use the same gameplay code. See [the executable check records](checks.txt), [fieldbook](Fieldbook.md), [plan](EquipmentPlan.md) and [earlier QA categories](QA.md).
 
 ## Results
 
 | Run | Result | What it covers |
 |---|---|---|
-| Mac Unity audit | 235 passed | Save recovery, walls, player physics, threats, weapon contacts, mana, armor, story paths, district checks and storm travel |
+| Mac Unity audit | 288 passed | Save recovery, walls, player physics, threats, weapon contacts, mana, armor, story paths, district checks and storm travel |
 | Mac campaign | 87 passed | Progress, route to guardian, recap, housing, resource depletion, crafting, support and refunds |
 | Mac clock | 7 passed | 360,000 physics steps at the hearth, equivalent to two simulated hours. The separate 70-hour check advances the clock only. |
-| Four local Unity processes | Passed | A host and three clients reported the same four participants across four districts. |
-| Standalone campaign rules | 7,413 assertions passed | Includes every one of the 969 three-relic sets, attachment limits, armor totals, late join rewards, persistence, decisions and structural validation |
+| Four local Unity processes | Passed | A host and three clients reported four travellers equipped with silk and a compass, each charged once for crafting, then four separate districts. |
+| Standalone campaign rules | 15,170 assertions passed | Includes every one of the 969 three-relic sets in travelling clothes and each of the three coats, attachment limits, armor totals, late join rewards, persistence, decisions and structural validation |
 | Seed solvers | 10,000 vault seeds and 10,000 belfry seeds | Reachability and unique solutions in the logical models. The bell generator reached 80 local sites. |
-| Unity rendering | Reviewed selected Mac captures at 1280 × 800 | HUD, weapon and relic pages, construction guide, shelter, cottage and wall landing. The separate [specimen plate](art/specimens.png) renders 60 live rigs. |
+| Unity rendering | Reviewed selected Mac captures at 1280 × 800 | Dial, first-person book and bow, armor, comparison and relic pages. Earlier views cover construction, shelter, cottage and wall landing. The separate [specimen plate](art/specimens.png) renders 60 live rigs. |
+
+## Equipment and landing regressions
+
+| Reproduction | What changed | Verified result |
+|---|---|---|
+| Save wounded with 42 stability and both recovery delays active, then reload | Save vitals and remaining durations alongside safe ground. Old saves can omit those fields. | 37 health and 42 stability survive a write, read and scene rebuild. Spent mana and broken plates also persist. |
+| Change weapons before a spell leaves the page | Check affordability on input and pay at the same contact frame as projectile creation | A cancelled cast costs zero. Two contact callbacks on the same completed spell debit 14 mana once. |
+| Drain the last stability with 26 health left | A stability recall was using the full death restore. Carry existing wounds through recall. | The player arrives with 26 health. |
+| Land at 38 m/s on a static floor | A reversed contact sign reduced the closing speed to zero. Use velocity projected onto the local floor normal. | A heavy landing costs more than silk, 18 m/s is safe, and the same wall only inflicts landing damage when local gravity turns toward it. |
+| Launch a teammate into ground-probe range at speed | The probe extends 12 cm past the capsule. It could drop protection before collision. Wait for low absolute vertical speed. | Two probes failed before the change. The full controller now preserves health and plates, then releases protection at rest. |
+| Hold the bow in first person | Move the nock above the glove and tie the string to the attack clock | All three bows draw, release and reload in simulation. The [Juniper capture](art/archer.png) shows hand clearance at rest. |
 
 ## Reproductions
 
@@ -36,7 +47,7 @@ A blocked wall in the first house trial came from choosing a plot with an obstru
 
 The 16 sky vaults share a seven-room graph family. The probe samples all 112 floors and exercises the gates, dial inputs, warden death and rewards. It positions the player at the interactions and applies test damage to the warden. It does not walk or win every route. The belfries provide 16 smaller side puzzles. Sixty combat pairings come from ten families and six castes. The geometry check compares mesh vertex counts and child transforms without colors. It is not a judgment of visual variety.
 
-**UNTESTED** Full 50-hour first act and 20-hour second act, manual difficulty for every build, every moving camera angle, new item effects during a multi-device session, internet Relay, native Windows and Linux execution, store certification and notarization. Current playable content is shorter than the duration target.
+**UNTESTED** Full 50-hour first act and 20-hour second act, manual difficulty for every build, every moving camera angle, every animated weapon and resolution, keyboard search across input layouts, new item effects during a multi-device session, internet Relay, native Windows and Linux execution, store certification and notarization. Current playable content is shorter than the duration target.
 
 ## Repeat locally
 

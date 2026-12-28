@@ -43,7 +43,7 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Agreement | Status | Evidence or gap |
 |---|---|---|
 | Weapon crafting, story and NPC rewards, bows, books and relics | Done | Fourteen primary weapons, bonus rifle, nineteen relics, source hints and twelve mastery levels. See Docs/Fieldbook.md. |
-| Armor weight, resistances, damage types, durability, weapon progression, skills | In progress | Tier multipliers, armor absorption, recovery and relic bonuses work. Weight, durability, more resistances and balance work remain. |
+| Armor weight, resistances, damage types, durability, weapon progression, skills | In progress | Three craftable coats, relic plates, five combat and exposure damage types, speed and gravity dependent landings, gust resistance and stability costs. Other slots, durability, repair crafting and full balance remain. |
 | Roughly 60 regional enemies with alternate looks, behavior, telegraphed attacks and habitat-based random spawns | In progress | 60 field entries from 10 anatomical families and six attack castes, three morphs each. 180 rig instantiations and first two volleys for all entries. Manual balance and individual identity pending. |
 | District hunts and dungeon wardens with individual arenas and optional minibosses | In progress | Sixteen hunts and shared wardens. Individual encounter design incomplete. |
 | Five additional great bosses, distinct arenas, phases, mechanics, weak points and checkpoints | Not started | Main guardian is separate |
@@ -52,7 +52,7 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Original gothic hand-drawn 3D art with ink, hatching, stylized terrain and buildings | In progress | URP art pass in place. Visual benchmark, texture quality and polish ongoing. |
 | Detailed animated players and NPCs, readable silhouettes, occupational objects, portraits | In progress | Joint animation, linked legs, interview camera and gestures. Slope extremes, clipping and animation reviews outstanding. |
 | Detailed enemy and boss textures, spell trails, effects, hit-stop, previews and sound feedback | In progress | Carved family rigs and etched shells, wing and halo motion, beams, rings and particle trails. Full effects outstanding. |
-| Journal, choice tree, bestiary, inventory, crafting, recipe pinning, build menu, map, tutorial, co-op lobby | In progress | B gives every traveller the crafting guide. N opens construction. K lists creatures. Further inventory and onboarding work pending. |
+| Journal, choice tree, bestiary, inventory, crafting, recipe pinning, build menu, map, tutorial, co-op lobby | In progress | B opens crafting, material shortfalls, gear search and comparisons. N opens construction. K lists creatures. Further inventory and onboarding work pending. |
 | Readable typography and no unwanted AI branding | In progress | Spectral and Alegreya Sans installed with licenses. No marker text found in game source. Check all release assets. |
 | Controller, full rebinding, localization, subtitles, reduced motion and color accessibility | Not started | Keyboard and mouse |
 | Graphics, display, FOV, view distance, motion, audio, difficulty and input settings | In progress | Volume, sensitivity, save slots and camera zoom only |
@@ -66,7 +66,7 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Discover materials in the world, near-only glints and permanent recipe learning | Done | Runtime harvest, replay, unload and discovery checks. Dungeon, hunt and guardian rewards feed the guide. |
 | Original brass HUD, separate mana costs, visible shield plates and mixable artifacts | Done | All 969 sets of three tested for valid sockets and armor totals. Combat tests include mana starvation, recharge and damage spillover. |
 | Early loot, separate level requirements and no hard gear gate on fights | Done | High relics stay stored. The knife still damages the guardian. End-to-end difficulty tuning is ongoing. |
-| Distinguishable weapon animations and directional hit response | In progress | Six timed strokes, bow, wheel, book and cannon motions, recoil and screen edge cue. First-person animation polish remains. |
+| Distinguishable weapon animations and directional hit response | In progress | Six timed strokes, gauntlet and primary weapon views, live bowstring, release, reload, recoil and edge cues. Checks cover all 15 first-person attack poses. Manual motion and clipping review continues. |
 
 ## Additional world and animation requirements
 
@@ -81,14 +81,14 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 
 | Agreement | Status | Evidence or gap |
 |---|---|---|
-| Private offline and LAN campaigns for 1–4, invitation codes, separate campaign characters, host saves, unilateral choices | In progress | Four same-Mac processes synchronized and split. Native LAN and full scaling unverified. |
+| Private offline and LAN campaigns for 1–4, invitation codes, separate campaign characters, host saves, unilateral choices | In progress | Four same-Mac processes synchronized coats, relics and construction supplies before splitting into separate districts. Native LAN and full scaling unverified. |
 | Internet invitation co-op via Unity Relay | In progress | Code present. Project linking, relay testing and session recovery pending. |
-| Save compatibility, version migration, atomic writes, backups, persistent positions, edits and late join | In progress | Three schemas, backup and interrupted recovery, failure and malformed-state probes, last foothold and old save migration. Real storage exhaustion UNTESTED. |
+| Save compatibility, version migration, atomic writes, backups, persistent positions, edits and late join | In progress | Three schemas, backup and interrupted recovery, failure and malformed-state probes, last foothold, health, stability, recovery delays and old save migration. Real storage exhaustion UNTESTED. |
 | Isolated assemblies, typed interfaces, events and data-driven content validated by Python and CI | In progress | Quests, Save, Gravity, Terrain and Dungeon separated. Further extraction pending. |
 | Reproducible benchmarks, 60 FPS at 1080p Medium on M1/GTX 1650, no regular GC, 1440p and soak | In progress | M4 samples only. Target platforms and two-hour soak UNTESTED. |
 | macOS, Windows, Linux, Steam-quality playable final game | In progress | Desktop builds compiled. Native Windows and Linux execution and store readiness UNTESTED. |
 | Git, LFS, audit, decision log, agent handoff, change log, source ownership and licenses | Done | Local history. MIT for original code only. Art and story reserved. Third-party terms preserved. |
-| Public YevheniiKhapilin/asterfall-the-seventh-minute after scanning all history, source, paths and asset rights, binaries via Releases | In progress | Local review identified paths in debug metadata. Neutral staging and archive checks added. GitHub CLI sign-in and final publication review pending. No public release. |
+| Public YevheniiKhapilin/asterfall-the-seventh-minute after scanning all history, source, paths and asset rights, binaries via Releases | In progress | Neutral staging avoids developer paths. Archive and history checks run before distribution. The repository is unavailable through the GitHub connector and the CLI has no signed-in account. No public release. |
 | Full sixteen-category bug hunt, repeat every changed area, individual fixes and regression tests | In progress | See Docs/QA.md for reproduced failures, repeated checks and remaining UNTESTED cases. |
 | Preserve requested scope. Ask about credentials, paid services or irreversible choices. | In progress | No unapproved paid services, account changes or store submission. |
 
