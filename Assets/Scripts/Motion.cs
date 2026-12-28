@@ -85,7 +85,7 @@ namespace Liminal
             if(b.grounded && V.Dot(up,U)>.98f && ground.collider.GetComponentInParent<CollisionRelay>()==null && Mathf.Abs(v.y)<.8f){
                 if(Physics.Raycast(b.pos+horizontal*.85f,-U,1.35f))b.checkpoint=b.pos+U*.16f;
             }
-            if(b.drift<=0 && b.stun<=0){
+            if(b.drift<=0&&b.stun<=0&&(b.gravity.sqrMagnitude>.001f||horizontal!=O)){
                 float sprint=o.fast&&!b.tired?10.3f+p.Bonus(7)*1.5f:6.4f;
                 if(o.glide && !b.grounded)sprint=game.ending==1?16:10;
                 V flat=V.ProjectOnPlane(v,up);
