@@ -16,7 +16,7 @@ The wider production backlog stays in [the agreement register](../AGREEMENTS.md)
 3. [x] Compare equipment and find materials before spending resources. Inspect screenshots of search, armor and relic pages.
 4. [x] Animate the first-person gauntlet and synchronize draw and release. Check all weapon poses and obstruction by a thin wall.
 5. [x] Verify landings after a teammate launch through the movement controller. Run the audit, campaign route, clock and party checks.
-6. [ ] Build all desktop players and verify the source, archive contents and offline illustrations.
+6. [x] Compile macOS, Windows and Linux from the same gameplay revision. Require matching source, archive integrity, complete guides and illustrations before promoting local packages.
 
 ## Design notes
 

@@ -61,7 +61,7 @@ for a in arms:
     if src=="craft":
         src="Craft with "+str(a["wood"])+" timber"
         if a["ore"]:src+=" and "+str(a["ore"])+" ore"
-        if a["relics"]:src+=" after "+str(a["relics"])+" vault relics"
+        if a["relics"]:src+=" after recovering "+str(a["relics"])+(" vault relic" if a["relics"]==1 else " vault relics")
     out.append(f'| {a["name"]} | {a["tier"]} | {a["level"]} | {a["damage"]} | {a["mana"]} | {src} |')
 out+=["","## Vaults and storm belfries","",
     "Each district contains one seven-room vault, one optional storm belfry and a separate hunt. The sixteen vaults share a graph. Their room positions, answers, deductions and presentation vary. Belfries are smaller puzzles, with an ordinary stair and a temporary storm route. Their location and bell order come from the campaign seed. Wrong notes reset the sequence. A solved chest grants six timber and four ore once per traveller.",

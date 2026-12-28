@@ -14,6 +14,10 @@ The gameplay checkpoint is fbb3c72. The production compiler excludes test comman
 | Seed solvers | 10,000 vault seeds and 10,000 belfry seeds | Reachability and unique solutions in the logical models. The bell generator reached 80 local sites. |
 | Unity rendering | Reviewed selected Mac captures at 1280 × 800 | Dial, first-person book and bow, armor, comparison and relic pages. Earlier views cover construction, shelter, cottage and wall landing. The separate [specimen plate](art/specimens.png) renders 60 live rigs. |
 
+## Rendering sample
+
+The two scripted 1920 × 1080 runs used Medium on an Apple M4 with VSync off. The first run averaged 134.16, 158.99 and 111.08 FPS across the islands, quay and guardian. Its 1% lows were 78.50, 52.45 and 51.15 FPS. The [repeat run](perf.md) reached 129.13, 160.39 and 111.40 FPS, with 1% lows of 79.58, 54.56 and 49.71. Both runs were slower than the original baseline. The short camera path leaves frame pacing at the quay and court, long sessions, first-person combat and target hardware outstanding.
+
 ## Equipment and landing regressions
 
 | Reproduction | What changed | Verified result |

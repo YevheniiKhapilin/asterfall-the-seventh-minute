@@ -53,18 +53,18 @@ The table gives base values before tier multipliers, resistances, ranks and reli
 |---|---:|---:|---:|---:|---|
 | Keel knife | 1 | 1 | 43 | 0 | starter |
 | Ferry gaff | 1 | 1 | 43 | 0 | Craft with 3 timber and 1 ore |
-| Ballast maul | 2 | 1 | 68 | 0 | Craft with 5 timber and 3 ore after 1 vault relics |
-| Tidebreaker | 2 | 1 | 57 | 0 | Craft with 6 timber and 5 ore after 2 vault relics |
-| Orbit sickle | 3 | 1 | 38 | 0 | Craft with 4 timber and 6 ore after 4 vault relics |
-| Second hand | 4 | 1 | 43 | 0 | Craft with 8 timber and 8 ore after 6 vault relics |
+| Ballast maul | 2 | 1 | 68 | 0 | Craft with 5 timber and 3 ore after recovering 1 vault relic |
+| Tidebreaker | 2 | 1 | 57 | 0 | Craft with 6 timber and 5 ore after recovering 2 vault relics |
+| Orbit sickle | 3 | 1 | 38 | 0 | Craft with 4 timber and 6 ore after recovering 4 vault relics |
+| Second hand | 4 | 1 | 43 | 0 | Craft with 8 timber and 8 ore after recovering 6 vault relics |
 | Juniper bow | 1 | 1 | 46 | 0 | Craft with 4 timber |
 | Book of Soundings | 2 | 1 | 52 | 14 | Recover two anchors |
 | Ferrymen’s wheel | 3 | 2 | 62 | 0 | Return records to three witnesses |
 | Gale bow | 3 | 2 | 29 | 0 | Win three district hunts |
 | Atlas of the Fall | 4 | 3 | 71 | 22 | Defeat the guardian |
-| Kiln cannon | 4 | 5 | 94 | 0 | Craft with 9 timber and 12 ore after 5 vault relics |
+| Kiln cannon | 4 | 5 | 94 | 0 | Craft with 9 timber and 12 ore after recovering 5 vault relics |
 | Book of Kin | 5 | 6 | 76 | 26 | Help six witnesses, including one in the returned city |
-| Meridian bow | 5 | 9 | 86 | 0 | Craft with 11 timber and 16 ore after 9 vault relics |
+| Meridian bow | 5 | 9 | 86 | 0 | Craft with 11 timber and 16 ore after recovering 9 vault relics |
 
 ## Vaults and storm belfries
 
