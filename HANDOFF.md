@@ -1,5 +1,12 @@
 # Asterfall — The Seventh Minute
 
+## Brass dial playtest
+
+The [fieldbook](Docs/Fieldbook.md) lists current weapon and relic routes, the vaults and all monster pairings. [Verification](Docs/StormQA.md) covers the latest test scope. Preserve the existing save indices. The first six weapon IDs are unchanged. The updated agreement register tracks remaining production work.
+
+### Earlier notes
+
+
 The capital bought daylight with prisoners' time. A seven-minute stay of execution became seven centuries of falling. Meral hears a bell. Under the islands, her daughter Ada has just struck it.
 
 Continue the existing Unity 6000.3.31f1 project. Read [Agreements](AGREEMENTS.md), [Progress](PROGRESS.md), [QA](Docs/QA.md) and [Story](Story.md) first. Preserve existing save fields, chapter and weapon indexes, the frozen first-act recap, separate campaign characters and unilateral party choices.

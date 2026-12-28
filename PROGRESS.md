@@ -1,5 +1,12 @@
 # Asterfall playtest progress
 
+## Brass dial playtest
+
+The [fieldbook](Docs/Fieldbook.md) lists current weapon and relic routes, the vaults and all monster pairings. [Verification](Docs/StormQA.md) covers the latest test scope. Preserve the existing save indices. The first six weapon IDs are unchanged. The updated agreement register tracks remaining production work.
+
+### Earlier notes
+
+
 The current checkpoint extends the project in place. [Agreements](AGREEMENTS.md) tracks all retained requirements. [QA](Docs/QA.md) gives the reproduction and verification scope. [The build guide](README.md) includes controls and a route to the first home, dungeon and guardian.
 
 | Stage | Status and evidence |

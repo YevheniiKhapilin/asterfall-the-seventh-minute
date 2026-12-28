@@ -1,0 +1,136 @@
+# The brass dial
+
+Open **B** for the public crafting and building guide. **N** goes directly to Construction. The party shares story events. Each traveller has separate equipment, material discoveries, mana and sockets.
+
+![Brass dial with a partly spent spellbook and armor](art/dial.png)
+
+## Read the dial
+
+Red measures vitality. The gold plates absorb damage first and repair at five points per second after six seconds without a hit. Unarmored travellers start with empty plates. The violet dial measures gravitational stability. The three stones along its rim show occupied relic sockets.
+
+Blue measures mana. The marks indicate the cost of the selected spellbook, including discounts. A book cannot fire without enough mana. Mana starts at 84, grows by four per level and recovers at ten per second after a 1.2 second pause. Gravity powers use stability.
+
+## A route through the equipment
+
+1. Take a pine down with three presses of **E** and craft the Juniper bow. Two recovered anchors award the Book of Soundings even if you have lost the witnesses.
+2. **B → Relics** lets you keep up to three different effects active. Try The Negative Sun with The Summer Drop and a Riveted compass for cheaper spells, more mana and extra armor. Craft the compass with two timber and four ore. Witnesses award Covenant thread after five returned records.
+3. Each 60 XP raises your level up to 12. Earn 20 per anchor, 24 per record returned, 24 per hunt, 12 per belfry chest, 60 per vault relic and 10 per forge rank. Nearby ordinary enemy defeats give four shared XP up to 720 combat XP. Defeating the guardian grants the Keeper’s heart and 90 XP.
+4. A relic obtained early stays in the collection. Its level requirement applies when socketing it. High-level vaults are accessible on foot as soon as their district is open.
+5. A boss can take damage from any tier. Each tier below its rating multiplies primary weapon damage by 0.64. A basic knife deals 18 per direct hit to the tier-three guardian before bonuses. A tier-three Orbit sickle deals 55. The secondary rifle, gravity and physical impacts follow separate damage rules.
+
+![Relic detail and three filled sockets](art/relics.png)
+
+## Weapons
+
+The table gives base values before tier multipliers, resistances, ranks and relic bonuses. Left click uses the equipped design. Right click fires the service rifle outside construction.
+
+| Weapon | Tier | Level | Base hit | Mana | Source |
+|---|---:|---:|---:|---:|---|
+| Keel knife | 1 | 1 | 43 | 0 | starter |
+| Ferry gaff | 1 | 1 | 43 | 0 | Craft with 3 timber and 1 ore |
+| Ballast maul | 2 | 1 | 68 | 0 | Craft with 5 timber and 3 ore after 1 vault relics |
+| Tidebreaker | 2 | 1 | 57 | 0 | Craft with 6 timber and 5 ore after 2 vault relics |
+| Orbit sickle | 3 | 1 | 38 | 0 | Craft with 4 timber and 6 ore after 4 vault relics |
+| Second hand | 4 | 1 | 43 | 0 | Craft with 8 timber and 8 ore after 6 vault relics |
+| Juniper bow | 1 | 1 | 46 | 0 | Craft with 4 timber |
+| Book of Soundings | 2 | 1 | 52 | 14 | Recover two anchors |
+| Ferrymen’s wheel | 3 | 2 | 62 | 0 | Return records to three witnesses |
+| Gale bow | 3 | 2 | 29 | 0 | Win three district hunts |
+| Atlas of the Fall | 4 | 3 | 71 | 22 | Defeat the guardian |
+| Kiln cannon | 4 | 5 | 94 | 0 | Craft with 9 timber and 12 ore after 5 vault relics |
+| Book of Kin | 5 | 6 | 76 | 26 | Help six witnesses, including one in the returned city |
+| Meridian bow | 5 | 9 | 86 | 0 | Craft with 11 timber and 16 ore after 9 vault relics |
+
+## Vaults and storm belfries
+
+Each district contains one seven-room vault, one optional storm belfry and a separate hunt. The sixteen vaults share a graph. Their room positions, answers, deductions and presentation vary. Belfries are smaller puzzles, with an ordinary stair and a temporary storm route. Their location and bell order come from the campaign seed. Wrong notes reset the sequence. A solved chest grants six timber and four ore once per traveller.
+
+![A wall landing and the next note](art/sideways.png)
+
+| District | Hunt | Vault | Warden | Relic |
+|---|---|---|---|---|
+| Saltwind Quay | Keel Widow | Salt Office | The Toll Diver | The Unspent Breath |
+| The Violet Kilns | Glaze Eater | Cinder Bank | The Soot Clerk | The Borrowed Coal |
+| Crown of Reeds | Seed Baron | Dry Sluice | The Reed Wife | The Brass Seed |
+| Lantern Ossuary | Bell Without a Tongue | Crypt of Wicks | The Blind Usher | The Unlit Note |
+| Glasswater Steps | Mirror Hound | House of Tow | The Cable Saint | The Sixth Knot |
+| Orchard of Nails | Black Pollinator | Apiary of Glass | The Copper Swarm | The Compass Thorn |
+| Northbound Prison | The Last Lock | The Visitors Stair | The Grey Warder | The Double Stamp |
+| The Hollow Lens | Starved Sun | Solar Annex | The Pale Lens | The Negative Sun |
+| Second Harbour | Ferryman of Silt | Bellmouth Pier | The Breathing Bell | The Weight of Air |
+| Rain Archive | Flood Notary | The Cistern Court | The Drought Bailiff | The Summer Drop |
+| Inverted Theatre | False Hero | Flyloft of Bread | The Empty Mask | The Second Sole |
+| Vault of Tides | Coffer Saint | Lock of Voices | The Hushed Pilot | The Key of Salt |
+| Ninefold Barracks | Red Standard | Court of Six | The False Captain | The Medal Back |
+| Ember Hospice | The Fever | The Wax Infirmary | The Fever Moth | The North Needle |
+| Axle of Winter | Snow Winder | Mill of Hours | The Old Twin | The Prison Spring |
+| Choir of Seconds | The Unwritten | The Dial Behind | The Last Clerk | The Seventh Finger |
+
+## Field specimens
+
+The Unity capture shows one morph per species. Columns show ten anatomical families. Rows show six secondary attack types. Primary and secondary effects alternate. Three visual variations per species give 180 model layouts. The shared families are visible in the plate.
+
+![Sixty Unity specimens](art/specimens.png)
+
+| Species | Family | Attack pair | Speed | Reach |
+|---|---|---|---:|---:|
+| Wick Mother | moth | wing fan  /  seeking pair | 3.10 | 8 |
+| Paper Widow | moth | wing fan  /  ground sweep | 3.34 | 2 |
+| Ember Wing | moth | wing fan  /  siphon | 3.58 | 6 |
+| Bishop of Dust | moth | wing fan  /  repelling cry | 3.82 | 3 |
+| Pearl Veil | moth | wing fan  /  side volley | 4.06 | 7 |
+| Thirsting Lace | moth | wing fan  /  gravity snare | 4.30 | 5 |
+| Toll Hound | hound | rush  /  seeking pair | 3.55 | 8 |
+| Moor Runner | hound | rush  /  ground sweep | 3.79 | 2 |
+| Gallows Pup | hound | rush  /  siphon | 4.03 | 6 |
+| Chain Eater | hound | rush  /  repelling cry | 4.27 | 3 |
+| Black Biter | hound | rush  /  side volley | 4.51 | 7 |
+| Foundling | hound | rush  /  gravity snare | 4.75 | 5 |
+| Caulker | crab | pincer volley  /  seeking pair | 4.00 | 8 |
+| Tide Pincher | crab | pincer volley  /  ground sweep | 4.24 | 2 |
+| Harbour Tax | crab | pincer volley  /  siphon | 4.48 | 6 |
+| Red Clerk | crab | pincer volley  /  repelling cry | 4.72 | 3 |
+| Brass Knuckle | crab | pincer volley  /  side volley | 4.96 | 7 |
+| Bilge King | crab | pincer volley  /  gravity snare | 5.20 | 5 |
+| Quill Thief | raven | leading shot  /  seeking pair | 4.45 | 8 |
+| Night Porter | raven | leading shot  /  ground sweep | 4.69 | 2 |
+| Soot Witness | raven | leading shot  /  siphon | 4.93 | 6 |
+| Knife Bill | raven | leading shot  /  repelling cry | 5.17 | 3 |
+| Blue Herald | raven | leading shot  /  side volley | 5.41 | 7 |
+| Carrion Judge | raven | leading shot  /  gravity snare | 5.65 | 5 |
+| Old Yew | stag | rising shock  /  seeking pair | 3.10 | 8 |
+| Branch Captain | stag | rising shock  /  ground sweep | 3.34 | 2 |
+| Rut Walker | stag | rising shock  /  siphon | 3.58 | 6 |
+| Velvet Tithe | stag | rising shock  /  repelling cry | 3.82 | 3 |
+| Bell Antler | stag | rising shock  /  side volley | 4.06 | 7 |
+| King of Paths | stag | rising shock  /  gravity snare | 4.30 | 5 |
+| Drip Lantern | medusa | inward tide  /  seeking pair | 3.55 | 8 |
+| Bottle Nurse | medusa | inward tide  /  ground sweep | 3.79 | 2 |
+| Thread Bell | medusa | inward tide  /  siphon | 4.03 | 6 |
+| Glass Heart | medusa | inward tide  /  repelling cry | 4.27 | 3 |
+| Nettle Sister | medusa | inward tide  /  side volley | 4.51 | 7 |
+| Salt Vein | medusa | inward tide  /  gravity snare | 4.75 | 5 |
+| Stage Fright | mask | mirror step  /  seeking pair | 4.00 | 8 |
+| Last Applause | mask | mirror step  /  ground sweep | 4.24 | 2 |
+| Pit Singer | mask | mirror step  /  siphon | 4.48 | 6 |
+| Painted Smile | mask | mirror step  /  repelling cry | 4.72 | 3 |
+| Trapdoor | mask | mirror step  /  side volley | 4.96 | 7 |
+| Second Face | mask | mirror step  /  gravity snare | 5.20 | 5 |
+| Forge Drone | wasp | needle burst  /  seeking pair | 4.45 | 8 |
+| Queen Guard | wasp | needle burst  /  ground sweep | 4.69 | 2 |
+| Burr Wasp | wasp | needle burst  /  siphon | 4.93 | 6 |
+| Coal Needle | wasp | needle burst  /  repelling cry | 5.17 | 3 |
+| Honey Blade | wasp | needle burst  /  side volley | 5.41 | 7 |
+| Weather Vane | wasp | needle burst  /  gravity snare | 5.65 | 5 |
+| Clapper | eel | side current  /  seeking pair | 3.10 | 8 |
+| Lead Ribbon | eel | side current  /  ground sweep | 3.34 | 2 |
+| Reef Scribe | eel | side current  /  siphon | 3.58 | 6 |
+| Choir Tail | eel | side current  /  repelling cry | 3.82 | 3 |
+| Wire Maw | eel | side current  /  side volley | 4.06 | 7 |
+| Knotted Tongue | eel | side current  /  gravity snare | 4.30 | 5 |
+| Flour Mill | golem | falling weight  /  seeking pair | 3.55 | 8 |
+| Crust Giant | golem | falling weight  /  ground sweep | 3.79 | 2 |
+| Clay Brother | golem | falling weight  /  siphon | 4.03 | 6 |
+| Stone Cook | golem | falling weight  /  repelling cry | 4.27 | 3 |
+| Pale Bailiff | golem | falling weight  /  side volley | 4.51 | 7 |
+| Ration Guard | golem | falling weight  /  gravity snare | 4.75 | 5 |

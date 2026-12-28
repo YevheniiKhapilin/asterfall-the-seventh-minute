@@ -22,7 +22,7 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 
 | Agreement | Status | Evidence or gap |
 |---|---|---|
-| First and third person, zoom to a high view, camera collision and fading | In progress | Views work. Occlusion, extreme angles and gravity transition comfort need testing. |
+| First and third person, zoom and opaque collision | In progress | Replaced wall fading with a near-plane sweep. Ten camera checks passed including sideways gravity. More geometry and transition comfort testing needed. |
 | Sprint, slide, jump, mantle, glide, grapple, slam, wall gravity, swim, coyote time, input buffering | In progress | Implemented, edge cases unverified. Separate dodge and deeper climbing pending. |
 | Eight original fields, stability, combat, thrown objects, projectiles, launching and catching teammates without friendly damage | In progress | Fields implemented, full multiplayer interaction matrix outstanding |
 | Learn gravity through lore and practice, directional fields, field priority and blending | In progress | Four archive lessons, six axes, zero gravity, streams, cylinder and planet sampling. Rotating rooms, body coverage, previews, charge and mastery incomplete. |
@@ -36,27 +36,37 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Health, stamina, hunger, thirst, warmth, stability, weather, tides, storms, day/night | In progress | Basic meters and cycle. Balance, recovery and multiplayer parity need testing. |
 | Drift sickness, injuries and cures, spoilage, fishing, death packs, beds | Not started | Respawn and basic food only |
 | Harvest, farming, cooking and shelter | In progress | Patch gathering, fruit, stew, garden, campfire and rain tent. Physical chopping, regrowth and resource variety outstanding. |
-| Full construction, support, collapse, refunds, preview, storage, stations, pylons and traps | In progress | Three camp pieces plus staged cottages. Structural system and full build tools outstanding. |
+| Full construction, support, collapse, refunds, preview, storage, stations, pylons and traps | In progress | Seven modular pieces, load transfer, span limits, previews, salvage, separate cottages and camp utilities work. Storage, pylons, traps and more stations outstanding. |
 
 ## Combat, quests and presentation
 
 | Agreement | Status | Evidence or gap |
 |---|---|---|
-| Five craftable weapons plus starting weapon, relic collection and inventory | In progress | Six designs, field crafting and 16 relics. Full inventory, modules, blueprint acquisition and armor outstanding. |
-| Armor weight, resistances, damage types, durability, weapon progression, skills | In progress | Ranks and buffs only for most systems |
+| Weapon crafting, story and NPC rewards, bows, books and relics | Done | Fourteen primary weapons, bonus rifle, nineteen relics, source hints and twelve mastery levels. See Docs/Fieldbook.md. |
+| Armor weight, resistances, damage types, durability, weapon progression, skills | In progress | Tier multipliers, armor absorption, recovery and relic bonuses work. Weight, durability, more resistances and balance work remain. |
 | Roughly 60 regional enemies with alternate looks, behavior, telegraphed attacks and habitat-based random spawns | In progress | 60 field entries from 10 anatomical families and six attack castes, three morphs each. 180 rig instantiations and first two volleys for all entries. Manual balance and individual identity pending. |
 | District hunts and dungeon wardens with individual arenas and optional minibosses | In progress | Sixteen hunts and shared wardens. Individual encounter design incomplete. |
 | Five additional great bosses, distinct arenas, phases, mechanics, weak points and checkpoints | Not started | Main guardian is separate |
 | Challenging original quests based on deduction and exploration, optional hints and resets | In progress | Weight puzzles, archive clues and chests. More mechanics and bespoke quests needed. |
-| Seeded graph dungeons, six or more themes, typed entrances including wall and ceiling, secrets, keys and rewards | In progress | 16 named sky vaults share a seven-room graph family. 10,000 logical seeds solved. Physical navigation and diverse rooms outstanding. |
+| Seeded graph dungeons, themes, surface entrances, secrets, keys and rewards | In progress | Sixteen seven-room vaults, four arena trims and sixteen optional seeded belfries. Runtime floor, gate, reward and warden checks. Distinct layouts, richer themes and manual navigation still needed. |
 | Original gothic hand-drawn 3D art with ink, hatching, stylized terrain and buildings | In progress | URP art pass in place. Visual benchmark, texture quality and polish ongoing. |
 | Detailed animated players and NPCs, readable silhouettes, occupational objects, portraits | In progress | Joint animation, linked legs, interview camera and gestures. Slope extremes, clipping and animation reviews outstanding. |
 | Detailed enemy and boss textures, spell trails, effects, hit-stop, previews and sound feedback | In progress | Carved family rigs and etched shells, wing and halo motion, beams, rings and particle trails. Full effects outstanding. |
-| Journal, choice tree, field guide, inventory, crafting, recipe pinning, build menu, map, tutorial, co-op lobby | In progress | K opens a field guide. Build tools, inventory depth and onboarding incomplete |
+| Journal, choice tree, bestiary, inventory, crafting, recipe pinning, build menu, map, tutorial, co-op lobby | In progress | B gives every traveller the crafting guide. N opens construction. K lists creatures. Further inventory and onboarding work pending. |
 | Readable typography and no unwanted AI branding | In progress | Spectral and Alegreya Sans installed with licenses. No marker text found in game source. Check all release assets. |
 | Controller, full rebinding, localization, subtitles, reduced motion and color accessibility | Not started | Keyboard and mouse |
 | Graphics, display, FOV, view distance, motion, audio, difficulty and input settings | In progress | Volume, sensitivity, save slots and camera zoom only |
 | Original soundtrack, spatial audio, footsteps, district ambience and dynamic music | In progress | Wind and effect tones only |
+
+## Equipment and traversal checkpoint
+
+| Agreement | Status | Evidence or gap |
+|---|---|---|
+| Surface-only gravity and walking storms | Done | G locks to visible surfaces and R releases. Dynamic fronts influence combat and open temporary roads. Tests cover three physical bell landings. |
+| Discover materials in the world, near-only glints and permanent recipe learning | Done | Runtime harvest, replay, unload and discovery checks. Dungeon, hunt and guardian rewards feed the guide. |
+| Original brass HUD, separate mana costs, visible shield plates and mixable artifacts | Done | All 969 sets of three tested for valid sockets and armor totals. Combat tests include mana starvation, recharge and damage spillover. |
+| Early loot, separate level requirements and no hard gear gate on fights | Done | High relics stay stored. The knife still damages the guardian. End-to-end difficulty tuning is ongoing. |
+| Distinguishable weapon animations and directional hit response | In progress | Six timed strokes, bow, wheel, book and cannon motions, recoil and screen edge cue. First-person animation polish remains. |
 
 ## Additional world and animation requirements
 

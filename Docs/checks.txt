@@ -1,7 +1,3 @@
-Mac QA standalone, gameplay revision 58be5f1
-Matching results from two runs. Probe output only.
-
-audit-run  /  125 passed twice
 AUDIT OK newer saves never rolled back
 AUDIT OK invalid state cannot overwrite good save
 AUDIT OK bad NPC seat recovers from backup
@@ -22,7 +18,17 @@ AUDIT OK blade respects wall
 AUDIT OK slam respects wall
 AUDIT OK field respects wall
 AUDIT OK enemy cannot strike through wall
+AUDIT OK blade waits for the contact frame
 AUDIT OK unblocked blade still hits
+AUDIT OK one contact per stroke 0
+AUDIT OK one contact per stroke 1
+AUDIT OK one contact per stroke 2
+AUDIT OK one contact per stroke 3
+AUDIT OK one contact per stroke 4
+AUDIT OK one contact per stroke 5
+AUDIT OK six distinct contact poses
+AUDIT OK respawn cancels pending attack
+AUDIT OK right impact recoils left
 AUDIT OK insufficient ingredients retain stock
 AUDIT OK one charge per weapon
 AUDIT OK one witness after reload
@@ -39,6 +45,16 @@ AUDIT OK sound resumes on unpause
 AUDIT OK focus loss clears movement
 AUDIT OK sideways camera finite
 AUDIT OK inverted camera finite
+AUDIT OK camera respects thin wall with up (0.00, 1.00, 0.00)
+AUDIT OK wall stays opaque (0.00, 1.00, 0.00)
+AUDIT OK camera respects thin wall with up (1.00, 0.00, 0.00)
+AUDIT OK wall stays opaque (1.00, 0.00, 0.00)
+AUDIT OK camera respects thin wall with up (0.00, -1.00, 0.00)
+AUDIT OK wall stays opaque (0.00, -1.00, 0.00)
+AUDIT OK camera respects thin wall with up (-1.00, 0.00, 0.00)
+AUDIT OK wall stays opaque (-1.00, 0.00, 0.00)
+AUDIT OK camera protects near plane at a low ceiling
+AUDIT OK sideways shoulder sweep starts inside capsule
 AUDIT OK Lens reflects once
 AUDIT OK teammate launch preserves health
 AUDIT OK competing decisions resolve only once
@@ -48,36 +64,68 @@ AUDIT OK reject camp inside protected district
 AUDIT OK inventory arithmetic has overflow headroom
 AUDIT OK five witness locations clear in district 0
 AUDIT OK intact district 0
+AUDIT OK seven vault room floors 0
+AUDIT OK evidence, locks, warden defeat and relic 0
 AUDIT OK five witness locations clear in district 1
 AUDIT OK intact district 1
+AUDIT OK seven vault room floors 1
+AUDIT OK evidence, locks, warden defeat and relic 1
 AUDIT OK five witness locations clear in district 2
 AUDIT OK intact district 2
+AUDIT OK seven vault room floors 2
+AUDIT OK evidence, locks, warden defeat and relic 2
 AUDIT OK five witness locations clear in district 3
 AUDIT OK intact district 3
+AUDIT OK seven vault room floors 3
+AUDIT OK evidence, locks, warden defeat and relic 3
 AUDIT OK five witness locations clear in district 4
 AUDIT OK intact district 4
+AUDIT OK seven vault room floors 4
+AUDIT OK evidence, locks, warden defeat and relic 4
 AUDIT OK five witness locations clear in district 5
 AUDIT OK intact district 5
+AUDIT OK seven vault room floors 5
+AUDIT OK evidence, locks, warden defeat and relic 5
 AUDIT OK five witness locations clear in district 6
 AUDIT OK intact district 6
+AUDIT OK seven vault room floors 6
+AUDIT OK evidence, locks, warden defeat and relic 6
 AUDIT OK five witness locations clear in district 7
 AUDIT OK intact district 7
+AUDIT OK seven vault room floors 7
+AUDIT OK evidence, locks, warden defeat and relic 7
 AUDIT OK five witness locations clear in district 8
 AUDIT OK intact district 8
+AUDIT OK seven vault room floors 8
+AUDIT OK evidence, locks, warden defeat and relic 8
 AUDIT OK five witness locations clear in district 9
 AUDIT OK intact district 9
+AUDIT OK seven vault room floors 9
+AUDIT OK evidence, locks, warden defeat and relic 9
 AUDIT OK five witness locations clear in district 10
 AUDIT OK intact district 10
+AUDIT OK seven vault room floors 10
+AUDIT OK evidence, locks, warden defeat and relic 10
 AUDIT OK five witness locations clear in district 11
 AUDIT OK intact district 11
+AUDIT OK seven vault room floors 11
+AUDIT OK evidence, locks, warden defeat and relic 11
 AUDIT OK five witness locations clear in district 12
 AUDIT OK intact district 12
+AUDIT OK seven vault room floors 12
+AUDIT OK evidence, locks, warden defeat and relic 12
 AUDIT OK five witness locations clear in district 13
 AUDIT OK intact district 13
+AUDIT OK seven vault room floors 13
+AUDIT OK evidence, locks, warden defeat and relic 13
 AUDIT OK five witness locations clear in district 14
 AUDIT OK intact district 14
+AUDIT OK seven vault room floors 14
+AUDIT OK evidence, locks, warden defeat and relic 14
 AUDIT OK five witness locations clear in district 15
 AUDIT OK intact district 15
+AUDIT OK seven vault room floors 15
+AUDIT OK evidence, locks, warden defeat and relic 15
 AUDIT OK frame reserves one plot and enforces timber cost
 AUDIT OK construction cannot entomb a party member
 AUDIT OK invitation and rest never charge twice
@@ -88,6 +136,8 @@ AUDIT OK cottage doorway stays walkable
 AUDIT OK memorial preserves death
 AUDIT OK invalid plot refused
 AUDIT OK duplicate frame order never buys a roof
+AUDIT OK 180 unique mesh and transform layouts, excluding colour
+AUDIT OK 60 runtime attack pairs match the bestiary
 AUDIT OK 60 distinct attack pairings and 180 rig instantiations
 AUDIT OK no bypass for Thread the Sky
 AUDIT OK partial save Thread the Sky
@@ -125,11 +175,65 @@ AUDIT OK guardian phase expands the halo
 AUDIT OK hurt response follows damage
 AUDIT OK respawn clears gestures
 AUDIT OK attunement gesture follows quest progress
+AUDIT OK capsule realigns when looking parallel to local up
+AUDIT OK orbit stays in local tangent plane
+AUDIT OK unsteered zero gravity conserves momentum
+AUDIT OK gravity acceleration follows field while view turns
+AUDIT OK deep water still provides buoyancy
+AUDIT OK storm opens a shortcut and pushes bodies
+AUDIT OK projectile arcs inside a walking storm
+AUDIT OK storm road expires
+AUDIT OK cannot collect unresolved bell treasure
+AUDIT OK aimed surface 1
+AUDIT OK physical landing 1
+AUDIT OK aimed surface 0
+AUDIT OK physical landing 0
+AUDIT OK aimed surface 1
+AUDIT OK physical landing 1
+AUDIT OK aimed surface 2
+AUDIT OK physical landing 2
+AUDIT OK three correct landings after a false start
+AUDIT OK release to normal gravity
+AUDIT OK one saved reward for storm chest
 AUDIT OK clock after two simulated hours
 AUDIT OK clock after seventy simulated hours
-AUDIT COMPLETE 125 checks 0 failed
-
-quest-test  /  58 passed twice
+AUDIT OK materials cannot purchase reward weapons
+AUDIT OK two anchors award first grimoire
+AUDIT OK witness wheel and hunt bow have separate routes
+AUDIT OK early high relic stored but cannot be worn
+AUDIT OK level unlocks an already earned relic
+AUDIT OK one charge for crafted compass
+AUDIT OK mix three relics and refuse fourth
+AUDIT OK mixed mana, armor and cost modifiers
+AUDIT OK armor absorbs first hit
+AUDIT OK only excess damage reaches vitality
+AUDIT OK swapping relics cannot repair broken armor
+AUDIT OK loadout and depletion survive save
+AUDIT OK reject an overfilled relic loadout
+AUDIT OK second monster morph fires hostile missiles
+AUDIT OK under-tier hits still damage guardian at reduced strength
+AUDIT OK cast cost and projectile count 6
+AUDIT OK physical missile contact 6
+AUDIT OK cast cost and projectile count 7
+AUDIT OK physical missile contact 7
+AUDIT OK cast cost and projectile count 8
+AUDIT OK physical missile contact 8
+AUDIT OK cast cost and projectile count 9
+AUDIT OK physical missile contact 9
+AUDIT OK cast cost and projectile count 10
+AUDIT OK physical missile contact 10
+AUDIT OK cast cost and projectile count 11
+AUDIT OK physical missile contact 11
+AUDIT OK cast cost and projectile count 12
+AUDIT OK physical missile contact 12
+AUDIT OK cast cost and projectile count 13
+AUDIT OK physical missile contact 13
+AUDIT OK arrow stopped by thin wall
+AUDIT OK empty mana blocks spell
+AUDIT OK regeneration delay
+AUDIT OK mana returns after casting delay
+AUDIT OK armor recovers after leaving combat
+AUDIT COMPLETE 235 checks 0 failed
 PASS migrate previous slot
 PASS recover damaged slot
 PASS gravity axis (1.00, 0.00, 0.00)
@@ -171,7 +275,7 @@ PASS guardian starts without teleport
 PASS gravity damage
 PASS guardian to tree
 PASS immutable recap
-PASS Unity save round trip
+PASS Unity save round trip including guardian salvage
 PASS second act
 PASS finale starts without teleport
 PASS clock requires reversal 2
@@ -188,9 +292,36 @@ PASS Second Harbour route 2
 PASS recover without Ada 2
 PASS Second Harbour route 3
 PASS recover without Ada 3
+PASS cannot bypass timber discovery with construction hotkey
+PASS out of range hidden and denied 0
+PASS close resource glint 0
+PASS no early material 0 hit 0
+PASS no early material 0 hit 1
+PASS harvest once without moving neighbours 0
+PASS out of range hidden and denied 1
+PASS close resource glint 1
+PASS no early material 1 hit 0
+PASS harvest once without moving neighbours 1
+PASS out of range hidden and denied 2
+PASS close resource glint 2
+PASS harvest once without moving neighbours 2
+PASS three harvest yields
+PASS learned wall can enter placement
+PASS spent supplies stay learned and harvested nodes stay gone after reload
+PASS dungeon ore discovery
+PASS miniboss ore discovery
+PASS repeat foundation order charges once
+PASS three snapped walls with rotation
+PASS occupied support cannot be dismantled
+PASS gable and open door
+PASS construction door admits a capsule
+PASS serialized roof support
+PASS reject cyclic support
+PASS dismantle refunds half of the doorway cost
+PASS roof transfers load to another wall
+PASS unsupported structure drops once with partial salvaging
+PASS buildable wilderness site
 RUNTIME CHECK COMPLETE
-
-clock-test  /  7 passed twice
 PASS hearth day 1
 PASS hearth day 2
 PASS hearth day 3
@@ -199,3 +330,18 @@ PASS hearth day 5
 PASS hearth day 6
 PASS 360000 physics steps retain world time
 CLOCK CHECK COMPLETE
+crew-0.log PROBE sync 4 / local 0 / -1 /
+crew-0.log PROBE split 4 / local area 0 / tiles 134
+crew-0.log PROBE party 4 /
+crew-1.log PROBE sync 4 / local 1 / -1 /
+crew-1.log PROBE split 4 / local area 1 / tiles 59
+crew-1.log PROBE party 4 /
+crew-2.log PROBE sync 4 / local 2 / -1 /
+crew-2.log PROBE split 4 / local area 2 / tiles 56
+crew-2.log PROBE party 4 /
+crew-3.log PROBE sync 4 / local 3 / -1 /
+crew-3.log PROBE split 4 / local area 3 / tiles 59
+crew-3.log PROBE party 4 /
+7413 assertions passed
+10000 belfry seeds, one solution each, 80 local sites
+10000 dungeon seeds solved (graph and unique deduction)
