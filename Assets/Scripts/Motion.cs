@@ -89,7 +89,7 @@ namespace Liminal
                 b.grounded=false;
             }else if(b.stun<=0)rb.AddForce(-up*b.gravity.magnitude,ForceMode.Acceleration);
             bool shelter=false;
-            foreach(var m in points)if(m.action!="rune"&&(m.pos-b.pos).sqrMagnitude<16){shelter=true;break;}
+            foreach(var m in points)if(m.action!="rune"&&(m.pos-b.pos).sqrMagnitude<16&&m.Active(this)){shelter=true;break;}
             Climate(b,dt,shelter);
             var decay=(city&&game.age==3?14:10)*(1-.22f*p.Bonus(1));
             b.stable=Mathf.Clamp(b.stable+dt*(Tempest&&!shelter&&game.ending!=7?-decay:shelter?26:9),0,100);
