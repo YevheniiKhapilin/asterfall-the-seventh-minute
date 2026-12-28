@@ -125,7 +125,7 @@ namespace Liminal
         void OnApplicationQuit(){Save();}
         void Home()
         {
-            Save();StopNet();playing=false;guest=online=false;game=new Campaign();
+            Save();StopNet();unfocused=false;playing=false;guest=online=false;game=new Campaign();
             invite="";panel="home";Scene(-1);Time.timeScale=1;AudioListener.pause=false;
         }
         void Flash(string line){message=line;expires=Time.unscaledTime+3.4f;}
@@ -207,6 +207,15 @@ namespace Liminal
                 choice=id;panel="decision";
             } else SendUse(near.action,id);
         }
+        bool unfocused;
+        void OnApplicationFocus(bool focus){
+            if(!playing||me==null)return;
+            unfocused=!focus;
+            if(focus)return;
+            me.input=new Order{aim=eye.transform.forward};
+            if(guest)Send(me.input);
+            if(panel=="")panel="pause";
+        }
         void Update()
         {
             bool free=panel!=""||me==null;
@@ -238,6 +247,7 @@ namespace Liminal
             RenderSettings.fogColor=mist;sky.SetColor("_Mist",mist);
             if(me==null)return;
             near=Nearest(me);
+            if(unfocused&&!probe)return;
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
             if(!Court&&Input.GetKeyDown(KeyCode.B)){panel=panel=="pack"?"":"pack";return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
@@ -254,7 +264,7 @@ namespace Liminal
             if(Input.GetKeyDown(KeyCode.U))CycleLesson();
             if(Input.GetKeyDown(KeyCode.V))first=!first;
             if(Input.GetKeyDown(KeyCode.E)){Interact();return;}
-            if(Input.GetKeyDown(KeyCode.Tab))panel="help";
+            if(Input.GetKeyDown(KeyCode.Tab)){panel="help";return;}
             for(int i=0;i<8;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))selected=i;
             int wheel=Math.Sign(Input.mouseScrollDelta.y);
             if(Input.GetKey(KeyCode.LeftAlt))selected=(selected+wheel+8)%8;
