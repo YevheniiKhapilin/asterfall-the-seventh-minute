@@ -72,7 +72,11 @@ namespace Liminal
             if(horizontal.sqrMagnitude<.1f)horizontal=O;
             b.drive=horizontal.magnitude;
             var dir=V.ProjectOnPlane(o.aim,up);
-            if(dir.sqrMagnitude>.001f)rb.MoveRotation(Quaternion.LookRotation(dir,up));
+            if(dir.sqrMagnitude<.001f){
+                dir=V.ProjectOnPlane(rb.rotation*F,up);
+                if(dir.sqrMagnitude<.001f)dir=V.ProjectOnPlane(rb.rotation*R,up);
+            }
+            rb.MoveRotation(Quaternion.LookRotation(dir,up));
             if(b.grounded){
                 b.coyote=.1f;
                 if(b.buffer>0){b.buffer=0;Jump(b,p);}
