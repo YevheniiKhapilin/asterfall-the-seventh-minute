@@ -8,7 +8,7 @@ namespace Liminal
         // The entire party samples the same front using host time and world position.
         const float spacing=178f, speedOfFront=2.4f;
         static readonly V normalOfFront=new V(.28f,0,1).normalized;
-        static readonly V across=V.Cross(U,normalOfFront);
+        static readonly V across=V.Cross(V.up,normalOfFront);
         Transform stormCurtain,reticle;
         readonly Transform[] streamers=new Transform[42];
         float Front(V p)=>Mathf.Repeat(V.Dot(p,normalOfFront)-clock*speedOfFront+(game.seed%131)+89,spacing)-89;

@@ -9,7 +9,7 @@ namespace Liminal
         readonly DriftPlan[] chimes=new DriftPlan[16];
         readonly V[] stations=new V[16];
         static readonly string[] tones={"DB703E","FFF0CE","B480EE"};
-        static readonly V[] normals={R,-R,-U};
+        static readonly V[] normals={V.right,V.left,V.down};
         void Belfry(int id){
             DriftPlan plan=chimes[id]=new DriftPlan(game.seed,id);
             V centre=new V(plan.east,10,plan.north);
