@@ -77,6 +77,34 @@ namespace Liminal
         }
 
 
+        void CheckCarry(Action<bool,string> test){
+            game=new Campaign();clock=1;Scene(-1);var t=Stats(me);
+            me.hp=37;me.stable=42;me.dry=1;me.hitAt=Time.time;
+            t.spent=18;t.broken=6;t.ranks=4;Refresh();
+            Remember(me);
+            string path=Path.Combine(Application.temporaryCachePath,"Pack-"+Guid.NewGuid().ToString("N"));
+            try{
+                saves.Commit(path,game);
+                game=saves.Load(path);
+                Scene(-1,true);
+            }finally{if(File.Exists(path))File.Delete(path);}
+            t=Stats(me);
+            test(me.hp==37&&me.stable==42,"resume preserves vitality and stability");
+            test(me.dry>.9f&&Time.time-me.hitAt<.2f,"resume preserves armor and mana recovery delays");
+            test(t.spent==18&&t.broken==6,"resume preserves spent mana and broken plates");
+            t.weapons|=1<<7;t.weapon=7;
+            me.input=new Order{aim=F};float available=t.Mana;
+            Act(me,6,0);Make(me,0);Contact(me);
+            test(!me.pendingHit&&t.Mana==available,"cancelled windup consumes no mana");
+            me.wait=0;Make(me,7);Act(me,6,0);me.attack=.2f;Contact(me);Contact(me);
+            test(t.Mana==available-14,"completed windup spends once");
+            foreach(var q in bodies.Values.Where(z=>z.kind==5).ToArray())Vanish(q);
+            me.hp=26;me.stable=0;me.protect=0;me.boost=0;me.input=new Order{aim=F};
+            me.rb.position=Centre(0)+U*4;clock=39;context=0;
+            me.rb.position+=R*14;Walk(me,.02f);context=99;
+            test(me.hp==26,"losing stability cannot heal wounds");
+        }
+
         IEnumerator AuditRun(){
             int failures=0,checks=0;
             void Test(bool ok,string label){
@@ -492,7 +520,7 @@ namespace Liminal
             Test(Mathf.Abs(clock-7200)<.01f,"clock after two simulated hours");
             for(int step=360000;step<12600000;step++)AdvanceClock(.02f);
             Test(Mathf.Abs(clock-252000)<.05f,"clock after seventy simulated hours");
-            CheckGear(Test);
+            CheckGear(Test);CheckCarry(Test);
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }
