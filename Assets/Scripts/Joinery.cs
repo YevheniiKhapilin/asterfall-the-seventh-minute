@@ -9,7 +9,7 @@ namespace Liminal
         static readonly string[] parts={"plinth","board","partition","arch","steps","gable","rail"};
         static readonly string[] captions={"Foundation","Floor","Timber wall","Doorway","Staircase","Gabled roof","Railing"};
         static readonly int[] price={3,2,2,2,3,3,1};
-        int part,turn,underCursor;
+        int part,turn,underCursor,bearing;
         bool building;
         string fault;
         Transform ghost;
@@ -74,6 +74,13 @@ namespace Liminal
                     Stroke(parent,eave-F*2.12f,ridge-F*2.12f,.15f,Bark);
                 }
                 BeamAt(U*4.54f,new V(.25f,.2f,4.39f),Bark,false);
+                foreach(int g in new[]{-1,1}){
+                    var face=F*(g*1.93f);
+                    for(int i=0;i<8;i++)
+                        BeamAt(face+U*(3.03f+i*.17f),new V(3.76f-i*.46f,.18f,.12f),i%2==0?Bark:"875848");
+                    BeamAt(face+U*3.58f,new V(.14f,1.19f,.17f),Soot,false);
+                    Gem(parent,face+U*3.56f+F*(g*.14f),.21f,Gold);
+                }
             }else{
                 float height=kind==6?1:3;
                 V centre=F*1.885f;
@@ -119,7 +126,7 @@ namespace Liminal
                 if(root<0||root>=game.structures.Count)return "Aim at a foundation or floor";
                 var basePiece=game.structures[root];
                 if(kind==1||kind==5){
-                    if(basePiece.id!="partition"&&basePiece.id!="arch"&&!(kind==1&&basePiece.id=="steps"))
+                    if(basePiece.id!="partition"&&basePiece.id!="arch"&&!(kind==1&&(basePiece.id=="steps"||basePiece.id=="board")))
                         return "Aim at a supporting wall, doorway or stairs";
                 }else if(!Deck(basePiece.id))return "Aim at the floor tile";
             }
@@ -135,6 +142,7 @@ namespace Liminal
                 if(kind==4&&Border(c.id)&&next.turn%2==c.turn%2||c.id=="steps"&&Border(next.id)&&next.turn%2==c.turn%2)
                     return "Keep both ends of stairs clear";
             }
+            if(Timberwork.Strength(game.structures,next)<=0)return "Span too weak. Build another support.";
             var face=Edge(next.turn);
             V box=Border(next.id)?new V(1.87f,kind==6?.5f:1.45f,.13f):
                 kind==4?new V(1.79f,1.44f,1.95f):new V(1.94f,kind==5?.84f:.18f,1.94f);
@@ -162,7 +170,7 @@ namespace Liminal
             }else{
                 if(slot<0||slot>=game.structures.Count)return "Aim at a support";
                 var c=game.structures[slot];p=Position(c);
-                if(kind==1)p+=U*3+(c.id=="steps"?Edge(c.turn)*4:O);
+                if(kind==1)p+=c.id=="board"?Edge(angle)*4:U*3+(c.id=="steps"?Edge(c.turn)*4:O);
             }
             next=new Structure{id=parts[kind],x=p.x,y=p.y,z=p.z,turn=angle,support=kind==0?0:slot+1};
             return SiteCheck(b,next,kind);
@@ -175,14 +183,25 @@ namespace Liminal
                 if(slot<0||slot>=game.structures.Count)return;
                 int index=System.Array.IndexOf(parts,game.structures[slot].id);
                 if(index<0)return;
-                foreach(var row in game.structures)if(row.support==slot+1){Flash("Remove supported pieces first");return;}
-                var at=Position(game.structures[slot]);
-                foreach(var player in party.Values)if((player.pos-at).sqrMagnitude<8&&Deck(game.structures[slot].id)){
+                var keep=Timberwork.Unseat(game.structures,slot,out var falling);
+                if(falling.Count>0&&!o.fast){Flash("Remove supported pieces first");return;}
+                bool Occupied(Structure c){
+                    if(!Deck(c.id)&&c.id!="steps")return false;
+                    foreach(var player in party.Values){
+                        V q=player.pos-Position(c);
+                        if(Mathf.Abs(q.x)<2.39f&&Mathf.Abs(q.z)<2.39f&&q.y>-.5f&&q.y<(c.id=="steps"?5:2.1f))return true;
+                    }
+                    return false;
+                }
+                if(Occupied(game.structures[slot])||falling.Exists(Occupied)){
                     Flash("Step off the platform first");return;
                 }
-                game.structures.RemoveAt(slot);
-                foreach(var row in game.structures)if(row.support>slot+1)row.support--;
+                game.structures=keep;
                 pack.wood+=price[index]/2;
+                foreach(var item in falling){
+                    pack.wood+=price[System.Array.IndexOf(parts,item.id)]/2;
+                    Scatter(Position(item)+U*(item.id=="gable"?2:.5f),0);
+                }
             }else{
                 if(why!=null){if(b==me)Flash(why);return;}
                 if(!pack.Knows(Traveller.Timber))return;
@@ -196,6 +215,7 @@ namespace Liminal
             if(Court){DropPreview();return;}
             if(Input.GetKeyDown(KeyCode.Q)){turn=(turn+1)%4;ghostPart=-1;}
             fault=PlanPiece(me,input.aim,part,turn,out var plan,out underCursor);
+            bearing=plan==null?0:Timberwork.Strength(game.structures,plan);
             if(!me.grounded)fault="Stand on solid ground";
             if(ghostPart!=part||!ghost){
                 if(ghost)Destroy(ghost.gameObject);
@@ -205,20 +225,20 @@ namespace Liminal
             ghost.gameObject.SetActive(plan!=null);
             if(plan!=null){
                 ghost.SetPositionAndRotation(Position(plan),Quaternion.LookRotation(Edge(turn)));
-                wash.SetFloat("_Hide",.52f);wash.SetColor("_Color",Dye(fault==null?"65DFB1":"E14637"));
+                wash.SetFloat("_Hide",.52f);wash.SetColor("_Color",Dye(fault!=null?"E14637":bearing<30?"E69E42":bearing==100?"82BFF7":"65DFB1"));
                 foreach(var r in ghostInk)r.SetPropertyBlock(wash);
             }
             if(!Input.GetMouseButtonDown(0)&&!Input.GetMouseButtonDown(1))return;
-            var o=new Order{aim=input.aim,option=part,angle=turn,revision=game.buildRevision,
+            var o=new Order{aim=input.aim,option=part,angle=turn,revision=game.buildRevision,fast=Input.GetKey(KeyCode.LeftShift),
                 action=Input.GetMouseButtonDown(1)?"remove":"build"};
             if(guest)Send(o);else BuildCommand(me,o);
         }
         void WorkshopHud(){
             Fill(cx-341,h-157,682,139,Deep,.97f);
             Text(cx-331,h-152,662,32,captions[part]+"    /    "+price[part]+" timber     •     "+Stats(me).wood+" carried      "+turn*90+"°",19,Gold,true,true);
-            Text(cx-332,h-116,664,25,fault??"Ready to place",16,fault==null?Mint:Gold,true,true);
+            Text(cx-332,h-116,664,25,Time.unscaledTime<expires&&message!=Place?message:fault??("Ready    •    Support "+bearing+"%"),16,fault==null?Mint:Gold,true,true);
             Text(cx-331,h-86,662,24,"Wheel   Piece       Q   Rotate       Left   Build       Right   Dismantle",16,Pale,true,true);
-            Text(cx-331,h-55,662,24,"N   Leave construction      •      Aim at a wall for floors and roofs",15,Dim,true,true);
+            Text(cx-331,h-55,662,24,"N   Leave      •      Shift + right click   Remove with unsupported pieces",15,Dim,true,true);
         }
     }
 }

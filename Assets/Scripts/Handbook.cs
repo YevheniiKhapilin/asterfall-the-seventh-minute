@@ -8,8 +8,8 @@ namespace Liminal
         Vector2 relicScroll;
         static readonly string[] pages={"Camp","Weapons","Construction","Cottages","Relics"};
         static readonly string[] joinNotes={
-            "Aim at dry ground outside town. All four posts must meet firm earth. Neighbouring bases snap to a four-metre grid.",
-            "Aim at a wall or doorway for the floor above it. Use the high end of a staircase to make a landing.",
+            "Aim at dry ground outside town. Blue bases give 100 support. Green is stable, amber is weak. Shift + right click drops unsupported pieces.",
+            "Aim at a wall or doorway for the floor above it. Aim at stairs to add a landing, or another upper floor to extend it. Unsupported spans lose 34 points per tile.",
             "Aim at a floor, then turn the panel to the edge you want. Full walls can support another storey.",
             "Two framed jambs leave the walkway open. Turn the opening to face the approach.",
             "Face the high end toward a clear landing. Keep both ends free of walls and rails.",

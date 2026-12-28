@@ -293,8 +293,14 @@ namespace Liminal
                 Check(!built.Valid(),"reject cyclic support");
                 Craft(0,0,spot-F*1.885f+R*1.44f+U,true);
                 Check(game.structures.Count==5&&pack.wood==17,"dismantle refunds half of the doorway cost");
+                Craft(0,0,spot+F*1.89f+U*1.62f,true);
+                Check(game.structures.Count==4&&game.Valid()&&game.structures.Exists(c=>c.id=="gable"),"roof transfers load to another wall");
+                Physics.SyncTransforms();
+                var collapse=new Order{action="remove",option=0,aim=(spot-me.pos-U*.49f).normalized,revision=game.buildRevision,fast=true};
+                BuildCommand(me,collapse);BuildCommand(me,collapse);
+                Check(game.structures.Count==0&&game.Valid()&&pack.wood==22,"unsupported structure drops once with partial salvaging");
             }
-            me.rb.position=spot-F*6+U*1.3f;heading=F;pitch=6;
+            me.rb.position=spot-F*4+U*1.3f;heading=F;pitch=3;zoomGoal=zoom=4;expires=0;
             return true;
         }
         void BestiaryPlate(){

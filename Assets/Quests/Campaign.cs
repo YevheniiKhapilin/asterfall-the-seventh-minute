@@ -75,6 +75,66 @@ namespace Liminal
         public int turn,support;
     }
 
+    // Remaining support is measured in points, starting at dry ground. Spans cost
+    // more than vertical posts. Every support edge strictly decreases strength.
+    public static class Timberwork
+    {
+        public static bool Ground(string id)=>id=="fire"||id=="shelter"||id=="garden"||id=="plinth";
+        public static int Loss(Structure parent,Structure piece){
+            if(parent==null||piece==null)return 101;
+            bool vertical=parent.id=="partition"||parent.id=="arch";
+            bool steps=parent.id=="steps",side=parent.id=="board"&&piece.id=="board";
+            int loss;
+            if(piece.id=="board"&&(vertical||steps||side))loss=steps?23:side?34:16;
+            else if(piece.id=="gable"&&vertical)loss=18;
+            else if(parent.id=="plinth"||parent.id=="board"){
+                loss=piece.id switch {"partition"=>12,"steps"=>20,"rail"=>6,"arch"=>15,_=>101};
+            }else return 101;
+            int angle=steps?parent.turn:piece.turn;
+            int x=steps||side?angle==1?4:angle==3?-4:0:0;
+            int z=steps||side?angle==0?4:angle==2?-4:0:0;
+            int y=piece.id=="board"&&!side?3:0;
+            // A joist can carry load from either end along its axis.
+            if(side&&(piece.x-parent.x)*x+(piece.z-parent.z)*z<0){x=-x;z=-z;}
+            return Math.Abs(piece.x-parent.x-x)<.002&&Math.Abs(piece.z-parent.z-z)<.002&&
+                   Math.Abs(piece.y-parent.y-y)<.002?loss:101;
+        }
+        public static int Strength(List<Structure> list,Structure piece){
+            int remaining=100,limit=list.Count;
+            while(piece!=null&&piece.support>0&&piece.support<=limit){
+                limit=piece.support-1;
+                var parent=list[limit];
+                remaining-=Loss(parent,piece);
+                if(remaining<=0)return 0;
+                piece=parent;
+            }
+            return piece!=null&&piece.support==0&&Ground(piece.id)?remaining:0;
+        }
+        // Re-seat every surviving joint on the strongest remaining path. Resolve
+        // strongest first so every serialized parent precedes its children.
+        public static List<Structure> Unseat(List<Structure> list,int slot,out List<Structure> falling){
+            var active=new List<Structure>(list.Count);
+            var strength=new int[list.Count];var parent=new int[list.Count];
+            for(int i=0;i<list.Count;i++)strength[i]=i==slot?-1:Ground(list[i].id)?100:0;
+            while(true){
+                int best=0,index=-1;
+                for(int i=0;i<list.Count;i++)if(strength[i]>best){best=strength[i];index=i;}
+                if(index<0)break;
+                var s=list[index];strength[index]=-1;
+                active.Add(new Structure{id=s.id,x=s.x,y=s.y,z=s.z,turn=s.turn,ready=s.ready,support=parent[index]});
+                for(int i=0;i<list.Count;i++){
+                    if(strength[i]<0||strength[i]>=best)continue;
+                    int grant=best-Loss(s,list[i]);
+                    if(grant>strength[i]){strength[i]=grant;parent[i]=active.Count;}
+                }
+            }
+            falling=new List<Structure>();
+            for(int i=0;i<list.Count;i++)if(strength[i]==0)falling.Add(list[i]);
+            return active;
+        }
+    }
+
+
     [Serializable] public class EarthEdit
     {
         public float x, y, z, radius;
@@ -207,18 +267,7 @@ namespace Liminal
                     if(s.support!=0)return false;
                     continue;
                 }
-                if(s.support==0)return false;
-                var parent=structures[s.support-1];
-                bool upper=s.id=="board"||s.id=="gable";
-                if(upper){
-                    if(parent.id!="partition"&&parent.id!="arch"&&!(s.id=="board"&&parent.id=="steps"))return false;
-                }else if((s.id!="steps"&&s.id!="arch"&&s.id!="rail"&&s.id!="partition")||
-                    (parent.id!="plinth"&&parent.id!="board"))return false;
-                int turn=parent.turn;
-                int dx=parent.id!="steps"?0:turn==1?4:turn==3?-4:0;
-                int dz=parent.id!="steps"?0:turn==0?4:turn==2?-4:0;
-                if(Math.Abs(s.x-parent.x-dx)>.002||Math.Abs(s.z-parent.z-dz)>.002||
-                    Math.Abs(s.y-parent.y-(s.id=="board"?3:0))>.002)return false;
+                if(Timberwork.Strength(structures,s)==0)return false;
             }
             return true;
         }

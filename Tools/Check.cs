@@ -7,6 +7,18 @@ class Check
     static int checks;
     static void Expect(bool condition){ checks++; if(!condition) throw new Exception("Campaign assertion "+checks); }
     static void Main(){
+        var span=new Campaign();
+        void Add(string id,int x,int y,int support)=>span.structures.Add(new Structure{id=id,x=x,y=y,support=support,turn=1});
+        Add("plinth",0,0,0);Add("partition",0,0,1);Add("board",0,3,2);
+        Add("board",4,3,3);Add("board",8,3,4);
+        Expect(span.Valid()&&Timberwork.Strength(span.structures,span.structures[4])==4);
+        Add("board",12,3,5);Expect(!span.Valid());
+        span.structures.RemoveAt(5);
+        var separate=Timberwork.Unseat(span.structures,1,out var falls);
+        Expect(span.Valid()&&separate.Count==1&&falls.Count==3);
+        Add("plinth",8,0,0);Add("arch",8,0,6);
+        span.structures=Timberwork.Unseat(span.structures,1,out falls);
+        Expect(span.Valid()&&span.structures.Count==6&&falls.Count==0);
         var opts=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         var book=JsonSerializer.Deserialize<Chronicle>(File.ReadAllText("Assets/Resources/Chronicle.json"),opts);
         for(int i=0;i<5;i++) for(int e=0;e<2;e++){
