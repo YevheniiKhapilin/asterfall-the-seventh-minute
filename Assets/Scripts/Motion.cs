@@ -116,7 +116,8 @@ namespace Liminal
                     if(t.kind==4 && b.mode==4){
                         float a=Time.time*4+t.id*2.39f;
                         t.stun=.26f;t.force=O;
-                        t.rb.linearVelocity=(b.pos+3*(R*Mathf.Cos(a)+F*Mathf.Sin(a))-t.pos)*10;
+                        V radial=Quaternion.FromToRotation(U,up)*(R*Mathf.Cos(a)+F*Mathf.Sin(a));
+                        t.rb.linearVelocity=V.ClampMagnitude((b.pos+3*radial-t.pos)*10,43);
                     }
                 }
             }
