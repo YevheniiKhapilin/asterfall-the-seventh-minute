@@ -190,6 +190,29 @@ namespace Liminal
             Debug.Log("RUNTIME CHECK COMPLETE");
             Application.Quit();
         }
+        IEnumerator LongClock(){
+            playing=true;game=new Campaign();clock=0;Scene(-1);panel="help";
+            var prior=Physics.simulationMode;
+            Physics.simulationMode=SimulationMode.Script;
+            try{
+                var hero=me;
+                for(int batch=0;batch<360;batch++){
+                    for(int tick=0;tick<1000;tick++){
+                        Simulate(.02f);
+                        Physics.Simulate(.02f);
+                    }
+                    if(batch%60==59){
+                        game.time=clock;Remember(hero);
+                        Check(hero.live&&hero.hp>0&&hero.grounded&&hero.pos.sqrMagnitude<9&&game.Valid(),
+                            "hearth day "+((batch+1)/60));
+                    }
+                    yield return null;
+                }
+                Check(Mathf.Abs(clock-7200)<.01f,"360000 physics steps retain world time");
+                Debug.Log("CLOCK CHECK COMPLETE");
+            }finally{Physics.simulationMode=prior;}
+            Application.Quit();
+        }
         IEnumerator Start()
         {
             var args=Environment.GetCommandLineArgs();
@@ -197,6 +220,7 @@ namespace Liminal
             if(!args.Contains("-aster-probe"))yield break;
             probe=true;
             if(args.Contains("-audit-run")){yield return AuditRun();yield break;}
+            if(args.Contains("-clock-test")){yield return LongClock();yield break;}
             if(args.Contains("-quest-test")){yield return RuntimeCheck();yield break;}
             folder=Path.Combine(Application.temporaryCachePath,"AsterfallTest");
             Directory.CreateDirectory(folder);

@@ -20,7 +20,7 @@ namespace Liminal
         bool Tempest=>Storm && Pulse>31;
         void Simulate(float dt)
         {
-            clock+=dt;
+            AdvanceClock(dt);
             for(int i=eddies.Count-1;i>=0;i--){
                 if(clock<eddies[i].end)continue;
                 fields.fields.Remove(eddies[i].field);eddies.RemoveAt(i);

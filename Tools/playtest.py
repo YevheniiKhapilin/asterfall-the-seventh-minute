@@ -1,4 +1,4 @@
-"""Run both isolated Mac probes. Fail on timeouts, missing sentinels or regressions."""
+"""Run isolated Mac probes. Fail on timeouts, missing sentinels or regressions."""
 from pathlib import Path
 import re
 import subprocess
@@ -17,7 +17,7 @@ def run(name, minimum):
     audit=name=="audit-run"
     count=len(re.findall(r"^"+("AUDIT OK " if audit else "PASS "),content,re.M))
     errors=re.findall(r"^.*(?:AUDIT BUG|FAILED |Exception:|Shader error).*",content,re.M)
-    end=f"AUDIT COMPLETE {count} checks 0 failed" if audit else "RUNTIME CHECK COMPLETE"
+    end=f"AUDIT COMPLETE {count} checks 0 failed" if audit else ("CLOCK CHECK COMPLETE" if name=="clock-test" else "RUNTIME CHECK COMPLETE")
     passed=proc.returncode==0 and end in content and count>=minimum and not errors
     print(name,count,"PASS" if passed else "FAIL",log.name)
     if not passed:
@@ -26,5 +26,5 @@ def run(name, minimum):
 
 if __name__=="__main__":
     if not exe.exists(): sys.exit("Run Tools/build.sh QA first.")
-    results=[run("audit-run",123),run("quest-test",58)]
+    results=[run("audit-run",125),run("quest-test",58),run("clock-test",7)]
     sys.exit(0 if all(results) else 1)

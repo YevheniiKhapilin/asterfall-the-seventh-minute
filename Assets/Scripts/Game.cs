@@ -18,7 +18,11 @@ namespace Liminal
         bool playing,guest,first,announce,online,busy,needsSync;
         string panel="home",message="",code="",invite="",error="";
         int local,slot=1,selected,pending=99,choice,dialog;
-        float expires,clock,sens=2.2f,pitch=12,elapsed;
+        float expires,sens=2.2f,pitch=12,elapsed;
+        double worldSeconds;
+        // Keep the existing save and packet format. Never quantize each fixed step.
+        float clock { get=>(float)worldSeconds; set=>worldSeconds=value; }
+        void AdvanceClock(float seconds){worldSeconds+=seconds;}
         V heading=F,axis=U;
         Point near;
         string SaveFile=>Path.Combine(Application.persistentDataPath,"Skyward-"+slot+".json");

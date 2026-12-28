@@ -296,6 +296,11 @@ namespace Liminal
             Restore(actor);Test(actor.reaction==0&&actor.reachTime==0,"respawn clears gestures");
             Scene(0);Visit("rune",0);
             Test(me.reachTime>0&&(quest.tuned&1)==1,"attunement gesture follows quest progress");
+            clock=0;
+            for(int step=0;step<360000;step++)AdvanceClock(.02f);
+            Test(Mathf.Abs(clock-7200)<.01f,"clock after two simulated hours");
+            for(int step=360000;step<12600000;step++)AdvanceClock(.02f);
+            Test(Mathf.Abs(clock-252000)<.05f,"clock after seventy simulated hours");
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }
