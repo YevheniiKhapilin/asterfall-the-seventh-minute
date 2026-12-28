@@ -154,6 +154,7 @@ namespace Liminal
                 string label=m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
                 if(m.action=="rune"&&(game.chapters[m.area].tuned&(1<<m.index))!=0)label+="   tuned";
                 float size=Mathf.Clamp(label.Length*8+23,42,224);
+                if(x<size/2||x>w-size/2||y<5||y>h-28)continue;
                 Fill(x-size/2,y,size,24,Deep,.78f);Text(x-size/2,y,size,24,label,14,m==near?Gold:Pale,true,true);
             }
             foreach(var b in bodies.Values){
@@ -161,6 +162,7 @@ namespace Liminal
                 V q=eye.WorldToScreenPoint(b.pos+U*(b.kind==3?4:b.kind==2?2.45f:1.55f));
                 if(q.z<.3f||q.z>35)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
+                if(x<104||x>w-104||y<30||y>h-32)continue;
                 if(b.kind==1&&q.z<19)Text(x-110,y-27,220,24,guide.species[b.species].name,15,b.windup>0?Gold:Pale,true,true);
                 if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":b.guard?ruins.sites[Math.Max(0,Area(b.pos))].warden:book.tales[Math.Max(0,Area(b.pos))].hunt,16,Pale,true,true);
                 if(b.windup>0)Bar(x-46,y+8,92,b.windup/.62f,Gold);
