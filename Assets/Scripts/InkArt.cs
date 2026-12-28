@@ -67,7 +67,7 @@ namespace Liminal
                 V top=U*7.9f+R*.9f,eave=R*i*2.7f+U*3.53f;
                 V ridge=top-eave;
                 for(int j=0;j<7;j++){
-                    var row=Shape(t,V.Lerp(eave,top,(j+.44f)/7),new V(.28f,ridge.magnitude/6,5.6f-j*.145f),j%2==0?Thatch:Bark);
+                    var row=Shape(t,V.Lerp(eave,top,(j+.44f)/7),new V(.28f,ridge.magnitude/6,5.6f-j*.145f),j%2==0?Thatch:Bark,PrimitiveType.Cube,true);
                     row.localRotation=Quaternion.FromToRotation(U,ridge.normalized);
                 }
                 Stroke(t,top-F*2.36f,eave-F*2.82f,.24f,Soot);
@@ -93,10 +93,34 @@ namespace Liminal
             Stroke(t,U*7.5f+R,U*9.7f+R*.6f,.12f,Soot);
             Carve(t,U*9.29f+R*.09f,new V(1.59f,.61f,.1f),Red,3);
         }
-        readonly List<Renderer> hidden=new List<Renderer>();
-        readonly RaycastHit[] viewHits=new RaycastHit[20];
-        MaterialPropertyBlock veil;
-        float zoom=7.4f,zoomGoal=7.4f;
+        readonly RaycastHit[] viewHits=new RaycastHit[32];
+        float zoom=7.4f,zoomGoal=7.4f,armLength=24;
+        bool closeView;
+
+        // Sweep from inside the hero capsule, including the offset to the shoulder.
+        // Cover all four near-plane corners, even on a wide-aspect display.
+        V CameraStop(V source,V destination){
+            var v=destination-source;float length=v.magnitude;
+            if(length<.0001f)return source;
+            float half=Mathf.Tan(eye.fieldOfView*Mathf.Deg2Rad*.5f)*eye.nearClipPlane;
+            float radius=Mathf.Max(.18f,Mathf.Sqrt(half*half*(1+eye.aspect*eye.aspect)+eye.nearClipPlane*eye.nearClipPlane)+.045f);
+            V dir=v/length;
+            var hits=viewHits;
+            int n=Physics.SphereCastNonAlloc(source,radius,dir,hits,length,~0,QueryTriggerInteraction.Ignore);
+            if(n==hits.Length){
+                hits=Physics.SphereCastAll(source,radius,dir,length,~0,QueryTriggerInteraction.Ignore);
+                n=hits.Length;
+            }
+            for(int j=0;j<n;j++){
+                var h=hits[j];
+                if(h.rigidbody){
+                    var relay=h.rigidbody.GetComponent<CollisionRelay>();
+                    if(relay&&relay.body!=null&&relay.body.kind!=4)continue;
+                }
+                length=Mathf.Min(length,Mathf.Max(0,h.distance-.04f));
+            }
+            return source+dir*length;
+        }
         void Follow()
         {
             zoom=Mathf.Lerp(zoom,zoomGoal,1-Mathf.Exp(-8*Time.unscaledDeltaTime));
@@ -104,24 +128,21 @@ namespace Liminal
             float tilt=Mathf.Lerp(pitch,58,high);
             var facing=Quaternion.LookRotation(heading,axis)*Quaternion.Euler(tilt,0,0);
             eye.fieldOfView=Mathf.Lerp(67,36,high);
-            V anchor=me.rb.transform.position+axis*.56f;
-            V back=facing*new V(.4f,.55f,-zoom);
-            foreach(var r in hidden)if(r)r.SetPropertyBlock(null);
-            hidden.Clear();
+            V body=me.rb.transform.position;
+            V anchor=CameraStop(body,body+axis*.56f);
+            V view=anchor;
             if(!first){
-                int n=Physics.SphereCastNonAlloc(anchor,.24f,back.normalized,viewHits,back.magnitude);
-                for(int j=0;j<n;j++){
-                    var hit=viewHits[j];if(hit.rigidbody==me.rb)continue;
-                    if(hit.collider.gameObject.name=="Landscape"||V.Dot(hit.normal,axis)>.65f){
-                        back=back.normalized*Mathf.Min(back.magnitude,Mathf.Max(.12f,hit.distance-.12f));continue;
-                    }
-                    var root=hit.collider.transform;
-                    if(root.parent&&root.parent.name=="The watchmaker's house")root=root.parent;
-                    if(veil==null){veil=new MaterialPropertyBlock();veil.SetFloat("_Hide",.85f);}
-                    foreach(var rr in root.GetComponentsInChildren<Renderer>()){rr.SetPropertyBlock(veil);hidden.Add(rr);}
-                }
+                var desired=anchor+facing*new V(.4f,.55f,-zoom);
+                // Sweep the direct line too. At a corner an L-shaped route could peek past a wall.
+                var stop=CameraStop(body,CameraStop(anchor,desired));
+                var offset=stop-body;
+                armLength=Mathf.Min(offset.magnitude,armLength+Time.unscaledDeltaTime*13);
+                view=body+offset.normalized*armLength;
+                view=CameraStop(anchor,view);
+                view=CameraStop(body,view);
             }
-            eye.transform.SetPositionAndRotation(first?anchor:anchor+back,facing);
+            closeView=(view-body).sqrMagnitude<1.38f;
+            eye.transform.SetPositionAndRotation(view,facing);
         }
     }
 }

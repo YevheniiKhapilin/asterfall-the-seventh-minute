@@ -45,6 +45,7 @@ namespace Liminal
             V pos=focus+face.forward*3.95f+face.right*.54f+U*.29f;
             var look=Quaternion.LookRotation(focus-pos,U);
             eye.fieldOfView=42;
+            pos=CameraStop(focus,pos);
             eye.transform.SetPositionAndRotation(pos,look*Quaternion.Euler(0,18,0));
             return true;
         }

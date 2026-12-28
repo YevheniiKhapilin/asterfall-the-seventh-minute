@@ -330,14 +330,14 @@ namespace Liminal
                 eye.transform.LookAt(new V(-4,4,10));return;
             }
             if(me==null)return;
+            LookAlive();
+            if(!Conversation())Follow();
             foreach(var b in bodies.Values){
                 if(b.removed)continue;
                 if(b.human)b.weapon=Stats(b).weapon;
-                b.render?.Animate(b,(first||panel=="talk")&&me==b);
+                b.render?.Animate(b,(first||closeView||panel=="talk")&&me==b);
                 if(b.foe)Flutter(b);
             }
-            LookAlive();
-            if(!Conversation())Follow();
             ShowPin();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
