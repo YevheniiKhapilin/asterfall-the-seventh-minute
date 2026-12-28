@@ -122,7 +122,7 @@ namespace Liminal
         {
             if(Aloft)return quest.relic?"Relic secured   /   B   Workshop":quest.warden?"Recover "+ruins.sites[region].relic:quest.balanced?"Defeat "+ruins.sites[region].warden:"Read the side tablets and balance the three scales";
             if(region==-2)return "Break the guardian • reflect its fire with Lens";
-            if(region==-4)return game.ending<0?fate.order+"  •  "+Stats(me).Count(game.seals)+" / 3":fate.name+"  •  Walk north to the hearth";
+            if(region==-4)return game.ending<0?Guidance(me)+"  •  "+Stats(me).Count(game.seals)+" / 3":fate.name+"  •  Walk north to the hearth";
             if(district){
                 if(!quest.anchor)return progress<3?"Tune the shrines in any order   ("+progress+"/3)":"Claim the record between the north flags";
                 if(!quest.dead&&quest.resolution==0)return "Bring the record back to "+tale.npc;
@@ -151,7 +151,7 @@ namespace Liminal
                 V q=eye.WorldToScreenPoint(m.pos+U*(m.action=="gate"?3.8f:m.action=="talk"?3.13f:2.5f));
                 if(q.z<.3f||m==near||Aloft&&q.y/uiScale>h-162)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
-                string label=m.action=="plot"?BuildingLabel(m.area,m.index):m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
+                string label=m.action=="seal"?Inscription(m.index):m.action=="plot"?BuildingLabel(m.area,m.index):m.action=="gate"&&m.index>=0&&game.chapters[m.index].anchor?"• "+m.label:m.label;
                 if(m.action=="rune"&&(game.chapters[m.area].tuned&(1<<m.index))!=0)label+="   tuned";
                 float size=Mathf.Clamp(label.Length*8+23,42,224);
                 if(x<size/2||x>w-size/2||y<5||y>h-28)continue;
@@ -197,7 +197,7 @@ namespace Liminal
             }
             if(near!=null){
                 Fill(cx-195,cy+74,390,43,Deep,.95f);
-                Text(cx-192,cy+74,384,43,"E    /    "+(near.action=="plot"?BuildingLabel(near.area,near.index):near.label),18,Gold,true,true);
+                Text(cx-192,cy+74,384,43,"E    /    "+(near.action=="seal"?Inscription(near.index):near.action=="plot"?BuildingLabel(near.area,near.index):near.label),18,Gold,true,true);
             }
             if(Time.unscaledTime<expires){
                 Fill(cx-330,h-210,660,64,Deep,.9f);Text(cx-311,h-208,622,60,message,17,Pale,true,true);
@@ -249,7 +249,8 @@ namespace Liminal
             }
             if(panel=="decision"){
                 Text(x,y+100,1000,165,choice==-2?"For seven centuries the guardian has carried our weight. Breaking it will return the capital. The moorings we leave behind decide where it lands.\n\nCurrent forecast    /    "+book.ages[game.Forecast()].name:age.fates[choice].order+"\n\n"+age.fates[choice].price,24);
-                Text(x,y+350,980,110,"This choice binds everyone in the campaign. Each traveller stays where they are.",19,Gold);
+                if(choice!=-2)Text(x,y+284,980,93,remedy[2*game.age+choice],20,Mint);
+                Text(x,y+390,980,110,"This choice binds everyone in the campaign. Each traveller stays where they are.",19,Gold);
                 if(Button(x,y+565,400,choice==-2?"Enter the guardian's court":"Commit to "+age.fates[choice].name,true)){SendUse(choice==-2?"gate":"choice",choice);panel="";}
                 return;
             }

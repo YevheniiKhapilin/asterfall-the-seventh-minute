@@ -228,6 +228,7 @@ namespace Liminal
             float cost=option==7?45:13;
             if(b.stable<=cost)return;
             b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1);b.stable-=cost;b.mode=option;b.boost=3;
+            Ritual(b,option);
             if(option==1||option==2)CastWell(focus,option==2);
             float amp=1+.22f*p.Bonus(3);
             Beam(b.pos,focus,hue);Spark(focus,hue,14);Tone(260+option*24);

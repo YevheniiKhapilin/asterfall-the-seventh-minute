@@ -15,6 +15,7 @@ namespace Liminal
         public bool Active(Game g)
         {
             var c=g.game;
+            if(action=="hub")return c.ending<0;
             if(action=="plot"){
                 var house=c.chapters[area];
                 return (house.lot==0||house.lot==index)&&!house.lit;
@@ -231,13 +232,13 @@ namespace Liminal
         }
         void Arena()
         {
-            Island(F*9,33,34); if(region==-4)Summit();
+            Island(F*9,33,34); if(region==-4){Summit();Instruments();}
 
             Hoop(stage,F*22+U*8,8,hue,48);
             for(int i=0;i<3;i++){
                 V p=new V(i*11-11,0,i==1?20:9);
                 Tower(p+F*3+(i==1?R*7:O),9,true);
-                if(region==-4) Mark("seal",i,p,fate.order,hue);
+
             }
         }
     }

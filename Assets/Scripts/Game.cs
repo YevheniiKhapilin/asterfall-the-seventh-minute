@@ -186,17 +186,7 @@ namespace Liminal
                 case "sell":Change(verb,b,tale.betrayed+"  +6 ore");break;
                 case "kill":Change(verb,b,"Killed in "+tale.place);Spark(m.pos+U,Red,20);break;
                 case "open":Change(verb,b,"Coffer • +2 ore and +3.5% power");break;
-                case "seal":
-                    if(bodies.Values.Any(t=>t.live&&t.foe&&V.Distance(t.pos,m.pos)<8)){Flash("Clear the sentinels first");break;}
-                    int previousArea=game.location;
-                    game.location=-4;
-                    bool sealedWard=game.Seal(index);
-                    game.location=previousArea;
-                    if(sealedWard){
-                        game.Note(b.owner+" • "+fate.order+" / "+(index+1));Save();
-                        if(game.ending>=0){Refresh();panel="ending";}
-                    }
-                    break;
+                case "seal":case "hub":Ritual(b,-1);break;
             }
         }
         void SendUse(string action,int id)

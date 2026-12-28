@@ -154,7 +154,11 @@ namespace Liminal
             Check(region==-4,"second act");
             Check((me.pos-positionBefore).magnitude<1,"finale starts without teleport");
             foreach(var t in bodies.Values.Where(b=>b.foe).ToArray())Damage(t,9999);
-            for(int i=0;i<3;i++)Visit("seal",i);
+            for(int i=2;i>=0;i--){
+                Visit("seal",i);
+                Check((game.seals&(1<<i))==0,"clock requires reversal "+i);
+                me.hook=0;me.stable=100;me.input.aim=F;Act(me,9,0);
+            }
             Check(game.ending==9&&panel=="ending","ending reached");
             yield return null;
             var tile=new Vector2Int(0,3);
@@ -243,6 +247,7 @@ namespace Liminal
                 if(j==7){Scene(-2);yield return Capture("guardian");}
             }
             game.Begin(0);Scene(-4);
+            yield return Capture("instruments");
             for(int j=0;j<3;j++)game.Seal(j);panel="ending";
             yield return Capture("fate");
             Debug.Log("PROBE COMPLETE"); Application.Quit();

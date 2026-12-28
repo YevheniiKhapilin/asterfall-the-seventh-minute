@@ -31,7 +31,7 @@ namespace Liminal
             if(at>=0){int old=context;context=at;RestoreSpan();context=old;b.stable-=18;b.hook=.8f;}
             else if(at==-2||at==-4){
                 foreach(var t in bodies.Values)if(t.live&&t.kind==5&&Area(t.pos)==at){t.enemyShot=false;t.rb.linearVelocity*=-1;}
-                b.stable-=18;b.hook=2;
+                b.stable-=18;b.hook=2;Ritual(b,8);
             }
         }
         void WindField(Body b,float dt)

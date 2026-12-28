@@ -38,7 +38,8 @@ namespace Liminal
     {
         public string id;
         public bool placed;
-        public float x,y,z;
+        public float x,y,z,spinUntil;
+        public int cargo;
         public int fruit,wood,relics,caches,weapons,weapon;
         public float water=100,food=100,heat=100,stamina=100;
         public int soil, ore, ranks, coffers, blessings, hunts, sold;
@@ -75,7 +76,7 @@ namespace Liminal
     {
         public List<int> harvested=new List<int>();
         public List<Structure> structures=new List<Structure>();
-        public float time;
+        public float time,pulseUntil;
         public bool battle;
         public int lessons,practice;
         public int seed=71407;
@@ -175,6 +176,7 @@ namespace Liminal
         static bool Stock(int n)=>n>=0&&n<=int.MaxValue-1024;
         static bool Meter(float x)=>x>=0&&x<=100;
         static bool ValidPack(Traveller t)=>t!=null&&!string.IsNullOrEmpty(t.id)
+            && t.cargo>=0&&t.cargo<=3&&t.spinUntil>=0&&!float.IsInfinity(t.spinUntil)
             && t.weapon>=0&&t.weapon<6&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
             && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
@@ -186,7 +188,7 @@ namespace Liminal
             && (!c.chest||c.resolution==1)&&(!c.balanced||c.evidence==3)&&(!c.warden||c.balanced)&&(!c.relic||c.warden);
         static bool ValidBuild(Structure s)=>s!=null&&(s.id=="fire"||s.id=="shelter"||s.id=="garden")
             && Math.Abs(s.x)<=3010&&Math.Abs(s.z)<=3010&&Math.Abs(s.y)<=24&&s.ready>=0&&!float.IsInfinity(s.ready);
-        public bool Valid() => version==3 && time>=0&&!float.IsInfinity(time)&&structures!=null&&structures.All(ValidBuild) && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
+        public bool Valid() => version==3 && pulseUntil>=0&&!float.IsInfinity(pulseUntil) && time>=0&&!float.IsInfinity(time)&&structures!=null&&structures.All(ValidBuild) && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
             && (age<0 || firstAct?.Length==8&&firstAct.All(ValidChapter))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
             && seals>=0&&seals<=7&&(mission>=0?age>=0:seals==0)&&(seals!=7||ending>=0)

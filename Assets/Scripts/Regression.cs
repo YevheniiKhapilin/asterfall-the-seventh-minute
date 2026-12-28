@@ -181,13 +181,23 @@ namespace Liminal
             for(int j=0;j<16;j++){
                 if(j==8){for(int k=0;k<8;k++)game.Change(k,"anchor","A");game.Wake();}
                 Scene(j);
+                Physics.SyncTransforms();
+                bool safe=true;
+                for(int seat=0;seat<seats.Length;seat++){
+                    V position=Centre(j)+seats[seat];
+                    var overlaps=Physics.OverlapCapsule(position+U*.52f,position+U*1.6f,.46f);
+                    if(overlaps.Any(h=>!h.attachedRigidbody&&h.gameObject!=witnesses[j].model)){
+                        Debug.Log("OBSTRUCTED "+j+" / "+seat);safe=false;
+                    }
+                }
+                Test(safe,"five witness locations clear in district "+j);
                 Test(points.Count(m=>m.area==j&&m.action=="rune")==3&&points.Count(m=>m.area==j&&m.action=="relic")==1,"intact district "+j);
             }
             game=new Campaign();Scene(0);
             Visit("talk",0);var timber=Stats(me);timber.wood=8;
             Visit("plot",2);Visit("plot",2);
             Test(quest.house==1&&timber.wood==5&&quest.lot==2,"frame reserves one plot and enforces timber cost");
-            timber.wood=6;var builder=me;
+            timber.wood=6;
             AddPlayer(34,"Builder");party[34].rb.position=Centre(0)+Plot(2)+U;
             Visit("plot",2);
             Test(quest.house==1&&timber.wood==6,"construction cannot entomb a party member");
@@ -219,6 +229,46 @@ namespace Liminal
                 }
             }
             Test(variants.Count==60,"60 distinct attack pairings and 180 rig instantiations");
+            for(int route=0;route<10;route++){
+                game=new Campaign();clock=10;
+                for(int n=0;n<4;n++)game.Change(n,"anchor","A");
+                game.Wake();game.age=route/2;
+                for(int n=8;n<12;n++)game.Change(n,"anchor","A");
+                game.Begin(route%2);Scene(-4);
+                foreach(var foeActor in bodies.Values.Where(v=>v.foe).ToArray())Vanish(foeActor);
+                void At(string action,int id,int key=-1){
+                    var point=points.First(v=>v.action==action&&v.index==id);
+                    me.rb.position=point.pos+U;me.input.aim=F;
+                    if(key==-1)Use(me,action,id);
+                    else{
+                        me.stable=100;me.hook=me.cast=0;Act(me,key==8?9:8,key);
+                    }
+                }
+                if(route==7)clock=7;
+                if(route==1)At("hub",0);
+                else At("seal",0);
+                Test(game.seals==0,"no bypass for "+fate.name);
+                for(int step=0;step<3;step++){
+                    int id=route==2?signalOrder[step]:route==9?2-step:step;
+                    switch(route){
+                        case 0:At("hub",0,5);At("seal",id);break;
+                        case 1:At("seal",id);At("hub",0);break;
+                        case 2:At("seal",id);break;
+                        case 3:At("seal",id,3);break;
+                        case 4:if(step==0)At("hub",0);At("seal",id);break;
+                        case 5:At("seal",id,anchors[id]);break;
+                        case 6:At("hub",0,4);At("seal",id);break;
+                        case 7:clock=18+step*6;At("seal",id);break;
+                        case 8:At("seal",id,6);At("seal",id,8);break;
+                        case 9:At("seal",id,8);break;
+                    }
+                    if(step==0){
+                        game.time=clock;game=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
+                        Test(game.Valid()&&game.seals==(1<<id),"partial save "+fate.name);
+                    }
+                }
+                Test(game.Valid()&&game.ending==route&&panel=="ending","complete "+fate.name);
+            }
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }
