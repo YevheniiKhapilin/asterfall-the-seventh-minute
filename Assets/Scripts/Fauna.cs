@@ -149,7 +149,7 @@ namespace Liminal
                 case 14:Shoot(b,delta,0);Shoot(b,delta,25);Shoot(b,delta,-25);break;
                 case 15:hero.drift=.32f;hero.rb.linearVelocity*=.38f;Shoot(b,delta,0);break;
             }
-            if(delta.sqrMagnitude<10)Damage(hero,9);
+            if(delta.sqrMagnitude<10)Damage(hero,9,b.pos);
         }
         void Catalogue(float x,float y){
             guideScroll=GUI.BeginScrollView(new Rect(x,y+94,1014,518),guideScroll,new Rect(0,0,970,guide.species.Length*88));

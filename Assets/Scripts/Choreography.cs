@@ -60,13 +60,14 @@ namespace Liminal
                 if(touching)gait=Mathf.Repeat(gait+flat.magnitude/stride,1);
                 float step=gait*Mathf.PI*2;
                 float swing=Mathf.Cos(step-.89f)*weight;
-                float stroke=Mathf.Clamp01(b.attack/.32f);
+                V attack=Arc(b.swing,b.attack,out float twist,out float extension);
+                V recoil=carrier.InverseTransformDirection(b.recoil);
                 float hit=Mathf.Clamp01(b.reaction/.22f);
-                float sweep=Mathf.Sin(stroke*2.7f);
+                hit=hit*hit*(3-2*hit);
                 float gestureWeight=Mathf.Clamp01(b.reachTime/.45f);
                 root.localPosition=U*(-.045f-.045f*weight*Mathf.Cos(2*step-2)-.14f*landing-.062f*hit)
-                    +R*(.038f*swing)-F*(.055f*hit);
-                root.localRotation=Quaternion.Euler(lean*6+landing*13-hit*10,8*swing+19*sweep,-3*swing-6*lean*travel.x);
+                    +R*(.038f*swing)+recoil*(.15f*hit)+F*(extension*.24f);
+                root.localRotation=Quaternion.Euler(lean*6+landing*13+hit*recoil.z*19,8*swing+twist,-3*swing-6*lean*travel.x-hit*recoil.x*22);
                 mask.localRotation=Quaternion.Euler(1.7f*Mathf.Sin(Time.time*2)-lean*4+hit*12,-6*swing,1.8f*Mathf.Cos(Time.time*1.4f));
                 for(int i=0;i<2;i++){
                     int sign=i==0?1:-1;
@@ -85,9 +86,13 @@ namespace Liminal
                     Bend(i,V.Lerp(sole+up*lift,tucked,air),V.Slerp(normal,up,air));
                     float arm=sign*swing*31-9;
                     float side=sign*(6+air*56);
-                    if(i==0){arm-=sweep*67;side+=sweep*19;}
-                    else arm-=gestureWeight*76;
-                    limbs[i+2].localRotation=Quaternion.Euler(arm-air*20-hit*18,i==0?-38*stroke:0,side);
+                    if(i==0){arm+=attack.x;side+=attack.z;}
+                    else arm-=gestureWeight*76+hit*49;
+                    limbs[i+2].localRotation=Quaternion.Euler(arm-air*20-hit*18,i==0?attack.y:hit*12,side);
+                    if(i==0){
+                        limbs[2].localPosition=R*.39f-U*.02f+F*extension;
+                        haft.localRotation=Quaternion.Euler(-arm*.73f-9,0,0);
+                    }
                 }
                 scarf.localRotation=Quaternion.Euler(9+lean*32+air*24+5*Mathf.Sin(Time.time*7),swing*7,0);
             }

@@ -86,7 +86,7 @@ namespace Liminal
             Physics.SyncTransforms();
             foe.hp=foe.limit=500;
             int hp=foe.hp;
-            self.wait=0;Act(self,6,0);
+            self.wait=0;Act(self,6,0);self.attack-=.13f;Contact(self);
             Test(foe.hp==hp,"blade respects wall");
             hp=foe.hp;self.wait=0;Act(self,5,0);
             Test(foe.hp==hp,"slam respects wall");
@@ -96,7 +96,23 @@ namespace Liminal
             Test(self.hp==hp&&foe.wait<=0,"enemy cannot strike through wall");
             foe.stun=0;wall.gameObject.SetActive(false);Physics.SyncTransforms();
             self.wait=0;hp=foe.hp;Act(self,6,0);
+            Test(foe.hp==hp&&self.pendingHit,"blade waits for the contact frame");
+            self.attack-=.13f;Contact(self);
             Test(foe.hp<hp,"unblocked blade still hits");
+            var moves=new System.Collections.Generic.HashSet<V>();
+            for(int w=0;w<6;w++){
+                Stats(self).weapon=w;foe.hp=500;self.wait=0;Act(self,6,0);
+                self.attack-=contact[w]+.01f;Contact(self);int once=foe.hp;Contact(self);
+                self.render.Animate(self,false);
+                moves.Add(Arc(w,self.attack,out _,out _));
+                Test(once<500&&foe.hp==once,"one contact per stroke "+w);
+            }
+            Test(moves.Count==6,"six distinct contact poses");
+            Stats(self).weapon=0;self.wait=0;Act(self,6,0);
+            Restore(self);int savedHealth=foe.hp;Contact(self);
+            Test(foe.hp==savedHealth&&!self.pendingHit,"respawn cancels pending attack");
+            self.protect=0;Damage(self,1,self.pos+R);
+            Test(self.recoil.x<-.9f,"right impact recoils left");
             var item=Stats(self);item.wood=2;item.ore=1;
             Make(self,1);Test(item.weapon==0&&item.wood==2&&item.ore==1,"insufficient ingredients retain stock");
             item.wood=3;Make(self,1);Make(self,1);

@@ -28,7 +28,10 @@ namespace Liminal
         public RigHandle render;
         public Transform art;
         public Transform left,right,halo;
-        public float reaction,reachTime,flare;
+        public float reaction,reachTime,flare,swingPower;
+        public V swingDir,recoil;
+        public bool pendingHit;
+        public int swing;
         public int species,morph,volley;
         public float windup;
         public Body seeking;
@@ -58,7 +61,7 @@ namespace Liminal
         partial class Rig:RigHandle
         {
             public Transform root;
-            Transform legs,arms,scarf,blade,head;
+            Transform legs,arms,scarf;
             readonly Transform[] limbs=new Transform[4];
             public Rig(Game g,Transform parent,string cloak,int identity=-1)
             {
@@ -104,21 +107,14 @@ namespace Liminal
                 }
                 Tailor(g,cloak,identity);
                 if(identity>=0)return;
-                blade=g.Shape(limbs[2],-U*.6f+F*.48f,new V(.087f,.11f,.94f),Light);
-                head=g.Carve(limbs[2],O,V.one,Gold,5,true);
+                world=g;Equip(0);
             }
             public void Animate(Body b,bool hide){
                 root.gameObject.SetActive(!hide);
                 if(hide)return;
                 Blink(Time.time*1.97f);
                 mask.localRotation=Quaternion.Euler(4*Mathf.Sin(Time.time*2),0,3*Mathf.Cos(Time.time*1.4f));
-                float length=b.weapon==3?2.45f:b.weapon==0?.94f:1.55f;
-                blade.localScale=new V(.087f,.11f,length);
-                blade.localPosition=-U*.6f+F*(length*.5f);
-                head.gameObject.SetActive(b.weapon!=0);
-                head.localPosition=-U*.6f+F*length;
-                head.localScale=b.weapon==2?new V(.48f,.78f,.51f):b.weapon==3?new V(.18f,.18f,.69f):new V(.23f,.58f,.22f);
-                head.localRotation=Quaternion.Euler(0,0,b.weapon*21);
+                Equip(b.attack>0?b.swing:b.weapon);
                 Perform(b);
             }
         }
@@ -193,12 +189,13 @@ namespace Liminal
             b.removed=true; b.rb.gameObject.SetActive(false);
             if(b.kind==5){bodies.Remove(b.id);Destroy(b.rb.gameObject);}
         }
-        void Damage(Body b,int amount)
+        void Damage(Body b,int amount,V? from=null)
         {
             if(b.removed||b.kind>=4||b.protect>0)return;
             if(b.human)amount=Mathf.CeilToInt(amount*(1-.18f*Stats(b).Bonus(5)));
             b.hp-=amount;
             b.hitAt=Time.time;b.reaction=.22f;
+            b.recoil=from.HasValue?V.ProjectOnPlane(b.pos-from.Value,b.up).normalized:-b.art.forward;
             Spark(b.pos,b.human?Red:Gold,8);
             if(b.hp>0)return;
             if(b.human){Restore(b);return;}
@@ -221,7 +218,7 @@ namespace Liminal
             b.rb.position=b.checkpoint;
             b.rb.linearVelocity=O;b.up=U;b.anchored=false;b.hp=b.limit;
             b.takeoff=b.reachTime=b.reaction=b.stun=b.drift=b.coyote=b.buffer=b.boost=b.attack=b.exposure=0;
-            b.grounded=false;b.input=new Order{aim=F};
+            b.pendingHit=false;b.recoil=O;b.grounded=false;b.input=new Order{aim=F};
             b.protect=2;b.stable=100;b.force=O;b.drift=0;
             if(b==me)Flash("Recalled to your last safe ground");
         }
@@ -231,7 +228,7 @@ namespace Liminal
             var relay=hit.collider.GetComponentInParent<CollisionRelay>();
             var other=relay?relay.body:null;
             if(b.kind==5){
-                if(other!=null&&((other.human&&b.enemyShot)||(other.foe&&!b.enemyShot)))Damage(other,b.enemyShot?14:94);
+                if(other!=null&&((other.human&&b.enemyShot)||(other.foe&&!b.enemyShot)))Damage(other,b.enemyShot?14:94,b.pos);
                 Vanish(b);return;
             }
             float speed=hit.relativeVelocity.magnitude;

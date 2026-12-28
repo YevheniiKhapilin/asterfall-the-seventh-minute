@@ -17,9 +17,10 @@ namespace Liminal
 {
     [Serializable] class Pose
     {
-        public int id,kind,hp,max,species,morph;
+        public int id,kind,hp,max,species,morph,swing;
+        public bool hostile;
         public float windup,reaction,reachTime;
-        public V p,u;
+        public V p,u,recoil;
         public Quaternion q;
         public string owner;
         public float stable,drive,attack,cast;
@@ -194,6 +195,7 @@ namespace Liminal
             foreach(var p in s.poses){
                 if(!bodies.TryGetValue(p.id,out var b))b=Spawn(p.kind,p.p,p.id,p.owner,p.species,p.morph);
                 if((b.pos-p.p).sqrMagnitude>400)b.rb.position=p.p;
+                b.swing=p.swing;b.recoil=p.recoil;b.enemyShot=p.hostile;
                 b.anchored=p.anchored;b.reaction=p.reaction;b.reachTime=p.reachTime;b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
@@ -218,7 +220,7 @@ namespace Liminal
             if((int)(clock*15)%45==0)needsSync=true;
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
             var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
-                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
+                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,swing=b.swing,recoil=b.recoil,hostile=b.enemyShot,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
                     max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,anchored=b.anchored,attack=b.attack,cast=b.cast}).ToArray()};
             var data=JsonUtility.ToJson(s);
             using var w=new FastBufferWriter(data.Length*2+16,Allocator.Temp);

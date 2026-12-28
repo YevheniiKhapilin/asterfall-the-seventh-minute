@@ -43,7 +43,7 @@ namespace Liminal
                 context=b.human?Area(b.pos):b.home;
                 fields.Apply(b);
                 WindField(b,dt);WeatherForce(b);
-                if(b.human)Walk(b,dt);
+                if(b.human){Contact(b);Walk(b,dt);}
                 else if(b.kind==5){
                     if(b.enemyShot&&b.seeking!=null&&b.seeking.live&&b.wait>4.22f){
                         V v=rb.linearVelocity;
@@ -156,7 +156,7 @@ namespace Liminal
             b.wait=(b.kind==3&&b.hp<b.limit/2?.9f:b.kind==1?2.4f:1.55f)*(city&&game.age==1&&game.ending!=3?.64f:1)*(game.ending==3?1.7f:1);
             if(b.kind==1){Volley(b,target,delta);return;}
             if(b.kind>=2)Counter(b,target,delta);
-            if(d<3.35f){Damage(target,b.kind==1?10:21);target.rb.AddForce(delta.normalized*6,ForceMode.VelocityChange);}
+            if(d<3.35f){Damage(target,b.kind==1?10:21,b.pos);target.rb.AddForce(delta.normalized*6,ForceMode.VelocityChange);}
             else {
                 Shoot(b,delta,0);
                 if(b.kind==3||b.mode==1){Shoot(b,delta,13);Shoot(b,delta,-13);}
@@ -169,7 +169,7 @@ namespace Liminal
         void Shoot(Body b,V delta,float angle,Body seeker=null)
         {
             V dir=Quaternion.AngleAxis(angle,b.up)*delta.normalized;
-            var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f));
+            var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f),species:b.species,morph:b.morph);
             ball.seeking=seeker;
             ball.rb.linearVelocity=dir*(city?15:11);
         }
@@ -226,9 +226,8 @@ namespace Liminal
             }
             if((key==6||key==7)&&b.wait<=0){
                 bool melee=key==6;
-                b.wait=melee?(p.weapon==2?.72f:p.weapon==3?.56f:.38f):.52f;b.attack=.32f;
-                if(melee)Strike(b,bodies.Values.ToArray(),dir,power,p.weapon);
-                else {
+                BeginStroke(b,melee?p.weapon:6,dir,power);
+                if(!melee){
                     if(target!=null&&target.foe){
                         Damage(target,(int)(26*power*(1+p.Bonus(4)*.26f)));
                         if(p.weapon==5)foreach(var other in bodies.Values.ToArray()){
