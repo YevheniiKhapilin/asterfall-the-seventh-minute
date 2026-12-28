@@ -1,65 +1,62 @@
-# Asterfall
+# Asterfall — The Seventh Minute
 
 A bell has been ringing beneath the islands for seven hundred years. Inside the falling capital, a girl has only just struck it.
 
-Asterfall is a playable Unity 6 game in development. It contains two acts, sixteen authored records, sixteen optional hunts, a guardian, five possible returns of the city, ten ending scenes told in text and a permanent choice tree. The routes share environments and combat systems. The current build is shorter than the planned 8–15 hour campaign.
+![Meral at Saltwind Quay](Docs/art/quay.png)
 
-## Start here
+A work-in-progress 3D survival RPG built in Unity 6. The current playtest has two acts, sixteen witness accounts, a guardian, five possible returns of the city and ten short finale challenges. The campaign is substantially shorter than the target of 50 hours before the guardian and 20 afterward.
 
-Open the app inside the matching platform folder. On Windows or Linux, keep the executable beside its data folder. Start offline with an unused campaign slot. The gold gate ahead leads to the guardian. Turn left or right to find the eight island gates. Start with Saltwind Quay.
+## Play
 
-1. Walk close to a ring, person, or artifact and press **E**. Talk to Meral and read the nearby archive.
-2. Follow the three Roman numerals in the order shown in the objective. Press **T** to reconstruct a missing bridge for twelve seconds. Use the same key in the guardian court to reverse incoming fire.
-3. At the far end, claim the record. Return to Meral for her blessing and the location of a hidden coffer. Selling the record brings ore instead. Killing a witness ends the personal quest but leaves the anchor available.
-4. The side arena contains an optional hunt. Spend ore at the forge in the hub. Recover any four different anchors and enter the guardian’s ring.
-5. The first act closes with a record of what your party did. Press **J** and choose **Choices** to see it again. The returned city has its own eight districts. Recover four more anchors to unlock two final missions. Clear enemies near each of the three terminals and activate them to finish. You can continue playing afterward.
+Extract the entire archive. Open Asterfall.app on macOS, Asterfall.exe on Windows or Asterfall.x86_64 on Linux. Keep the executable beside its data folder. Start offline in an unused campaign slot. These are local playtest builds. Store certification and macOS notarization are outstanding.
+
+1. Walk north from the hearth to Saltwind Quay, or press **M** to chart another destination. The bearing tracks your chosen district. Cross water, take the land route or use gravity. **H** is the only voluntary teleport. It recalls you to the hearth outside a live court.
+2. Speak to the witness and read the archive to learn a field. In each district, tune three shrines in any order. Recover the record between the north flags. Each record counts as an anchor even if the witness is dead.
+3. Return a record for a blessing and a hidden coffer clue, sell it to the fleet for ore, or end a witness's life. These actions have lasting consequences. An optional hunt and a sky vault provide other rewards.
+4. Climb the lantern stair southwest of the archive. Read both side tablets, assign each weight once, balance the scales, defeat the warden and take the relic. In **B**, open the workshop to craft the Ferry gaff, Ballast maul, Tidebreaker, Orbit sickle and Second hand. Relics stay in your collection.
+5. After four island anchors, walk up the southern road from the hearth and challenge the guardian. Use Lens against its projectiles. Your party's choice tree freezes when the guardian falls. Reopen it through **J → Choices**.
+6. Visit the returned city. The first eight districts remain accessible. Recover four new anchors, return to the southern court and examine the two possible settlements before choosing. Clear nearby enemies and follow the instrument prompts. You can continue exploring after the ending.
+
+## Build a witness a home
+
+Meet a living witness. Press **B → Gather** on dry ground outside town. Three fresh patches supply nine timber. Walk to a survey post southeast or southwest of the district centre. Press **E** to spend three timber on the frame, then six on walls and a roof. Clear the footprint before each step. The first purchase reserves the site. Press **E** at the post again to invite the witness. The resident uses the porch by day and the cottage after dark. Return to the post to recover warmth and stamina. A lantern can commemorate a dead witness. The house preserves their earlier choices.
+
+![A completed cottage](Docs/art/cottage.png)
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
 | WASD, mouse, Shift | Move, look, sprint |
-| Space | Jump, mantle a low ledge, hold to glide |
-| F, C | Grapple dash, slide or slam |
+| Space | Jump, mantle a low ledge, hold to glide or swim up |
+| F, C or left Ctrl | Grapple dash, slide or slam |
 | G, R | Align gravity to the surface under the reticle, restore normal gravity |
-| V | Switch first-person and third-person view |
-| Left and right mouse | Blade and rifle |
-| 1 through 8 or mouse wheel, Q | Select a gravity field, cast it |
-| T | Restore a span or reverse hostile shots in an arena |
-| E, J, Tab, Esc | Interact, journal, controls, pause or session settings |
+| V, wheel | Switch first and third person, zoom |
+| Left and right mouse | Equipped weapon and rifle |
+| 1 through 8 or Alt + wheel, Q | Select and cast a gravity field |
+| U, Y | Cycle learned archive techniques, cast for 24 stability |
+| T | Restore a span for twelve seconds or reverse shots in court |
+| B, Z, X | Camp and weapons, dig, fill |
+| M, H | Chart and district marker, recall to hearth |
+| E, J, K, Tab, Esc | Interact, journal, field guide, controls, campaign menu |
 
-Repel launches a target. Singularity pulls bodies to the point you aim at. Suspend arrests a fall. Crush drives a target down. Orbit sweeps debris around you. Tether pulls a teammate or enemy close. Lens reflects projectiles. Horizon collapses a wide field. Fields consume stability. When a storm hits, take shelter at a beacon. Falling into the void recalls you to safe ground.
+Repel launches a target. Singularity pulls bodies to your aim point. Suspend arrests a fall. Crush drives a target down. Orbit sweeps debris around you. Tether pulls a teammate or enemy close. Lens reflects projectiles. Horizon collapses a wide field. Fields consume stability. Archive lessons add Slipstream, Little moon, Axle and Still hour. Seek shelter during storms.
+
+![The guardian in its court](Docs/art/guardian.png)
 
 ## Private parties
 
-The supplied builds support direct private sessions on a trusted local network. Choose **Host private LAN party**, then **Esc** and **Copy invitation**. Share that code privately with up to three friends on the same network. They paste it into the title screen and choose **Join party**. The LAN invitation includes the local address. It uses UDP 7977 and does not provide encrypted Internet transport.
+Use matching builds on a trusted network. Host a private LAN party, open **Esc** and copy the invitation. Up to three guests can paste it at the title screen. A LAN code contains a local address and uses UDP 7977. Keep it private. The host owns the save and must stay connected. Everyone can choose their own destination. Any player can make lasting decisions for the campaign. Online menus leave the world running.
 
-The host owns the save and must remain connected. Characters and rewards belong to the campaign. One player can take the whole group through a gate, kill a witness, sell evidence or commit to an ending. Menus do not pause online play. To avoid desynchronization, use matching builds.
-
-Internet Relay support is present in the source but requires a linked Unity Services project, enabled services and new builds. No cloud account or service credentials are bundled. This path has not been tested.
+Internet Relay requires a linked Unity Services project, enabled services and new builds. Relay and physical multi-device LAN sessions are UNTESTED. The local test runs four processes on one Mac.
 
 ## Development
 
-Open this folder in Unity 6000.3.31f1. The empty Windward scene starts the game through the runtime bootstrap in Assets/Scripts/Game.cs. The geometry, movement animation, materials, sky and sounds are generated at runtime. Packages/manifest.json specifies the dependencies.
+Use Unity 6000.3.31f1 with Mono playback modules, Python 3 and .NET 8. Open the repository root. The Windward scene starts via Assets/Scripts/Game.cs. The project creates scenery, characters, motion, materials and much of its audio at runtime.
 
-- Edit the world records, dialogue, linked reactions and ending text in Tools/chronicle.py. Run `python3 Tools/chronicle.py` from the project root and commit the regenerated Assets/Resources/Chronicle.json.
-- Use `python3 Tools/chronicle.py --check` to detect stale data. Run `dotnet run --project Tools/Check.csproj` with .NET 8 for the standalone campaign tests.
-- Build the instrumented Mac player with `Tools/build.sh QA`. Run that QA player with `-batchmode -nographics -aster-probe -quest-test` to exercise quest interactions without touching normal saves. The test drives actions directly. A graphical run with `-aster-probe` captures the major scenes in a temporary test directory.
-- Use Unity batch mode with `-executeMethod Release.Mac`, `Release.Windows` or `Release.Linux`. Install the corresponding Mono playback module. See Tools/build.sh.
-- The save location is Unity’s persistent data path, with three Skyward JSON files and their backups. The game saves story milestones, character progression and the current area. Returning to a save restarts the encounter within that area.
+- Run `python3 Tools/chronicle.py --check`, `python3 Tools/ruins.py --check`, `python3 Tools/bestiary.py --check` and `dotnet run --project Tools/Check.csproj`. Edit dialogue in Tools/chronicle.py and regenerate with `python3 Tools/chronicle.py` and `python3 Tools/storybook.py`.
+- On Mac set UNITY_EDITOR to the Unity executable if needed. Run `Tools/build.sh QA`. Launch Builds/QA/Asterfall.app/Contents/MacOS/Asterfall with `-batchmode -nographics -aster-probe -audit-run`, then repeat with `-quest-test` in place of `-audit-run`. QA uses disposable campaigns. Run with only `-aster-probe` for screenshots, or use `python3 Tools/benchmark.py` for the camera benchmark.
+- Run `Tools/build.sh Mac Windows Linux` then `python3 Tools/package.py`. The latter gathers notices and verifies archives in Releases. Keep notices with the builds.
+- Unity persistent data holds three Skyward JSON slots plus backups. Save data includes story, characters, ground edits, camps, homes and progress. Enemies repopulate on reload. Back up valued saves before playtesting.
 
-Asterfall is the working title. The project includes editable source. Unity and its third-party packages retain their own licenses. The distribution builds are for playtesting and have not been prepared for storefront release.
-
-## Story and build files
-
-The project root contains Story.md, a spoiler reference linking the original accident, the sixteen personal accounts, the archive clues and the ten ending texts. Run `python3 Tools/storybook.py` after regenerating the chronicle. Previews contains captures from the running Mac app.
-
-To package builds after compilation, run `python3 Tools/package.py`. This gathers the package notices available in the local Unity cache, builds archives under Releases and tests each zip. Keep the notices with the builds.
-
-## Prototype screenshots
-
-![Saltwind Quay](Previews/quay.png)
-
-![Campaign recap](Previews/tree.png)
-
-See [release progress](PROGRESS.md) and [code and art terms](LICENSE).
+[Requirements and status](AGREEMENTS.md) · [Bug report](Docs/QA.md) · [Story spoilers](Story.md) · [Performance sample](Docs/perf.md) · [Rights](LICENSE)

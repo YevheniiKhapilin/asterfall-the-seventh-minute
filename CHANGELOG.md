@@ -3,3 +3,12 @@
 ## Development
 - Added reproducible Mac flight measurements, QA-only test commands and a release audit.
 - Added Unity version control rules, original-code license and an asset inventory.
+
+## Open-world playtest
+
+- Replaced transfers with walkable sky stairs and a southern court road. Added the chart, terrain edits, survival actions, weapon crafting and relics.
+- Added 60 creature entries, three morphs per entry, attack cues and a field guide.
+- Added ten different finale challenges, from ferry evacuation to reversing public clocks.
+- Added two possible home sites for each witness, a frame and roof stage, invitations, porch and indoor routines and memorial lanterns.
+- Added forest and meadow variation, votive towers, footpaths, ink textures, animated legs, gestures, hurt reactions and guardian phase changes.
+- Added save, physics, inventory, multiplayer, housing, finale and animation regressions. See [QA](Docs/QA.md).

@@ -42,9 +42,8 @@ for i,t in enumerate(book['tales']):
     if i in (0,8):
         lines.append('## ' + ('The Windward Isles' if i==0 else 'The returned city'))
     other=book['tales'][i^8]
-    seq=' → '.join(('I','II','III')[x] for x in t['sequence'])
     lines.extend([f"### {i+1}. {t['place']}",f"**{t['npc']}, {t['title']}**", t['history'],f"> {t['plea']}",
-      f"Recover the {t['record']}. The shrines follow {seq}. The current pulls {t['wind'].lower()}. The optional hunt is **{t['hunt']}**.",
+      f"Recover the {t['record']}. Tune all three shrines in any order. The current pulls {t['wind'].lower()}. The optional hunt is **{t['hunt']}**.",
       f"**Evidence.** {t['proof']}",f"**If helped.** {t['thanks']} {t['buff']}.",f"**Coffer clue.** {t['secret']}",f"**If betrayed.** {t['betrayed']}"])
     for condition,reaction in zip(('was helped','was betrayed','died'),t['echo']):
         lines.append(f"**If {other['npc']} {condition}.** {reaction}")

@@ -1,21 +1,12 @@
 # Asterfall — The Seventh Minute
-## Brief for the next prompt writer
 
-**Current state.** Playable Unity 6 survival RPG prototype. C# handles gameplay and physics. Python generates and validates lore and dialogue. The campaign is much shorter than the 8–15 hour target.
+The capital bought daylight with prisoners' time. A seven-minute stay of execution became seven centuries of falling. Meral hears a bell. Under the islands, her daughter Ada has just struck it.
 
-**Premise.** The capital learned to counterweight time as well as mass. Wealthy citizens bought daylight with hours taken from prisoners. A guardian meant to delay the city's fall for seven minutes has kept it falling for seven centuries. On the islands, generations pass while a girl below strikes a bell once.
+Continue the existing Unity 6000.3.31f1 project. Read [Agreements](AGREEMENTS.md), [Progress](PROGRESS.md), [QA](Docs/QA.md) and [Story](Story.md) first. Preserve existing save fields, chapter and weapon indexes, the frozen first-act recap, separate campaign characters and unilateral party choices.
 
-**Playable today**
-
-- Switch between first and third person. Change gravity to walk on walls, glide, grapple and slam. Eight gravity powers consume stability. Time echoes restore bridges and reverse projectiles.
-- Sixteen linked witness accounts and optional hunts span two acts. Help a witness for a buff and hidden chest clue, sell evidence for ore, or kill the witness without blocking the campaign.
-- Recover four of eight anchors and defeat the guardian. The game freezes the party's choice tree and returns the capital in one of five states. Keep equipment and buffs. Four more anchors unlock two endings per state. Exploration continues afterward.
-- Offline and private four-player LAN co-op. The host owns the save. Anyone can change the story or launch teammates without friendly damage.
-
-**Biggest gaps.** Gates still move everyone through repeated corridors. Ten written endings reuse one three-terminal mission. Original 3D outlines, crosshatching, crooked buildings and a high camera establish the [gothic ink direction](Docs/art/benchmark.png) inspired by *Don't Starve*. Seeded terrain, digging and tides are experimental and disconnected from normal play.
-
-**Next prompt.** Connect Saltwind Quay and Second Harbour in a continuous archipelago. Require land, water and gravity routes, independent co-op travel and persistent terrain edits. Make Meral's fate visibly change the route to her daughter Ada. Test help, betrayal, neglect and death, including a run where both die. Preserve the recap on revisits. Expand to distinct dungeons, minibosses, deeper survival and ten playable finales.
-
-**Verification.** 3,526 campaign assertions and 14 Mac runtime checks passed, including regeneration of an edited terrain tile from serialized data. Four processes synchronized on one Mac. Native Windows/Linux playtests, Internet Relay and publication remain pending. MIT covers original code only. Art and story rights are reserved.
-
-[Requirements](Docs/REQUIREMENTS.md) · [Lore](Story.md) · [Milestones](PLAN.md) · [Build guide](README.md)
+- Travel is continuous. H is the sole voluntary teleport. Walk up the southern road to the guardian and the western switchbacks to sky vaults. Any four anchors per act qualify. No witness is required for completion.
+- Archives teach four directional techniques. The field guide covers 60 family and attack pairings. District hunts and dungeon wardens are optional. The returned capital has five states and ten short challenges in Finale.cs.
+- Housing costs three then six timber. The host checks plot, progress and occupancy. Existing saves default to no house. Dead residents stay dead. Home movement changes between indoor and outdoor positions on the schedule. It does not pathfind.
+- Read Tools/chronicle.py and regenerate Chronicle.json and Story.md together. Run the three Python data checks, .NET campaign and vault tests, then Tools/build.sh QA and python3 Tools/playtest.py. The release executables exclude QA commands.
+- Important open work includes collision and movement playtests with real players, a full four-person campaign on separate devices, distinctive district stories and geography, deeply varied dungeons and bosses, expanded survival and the 50 + 20 hour pacing goal. Preserve all remaining register items.
+- MIT applies to original code. Art, story and other original creative work are reserved. Keep external licenses. Publication requires account access and review of the exact source history and binaries.

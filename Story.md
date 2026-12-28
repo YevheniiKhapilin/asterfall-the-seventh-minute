@@ -51,7 +51,7 @@ The Nine Piers were cut from one tree. Even separated by centuries, they creak i
 
 > Count the gaps between the bells. Three here. Four below. Someone moved a pier while my daughter was on it. Bring me the chart.
 
-Recover the brass sounding chart. The shrines follow I → III → II. The current pulls east. The optional hunt is **Keel Widow**.
+Recover the brass sounding chart. Tune all three shrines in any order. The current pulls east. The optional hunt is **Keel Widow**.
 
 **Evidence.** The vanished pier is moored to a city that hasn't fallen yet.
 
@@ -75,7 +75,7 @@ The kiln fired in reverse on the night the sky broke. The last thing out was wet
 
 > I made breathing vessels for eight divers. Nine came back. Find the spare lungs before I have to count again.
 
-Recover the clay lungs. The shrines follow I → II → III. The current pulls west. The optional hunt is **Glaze Eater**.
+Recover the clay lungs. Tune all three shrines in any order. The current pulls west. The optional hunt is **Glaze Eater**.
 
 **Evidence.** Initials under the glaze belong to a patient born tomorrow.
 
@@ -99,7 +99,7 @@ A levy of one fistful per family fed the original gravity engine. Hunger kept th
 
 > Those gold rings measure grain, not time. If I can turn the wheel I can open the winter stores.
 
-Recover the ration wheel. The shrines follow I → III → II. The current pulls up. The optional hunt is **Seed Baron**.
+Recover the ration wheel. Tune all three shrines in any order. The current pulls up. The optional hunt is **Seed Baron**.
 
 **Evidence.** The royal pantry holds seed stock for the whole archipelago.
 
@@ -123,7 +123,7 @@ The earliest anchors were tuned by ear. A false note could put a ship through a 
 
 > We bury a song for each sailor. My father's been singing his from the ground. Please bring the cylinder.
 
-Recover the tin lullaby. The shrines follow I → III → II. The current pulls down. The optional hunt is **Bell Without a Tongue**.
+Recover the tin lullaby. Tune all three shrines in any order. The current pulls down. The optional hunt is **Bell Without a Tongue**.
 
 **Evidence.** The voice counts anchor pulses under the melody.
 
@@ -147,7 +147,7 @@ The capital survived its first plunge by severing six hospital barges. Nobody ra
 
 > They promised a clean slate to whoever cut the tow. I cut it. Tell me whose name is on the pardon.
 
-Recover the captain's pardon. The shrines follow II → III → I. The current pulls east. The optional hunt is **Mirror Hound**.
+Recover the captain's pardon. Tune all three shrines in any order. The current pulls east. The optional hunt is **Mirror Hound**.
 
 **Evidence.** There is no signature. Only the seal of the ship that went down.
 
@@ -171,7 +171,7 @@ Iron fruit was once cheap ballast. A single pip can pull a rooftop free in a sto
 
 > My swarm started building a staircase at dawn. Find the queen's compass. She never wastes iron.
 
-Recover the magnet hive. The shrines follow II → I → III. The current pulls west. The optional hunt is **Black Pollinator**.
+Recover the magnet hive. Tune all three shrines in any order. The current pulls west. The optional hunt is **Black Pollinator**.
 
 **Evidence.** The needle points sideways toward a street beneath the orchard.
 
@@ -195,7 +195,7 @@ Time spent in the cells was sold to wealthy citizens as extra summers.
 
 > I locked myself in after the riot. The book will tell you who came to let me out.
 
-Recover the visitor ledger. The shrines follow III → II → I. The current pulls up. The optional hunt is **The Last Lock**.
+Recover the visitor ledger. Tune all three shrines in any order. The current pulls up. The optional hunt is **The Last Lock**.
 
 **Evidence.** Every visitor signed the same name at different ages.
 
@@ -219,7 +219,7 @@ The guardian was built to hold a falling city for seven minutes. The islands abo
 
 > I painted the eclipse in ochre. It dried blue. Fetch the plate before the priests burn it.
 
-Recover the blue negative. The shrines follow II → III → I. The current pulls down. The optional hunt is **Starved Sun**.
+Recover the blue negative. Tune all three shrines in any order. The current pulls down. The optional hunt is **Starved Sun**.
 
 **Evidence.** A figure in the sun is holding the city still with both hands.
 
@@ -245,7 +245,7 @@ A child on the Ninth Pier experienced the seven lost centuries as the length of 
 
 > My mother taps on the mooring every night. This bell is how I answer. Will you retrieve it?
 
-Recover the pier bell. The shrines follow III → I → II. The current pulls east. The optional hunt is **Ferryman of Silt**.
+Recover the pier bell. Tune all three shrines in any order. The current pulls east. The optional hunt is **Ferryman of Silt**.
 
 **Evidence.** A familiar brass pattern is worn into the clapper.
 
@@ -269,7 +269,7 @@ Rain falls toward the district with the highest debt. The poor built their homes
 
 > A storm needs a permit here. Laugh when you're dry. I need the original so I can cancel it.
 
-Recover the storm writ. The shrines follow III → I → II. The current pulls west. The optional hunt is **Flood Notary**.
+Recover the storm writ. Tune all three shrines in any order. The current pulls west. The optional hunt is **Flood Notary**.
 
 **Evidence.** The permit orders rain until the last fire in the foundry goes out.
 
@@ -293,7 +293,7 @@ A stage rope taught the first engineer that anchors could hold moments as well a
 
 > Someone plays me every night. I'm tired of apologising for her. Retrieve the shoes she uses to stay down.
 
-Recover the lead slippers. The shrines follow II → I → III. The current pulls up. The optional hunt is **False Hero**.
+Recover the lead slippers. Tune all three shrines in any order. The current pulls up. The optional hunt is **False Hero**.
 
 **Evidence.** The other Nima is a rehearsal echo trapped between two steps.
 
@@ -317,7 +317,7 @@ No soldier could enter the old shelters with a racing heart. Children learned to
 
 > I feel five tumblers in that vault. The drawing shows four. Bring the original key.
 
-Recover the bone combination. The shrines follow III → II → I. The current pulls down. The optional hunt is **Coffer Saint**.
+Recover the bone combination. Tune all three shrines in any order. The current pulls down. The optional hunt is **Coffer Saint**.
 
 **Evidence.** The fifth tumbler is a pulse sensor. The vault was a shelter.
 
@@ -341,7 +341,7 @@ Every rifle in the old guard doubled as a line thrower for rescue work.
 
 > I turned my squad back at the gates. They say we were meant to shoot. Read the orders for me.
 
-Recover the orders in wax. The shrines follow II → I → III. The current pulls east. The optional hunt is **Red Standard**.
+Recover the orders in wax. Tune all three shrines in any order. The current pulls east. The optional hunt is **Red Standard**.
 
 **Evidence.** The orders were to carry the wounded. Someone changed the signal.
 
@@ -365,7 +365,7 @@ The missing hospital ships fell through the city clock. Its patients have yet to
 
 > The beds float when the fever spikes. Pull the coil from the old ward. Don't wake the sleepers.
 
-Recover the cooling coil. The shrines follow II → I → III. The current pulls west. The optional hunt is **The Fever**.
+Recover the cooling coil. Tune all three shrines in any order. The current pulls west. The optional hunt is **The Fever**.
 
 **Evidence.** The copper is stamped with the names of the lost barges.
 
@@ -389,7 +389,7 @@ In winter, paired workers traded weight so one could walk the ceiling to oil the
 
 > I can stop the snow or I can start the mill. Bring the crank. Maybe there's a setting between the two.
 
-Recover the thaw crank. The shrines follow I → II → III. The current pulls up. The optional hunt is **Snow Winder**.
+Recover the thaw crank. Tune all three shrines in any order. The current pulls up. The optional hunt is **Snow Winder**.
 
 **Evidence.** The crank splits into two handles polished by different hands.
 
@@ -413,7 +413,7 @@ Every sunrise on the islands cost the city another fraction of a second. The gua
 
 > I promised to wake it after seven minutes. Find the last minute. I need to know why I didn't.
 
-Recover the seventh minute. The shrines follow III → II → I. The current pulls down. The optional hunt is **The Unwritten**.
+Recover the seventh minute. Tune all three shrines in any order. The current pulls down. The optional hunt is **The Unwritten**.
 
 **Evidence.** The minute was stolen to give the islands one last sunrise. Then another.
 
