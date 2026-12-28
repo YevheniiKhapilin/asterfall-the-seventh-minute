@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
-  <ItemGroup><Compile Include="../Assets/Quests/Campaign.cs"/><Compile Include="Check.cs"/><Compile Include="../Assets/Dungeon/VaultPlan.cs"/><Compile Include="VaultCheck.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../Assets/Quests/Campaign.cs"/><Compile Include="Check.cs"/><Compile Include="../Assets/Dungeon/VaultPlan.cs"/><Compile Include="VaultCheck.cs"/><Compile Include="../Assets/Dungeon/DriftPlan.cs"/></ItemGroup>
 </Project>

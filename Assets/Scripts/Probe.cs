@@ -249,6 +249,14 @@ namespace Liminal
             scriptMove=F;yield return Capture("stride");
             scriptMove=O;heading=F;
             Scene(0);yield return Capture("quay");
+            clock=(Vector3.Dot(stormWays[0].position,normalOfFront)+game.seed%131)/speedOfFront;
+            me.rb.position=Centre(0)+R*chimes[0].sign*13+U*1.3f;
+            pitch=-10;heading=F;yield return Capture("front");
+            me.rb.position=stations[0]+U*1.1f-F*3;
+            pitch=-18;heading=F;zoom=zoomGoal=5;yield return Capture("belfry");
+            me.input.aim=R;Act(me,3,0);yield return new WaitForSecondsRealtime(.9f);
+            yield return Capture("sideways");
+            clock=3;zoom=zoomGoal=7.4f;Scene(0);
             panel="talk";yield return Capture("talk");panel="";
             Visit("read",0);panel="read";yield return Capture("lesson");panel="";
             me.input.aim=F;Act(me,13,0);yield return Capture("gravity");

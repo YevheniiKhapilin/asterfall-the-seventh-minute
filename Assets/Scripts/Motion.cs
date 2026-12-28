@@ -42,7 +42,7 @@ namespace Liminal
                 }
                 context=b.human?Area(b.pos):b.home;
                 fields.Apply(b);
-                WindField(b,dt);
+                WindField(b,dt);WeatherForce(b);
                 if(b.human)Walk(b,dt);
                 else if(b.kind==5){
                     if(b.enemyShot&&b.seeking!=null&&b.seeking.live&&b.wait>4.22f){
@@ -197,6 +197,7 @@ namespace Liminal
                 Restore(b);b.hp=life;b.stable=stable;b.protect=protection;return;
             }
             if(dir.sqrMagnitude<.5f)return;
+            if(key==3){GravityPin(b);return;}
             if(key==10||key==11){Dig(b,key==11);return;}
             float range=game.ending==5?50:34;
             bool found=Aim(b,range,out var hit);
@@ -217,8 +218,7 @@ namespace Liminal
                 b.rb.linearVelocity=dir*20+b.up*4;b.drift=.38f;
                 Beam(b.pos,focus,Mint);
             }
-            if(key==3){b.anchored=found && !hit.rigidbody;b.up=b.anchored?hit.normal:U;b.drift=.15f;}
-            if(key==4){b.anchored=false;b.up=U;}
+            if(key==4){b.anchored=false;b.up=U;b.coyote=0;b.grounded=false;b.drift=.18f;}
             if(key==5 && b.wait<=0){
                 b.rb.linearVelocity=(b.grounded?V.ProjectOnPlane(dir,b.up).normalized:-b.up)*23;
                 b.wait=.68f;b.drift=.32f;b.protect=.32f;

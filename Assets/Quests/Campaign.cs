@@ -27,6 +27,7 @@ namespace Liminal
     [Serializable] public class Chapter
     {
         public bool spoken, dead, anchor, hunted, chest, read;
+        public int bells; public bool windCache;
         public int tuned,evidence,dials,seat,house,lot;
         public bool lit;
         public bool balanced,warden,relic,cache;
@@ -40,7 +41,7 @@ namespace Liminal
         public bool placed;
         public float x,y,z,spinUntil;
         public int cargo;
-        public int fruit,wood,relics,caches,weapons,weapon;
+        public int fruit,wood,relics,caches,weapons,weapon,windLoot;
         public float water=100,food=100,heat=100,stamina=100;
         public int soil, ore, ranks, coffers, blessings, hunts, sold;
         public bool Has(int index) => (blessings & (1 << index)) != 0;
@@ -154,6 +155,7 @@ namespace Liminal
         public void Reward(Traveller p,int i)
         {
             Chapter c=chapters[i]; int flag=1<<i;
+            if(c.windCache&&(p.windLoot&flag)==0){p.windLoot|=flag;p.ore+=4;p.wood+=6;}
             if(c.relic)p.relics|=flag;
             if(c.cache&&(p.caches&flag)==0){p.caches|=flag;p.ore+=4;}
             if(c.hunted && (p.hunts&flag)==0){p.hunts|=flag;p.ore+=3;}
@@ -181,6 +183,7 @@ namespace Liminal
             && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
         static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2
+            && c.bells>=0&&c.bells<=3&&(!c.windCache||c.bells==3)
             && c.house>=0&&c.house<=3&&(c.house==0?c.lot==0:c.lot==1||c.lot==2)
             && (!c.lit||c.dead&&c.house>=2) && (c.house!=3||c.spoken)
             && c.tuned>=0&&c.tuned<=7&&c.evidence>=0&&c.evidence<=3&&c.dials>=0&&c.dials<64

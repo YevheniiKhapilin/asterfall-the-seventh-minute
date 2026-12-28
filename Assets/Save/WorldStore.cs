@@ -24,7 +24,7 @@ namespace Liminal
         public Campaign Load(string path)
         {
             if(!File.Exists(path)&&!File.Exists(path+".bak")){
-                if(!File.Exists(path+".new"))return new Campaign();
+                if(!File.Exists(path+".new"))return new Campaign{seed=1+(System.Guid.NewGuid().GetHashCode()&0x3fffffff)%990000};
                 var pending=Read(path+".new");
                 File.Move(path+".new",path);
                 return pending;

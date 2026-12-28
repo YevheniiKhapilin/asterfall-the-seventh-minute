@@ -169,6 +169,14 @@ namespace Liminal
             switch(verb){
                 case "trace":case "cache":case "dial":case "balance":case "relic":case "stairs":
                     VaultAct(b,verb,index);break;
+                case "plaque":Flash(chimes[index].clue);break;
+                case "bellchest":
+                    if(quest.bells!=3){Flash("Solve the three bells first");break;}
+                    if(quest.windCache)return;
+                    quest.windCache=true;
+                    foreach(var traveller in game.players)game.Reward(traveller,index);
+                    game.Note(tale.place+" • The storm chest held six timber and four ore.");
+                    Flash("Storm chest   /   +6 timber    +4 ore");Refresh();Save();break;
                 case "plot":RaiseHome(b,m.area,index);break;
                 case "gate":
                     if(index!=-2||game.battle||game.age>=0||game.Anchors(0)<4){Flash("Recover four anchors to face the guardian");return;}
@@ -205,6 +213,11 @@ namespace Liminal
         }
         void Interact()
         {
+            int room=InsideBell(me);
+            if(room>=0&&game.chapters[room].bells<3&&BellSurface(me,room)>=0){
+                if(guest)Send(new Order{action="ring",option=room});else StrikeBell(me,room);
+                return;
+            }
             if(near==null)return;
             int id=near.index;
             if(near.action=="talk"){dialog=id;panel="talk";SendUse("talk",id);}
@@ -247,7 +260,7 @@ namespace Liminal
             }
             NetworkTick();
             breeze.volume=Mathf.MoveTowards(breeze.volume,Tempest?.79f:.22f,Time.deltaTime);
-            Track();FieldArt();
+            Track();FieldArt();WeatherArt();
             Shader.SetGlobalFloat("_SkyLight",daylight);
             sky.SetColor("_Zenith",Color.Lerp(Dye("211B32"),Dye("535059"),daylight));
             var mist=Color.Lerp(Dye("49415D"),Dye("CEBB90"),daylight);
@@ -264,7 +277,7 @@ namespace Liminal
                 if(!guest)me.input=new Order{aim=eye.transform.forward};
                 return;
             }
-            V nextUp=V.RotateTowards(axis,me.up,3.8f*Time.deltaTime,0).normalized;
+            V nextUp=RotateView(axis,me.up,heading,4.6f*Time.deltaTime);
             heading=Quaternion.FromToRotation(axis,nextUp)*heading;
             axis=nextUp;
             heading=Quaternion.AngleAxis(Input.GetAxisRaw("Mouse X")*sens,axis)*heading;
@@ -314,6 +327,7 @@ namespace Liminal
             }
             LookAlive();
             if(!Conversation())Follow();
+            ShowPin();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
 #endif

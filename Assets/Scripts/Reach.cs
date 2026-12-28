@@ -30,6 +30,7 @@ namespace Liminal
             ClearGround();
             Array.Clear(townsfolk,0,16);Array.Clear(witnesses,0,16);
             Array.Clear(bars,0,bars.Length);Array.Clear(plans,0,16);
+            Array.Clear(stormWays,0,16);Array.Clear(chimes,0,16);Array.Clear(fadeAt,0,16);
             Array.Clear(spans,0,16);Array.Clear(sites,0,16);
             Array.Clear(residents,0,16);Array.Clear(echoes,0,16);
             survey=0;context=99;
@@ -158,7 +159,7 @@ namespace Liminal
             Mark("forge",id,top,"Sky forge",Gold);
             for(int j=0;j<3;j++)Hoop(stage,start+U*(2+j*3),2+j*.25f,Mint);
             if(id>=8)Inheritance(id);
-            RaiseVault(id);SurveyPosts(id);
+            RaiseVault(id);SurveyPosts(id);Belfry(id);
             stage=world;context=99;hue=old;
             foreach(var m in points)if(m.area==id)m.model.SetActive(m.Active(this));
         }

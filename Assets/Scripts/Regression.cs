@@ -326,6 +326,39 @@ namespace Liminal
                 Walk(pilot,.02f);Physics.Simulate(.02f);
                 Test(pilot.rb.linearVelocity.y> -7,"deep water still provides buoyancy");
             }finally{Physics.simulationMode=priorMode;}
+            game=new Campaign();clock=0;Scene(0);
+            Physics.SyncTransforms();
+            var marker=stations[0]+U*5;
+            var planTest=chimes[0];
+            float crossTime=(V.Dot(stormWays[0].position,normalOfFront)+game.seed%131)/speedOfFront;
+            clock=crossTime;WeatherArt();
+            Test(stormWays[0].gameObject.activeSelf&&Gust(stormWays[0].position).magnitude>5,"storm opens a shortcut and pushes bodies");
+            var orb=Spawn(5,stormWays[0].position+U*2);
+            orb.rb.linearVelocity=O;
+            var sim=Physics.simulationMode;Physics.simulationMode=SimulationMode.Script;
+            try{
+                WeatherForce(orb);Physics.Simulate(.02f);
+                Test(V.Dot(orb.rb.linearVelocity,across)>.07f,"projectile arcs inside a walking storm");
+                clock=crossTime+12;WeatherArt();
+                Test(!stormWays[0].gameObject.activeSelf,"storm road expires");
+                Visit("bellchest",0);Test(!quest.windCache,"cannot collect unresolved bell treasure");
+                foreach(var tone in new[]{planTest.second,planTest.first,planTest.second,planTest.third}){
+                    int side=Array.IndexOf(planTest.face,tone);
+                    me.rb.position=marker;me.rb.rotation=Quaternion.identity;me.rb.linearVelocity=O;
+                    me.input=new Order{aim=-normals[side]};me.anchored=false;me.up=U;
+                    Physics.SyncTransforms();Act(me,3,0);
+                    Test(me.anchored&&V.Dot(me.up,normals[side])>.999f,"aimed surface "+side);
+                    for(int t=0;t<51;t++){fields.Apply(me);Walk(me,.02f);Physics.Simulate(.02f);}
+                    Test(BellSurface(me,0)==side,"physical landing "+side);
+                    StrikeBell(me,0);
+                }
+                Test(quest.bells==3,"three correct landings after a false start");
+                Act(me,4,0);Test(!me.anchored&&me.up==U,"release to normal gravity");
+                int oldWood=Stats(me).wood;
+                Visit("bellchest",0);Visit("bellchest",0);
+                var snapshot=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
+                Test(snapshot.Valid()&&snapshot.chapters[0].windCache&&Stats(me).wood==oldWood+6,"one saved reward for storm chest");
+            }finally{Physics.simulationMode=sim;}
             clock=0;
             for(int step=0;step<360000;step++)AdvanceClock(.02f);
             Test(Mathf.Abs(clock-7200)<.01f,"clock after two simulated hours");

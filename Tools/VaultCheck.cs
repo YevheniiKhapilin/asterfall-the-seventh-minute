@@ -43,6 +43,23 @@ public static class VaultCheck
         return secret&&reward;
     }
     public static void Run(){
+        var spots=new HashSet<(int,int)>();
+        for(int seed=1;seed<=10000;seed++){
+            var puzzle=new DriftPlan(seed,seed%16);
+            var replay=new DriftPlan(seed,seed%16);
+            if(puzzle.east!=replay.east||puzzle.north!=replay.north||puzzle.clue!=replay.clue)throw new Exception("Seed replay");
+            spots.Add((puzzle.east,puzzle.north));
+            int solutions=0;
+            for(int i=0;i<3;i++)for(int j=0;j<3;j++)for(int k=0;k<3;k++){
+                bool fits=puzzle.Fits(new[]{i,j,k});
+                int step=puzzle.Step(puzzle.Step(puzzle.Step(0,i),j),k);
+                if(fits!=(step==3))throw new Exception("Clues disagree with gameplay");
+                if(fits)solutions++;
+            }
+            if(solutions!=1)throw new Exception("Ambiguous bell sequence");
+        }
+        if(spots.Count<60)throw new Exception("Insufficient location variation");
+        Console.WriteLine("10000 belfry seeds, one solution each, "+spots.Count+" local sites");
         string[] names={"A","B","C"};
         for(int j=0;j<10000;j++)if(!Solve(new VaultPlan(j,j%16,names)))throw new Exception("Unsolvable "+j);
         Console.WriteLine("10000 dungeon seeds solved (graph and unique deduction)");
