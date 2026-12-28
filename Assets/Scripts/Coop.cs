@@ -154,7 +154,7 @@ namespace Liminal
             }
             if(!string.IsNullOrEmpty(o.action)){
                 if(o.action=="make"){Make(b,o.option);return;}
-                if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option);
+                if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option,o.key);
                 return;
             }
             if(!(o.aim.sqrMagnitude<=1.1f&&o.move.sqrMagnitude<=2.1f))return;

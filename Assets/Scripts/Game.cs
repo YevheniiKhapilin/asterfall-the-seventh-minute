@@ -152,10 +152,11 @@ namespace Liminal
             }
             return found;
         }
-        void Use(Body b,string verb,int index)
+        void Use(Body b,string verb,int index,int expectedStage=0)
         {
             var m=Nearest(b);
             if(m==null || index!=m.index || (verb!=m.action&&!(m.action=="talk"&&(verb=="give"||verb=="sell"||verb=="kill"))))return;
+            if(m.action=="plot"&&b!=me&&expectedStage!=m.area*4+game.chapters[m.area].house)return;
             int old=context;context=m.area;
             try{ApplyUse(b,m,verb,index);}finally{context=old;}
         }
@@ -193,7 +194,10 @@ namespace Liminal
         }
         void SendUse(string action,int id)
         {
-            if(guest)Send(new Order{action=action,option=id});else Use(me,action,id);
+            if(guest){
+                int phase=action=="plot"&&near!=null?near.area*4+game.chapters[near.area].house:0;
+                Send(new Order{action=action,option=id,key=phase});
+            }else Use(me,action,id);
         }
         void Interact()
         {
