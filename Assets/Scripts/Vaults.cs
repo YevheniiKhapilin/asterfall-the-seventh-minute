@@ -62,7 +62,7 @@ namespace Liminal
                 V a=FloorAt(id,(Room)j);
                 float size=j==4?16:13;
                 Box(a-U*.52f,new V(size,1,size),Rock,true);
-                Carve(stage,a-U*3,new V(size+1,7,size+1),Bark,4);
+                Carve(stage,a-U*3.76f,new V(size+1,7,size+1),Bark,4);
                 Box(a-U*.06f,new V(size-.52f,.1f,size-.52f),id%2==0?Bark:Thatch);
                 foreach(int i in new[]{-1,1})foreach(int z in new[]{-1,1}){
                     var q=a+(R*i+F*z)*(size*.5f-1);
@@ -70,6 +70,20 @@ namespace Liminal
                     if(i==z)Decorate(q+U*3,i);
                 }
                 if(j==4||j==1)Compass(a,4);
+                if(j==4){
+                    var shrine=Group("House of the scales",a);
+                    string enamel=book.tales[id].color;
+                    for(int i=0;i<8;i++){
+                        V direction=Quaternion.AngleAxis(45*i+22.5f,U)*R;
+                        V foot=direction*7;
+                        Stroke(shrine,foot,foot+U*4.2f,.21f,Gold);
+                        if(id%4==0)Hoop(shrine,foot+U*4,.87f,enamel,12);
+                        else if(id%4==1)Carve(shrine,foot+U*4,new V(1,2.1f,1),Bone,2);
+                        else if(id%4==2)Stroke(shrine,foot+U*4,foot*.65f+U*6,.42f,enamel,2);
+                        else Shape(shrine,foot+U*3.85f,new V(.94f,2.2f,.09f),enamel).Rotate(0,i*45,6);
+                        Gem(shrine,foot+U*4.26f,.48f,enamel);
+                    }
+                }
                 if(j==2||j==3){
                     V q=a+R*plan.x[j]*4;
                     Box(q+U*2.5f,new V(.55f,5,7),Rock,true);

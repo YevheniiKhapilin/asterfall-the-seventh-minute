@@ -36,6 +36,7 @@ namespace Liminal
             var t=b.art;var f=guide.species[b.species];int family=f.family;
             string accent=trims[f.pattern];
             string shell=b.morph==1?Bark:b.morph==2?Thatch:f.color;
+            Caste(t,f.pattern,b.morph,accent);
             var breast=Carve(t,O,new V(1.43f,1.42f,1.34f),shell,1);
             var block=new MaterialPropertyBlock();
             block.SetFloat("_Etch",family+1);breast.GetComponent<Renderer>().SetPropertyBlock(block);
@@ -128,7 +129,7 @@ namespace Liminal
                 b.halo.localScale=V.one*(1+.11f*b.flare+.07f*stage-.07f*release);
             }
         }
-        void Volley(Body b,Body hero,V delta){
+        int Volley(Body b,Body hero,V delta){
             int attack=b.volley++%2==0?b.species/6:10+b.species%6;
             V dir=delta.normalized,side=V.Cross(b.up,dir).normalized;
             switch(attack){
@@ -150,6 +151,7 @@ namespace Liminal
                 case 15:hero.drift=.32f;hero.rb.linearVelocity*=.38f;Shoot(b,delta,0);break;
             }
             if(delta.sqrMagnitude<10)Damage(hero,9,b.pos);
+            return attack;
         }
         void Catalogue(float x,float y){
             guideScroll=GUI.BeginScrollView(new Rect(x,y+94,1014,518),guideScroll,new Rect(0,0,970,guide.species.Length*88));

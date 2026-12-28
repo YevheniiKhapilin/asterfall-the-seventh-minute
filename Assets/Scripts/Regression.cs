@@ -229,6 +229,22 @@ namespace Liminal
                 }
                 Test(safe,"five witness locations clear in district "+j);
                 Test(points.Count(m=>m.area==j&&m.action=="rune")==3&&points.Count(m=>m.area==j&&m.action=="relic")==1,"intact district "+j);
+                bool floors=true;
+                for(int r=0;r<7;r++){
+                    V tile=Centre(j)+FloorAt(j,(Depths.Room)r)+R*1.41f;
+                    if(!Physics.Raycast(tile+U*.5f,-U,out var floor,.71f)||floor.normal.y<.85f)floors=false;
+                }
+                Test(floors,"seven vault room floors "+j);
+                Visit("balance",j);bool locked=!quest.balanced;
+                Visit("trace",j%2);Visit("trace",1-j%2);
+                for(int d=0;d<3;d++)for(int k=1;k<plans[j].weight[d];k++)Visit("dial",d);
+                Visit("balance",j);
+                var warden=bodies.Values.FirstOrDefault(b=>b.live&&b.guard&&b.home==j);
+                Visit("relic",j);locked&=!quest.relic;
+                if(warden!=null)Damage(warden,99999);
+                Visit("cache",j);Visit("relic",j);
+                Test(locked&&quest.balanced&&quest.warden&&quest.cache&&quest.relic&&
+                    (Stats(me).relics&(1<<j))!=0,"evidence, locks, warden defeat and relic "+j);
             }
             game=new Campaign();Scene(0);
             Visit("talk",0);var timber=Stats(me);timber.wood=8;
@@ -264,17 +280,25 @@ namespace Liminal
             Test(quest.house==1&&Stats(guestBuilder).wood==9,"duplicate frame order never buys a roof");
             Scene(-1);
             var variants=new System.Collections.Generic.HashSet<string>();
+            var shapes=new System.Collections.Generic.HashSet<string>();
+            var combos=new System.Collections.Generic.HashSet<int>();
             for(int i=0;i<60;i++){
                 for(int m=0;m<3;m++){
                     var foeTest=Spawn(1,U*3+F*6,species:i,morph:m);
                     Flutter(foeTest);variants.Add(guide.species[i].attacks);
+                    string geometry=string.Join("|",foeTest.art.GetComponentsInChildren<MeshFilter>().Select(f=>
+                        f.sharedMesh.vertexCount+" "+f.transform.localPosition.ToString("F3")+" "+f.transform.localScale.ToString("F3")));
+                    shapes.Add(geometry);
                     if(m==0){
-                        Volley(foeTest,me,me.pos-foeTest.pos);
-                        Volley(foeTest,me,me.pos-foeTest.pos);
+                        int a1=Volley(foeTest,me,me.pos-foeTest.pos);
+                        int a2=Volley(foeTest,me,me.pos-foeTest.pos);
+                        if(a1==guide.species[i].family&&a2==10+guide.species[i].pattern)combos.Add(a1*100+a2);
                     }
                     Vanish(foeTest);bodies.Remove(foeTest.id);Destroy(foeTest.rb.gameObject);
                 }
             }
+            Test(shapes.Count==180,"180 unique mesh and transform layouts, excluding colour");
+            Test(combos.Count==60,"60 runtime attack pairs match the bestiary");
             Test(variants.Count==60,"60 distinct attack pairings and 180 rig instantiations");
             for(int route=0;route<10;route++){
                 game=new Campaign();clock=10;

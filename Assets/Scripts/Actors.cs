@@ -46,7 +46,9 @@ namespace Liminal
         public bool human=>kind==0;
         public bool foe=>kind>0&&kind<4;
         public bool live=>rb&&rb.gameObject.activeSelf;
-        public bool enemyShot;
+        public bool enemyShot,reflected;
+        public Renderer core;
+        public TrailRenderer trail;
         public bool removed;
     }
     interface RigHandle { void Animate(Body b,bool hide); }
@@ -154,10 +156,7 @@ namespace Liminal
                 Shape(art,O,V.one,Rock);Shape(art,O,new V(1.05f,.24f,1.05f),Gold);
             } else {
                 var c=t.gameObject.AddComponent<SphereCollider>();c.radius=.27f;
-                Gem(art,O,.45f,Red);Gem(art,O,.26f,Light);
-                var tail=t.gameObject.AddComponent<TrailRenderer>();
-                tail.sharedMaterial=Paint("EF6135",true);tail.time=.25f;tail.minVertexDistance=.09f;
-                tail.startWidth=.23f;tail.endWidth=.005f;tail.numCapVertices=3;
+                b.species=System.Math.Max(0,species);b.morph=morph;Dart(b);
                 b.wait=5;b.enemyShot=true;
             }
             b.hp=b.limit;

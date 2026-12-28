@@ -260,6 +260,29 @@ namespace Liminal
             me.rb.position=spot-F*6+U*1.3f;heading=F;pitch=6;
             return true;
         }
+        void BestiaryPlate(){
+            var root=Group("Specimens",U*400);
+            for(int i=0;i<60;i++){
+                var model=Group("Specimen",Vector3.right*(4.5f-i/6)*5+U*(2.5f-i%6)*3.95f,root);
+                var specimen=new Body{art=model,species=i,kind=1};
+                Mould(specimen);
+                model.localRotation=Quaternion.Euler(7,-14,0);
+            }
+            var mount=Group("Plate lens",F*10,root);
+            var lens=mount.gameObject.AddComponent<Camera>();
+            lens.enabled=false;lens.orthographic=true;lens.orthographicSize=12;
+            lens.clearFlags=CameraClearFlags.SolidColor;lens.backgroundColor=Dye("D9BA86");
+            mount.localRotation=Quaternion.Euler(0,180,0);
+            var target=RenderTexture.GetTemporary(2000,960,24);
+            var last=RenderTexture.active;
+            lens.targetTexture=target;lens.aspect=2000f/960;lens.Render();
+            RenderTexture.active=target;
+            var tex=new Texture2D(2000,960,TextureFormat.RGB24,false);
+            tex.ReadPixels(new Rect(0,0,2000,960),0,0);tex.Apply();
+            File.WriteAllBytes(Path.Combine(folder,"specimens.png"),tex.EncodeToPNG());
+            RenderTexture.active=last;lens.targetTexture=null;RenderTexture.ReleaseTemporary(target);
+            Destroy(tex);Destroy(root.gameObject);
+        }
         IEnumerator Start()
         {
             var args=Environment.GetCommandLineArgs();
@@ -289,7 +312,7 @@ namespace Liminal
                 Debug.Log("PROBE party "+party.Count+" / "+error);
                 Application.Quit();yield break;
             }
-            yield return Capture("title");
+            yield return Capture("title");BestiaryPlate();
             playing=true;if(TrialHouse(false))yield return Capture("timber");
             playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
             panel="map";yield return Capture("chart");panel="";
