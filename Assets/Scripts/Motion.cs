@@ -96,7 +96,7 @@ namespace Liminal
                 float lift=Mathf.Clamp((tide+.42f-b.pos.y)*32-v.y*8,-18,70);
                 rb.AddForce(U*(lift+(o.glide?11:0)),ForceMode.Acceleration);
                 b.grounded=false;
-            }else if(b.stun<=0)rb.AddForce(-up*b.gravity.magnitude,ForceMode.Acceleration);
+            }else if(b.stun<=0)rb.AddForce(b.gravity,ForceMode.Acceleration);
             bool shelter=false;
             foreach(var m in points)if(m.action!="rune"&&(m.pos-b.pos).sqrMagnitude<16&&m.Active(this)){shelter=true;break;}
             Climate(b,dt,shelter);
