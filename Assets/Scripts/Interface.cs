@@ -249,7 +249,7 @@ namespace Liminal
             }
             if(panel=="decision"){
                 Text(x,y+100,1000,165,choice==-2?"For seven centuries the guardian has carried our weight. Breaking it will return the capital. The moorings we leave behind decide where it lands.\n\nCurrent forecast    /    "+book.ages[game.Forecast()].name:age.fates[choice].order+"\n\n"+age.fates[choice].price,24);
-                Text(x,y+350,980,110,"The entire party travels together. This choice changes the campaign for everyone.",19,Gold);
+                Text(x,y+350,980,110,"This choice binds everyone in the campaign. Each traveller stays where they are.",19,Gold);
                 if(Button(x,y+565,400,choice==-2?"Enter the guardian's court":"Commit to "+age.fates[choice].name,true)){SendUse(choice==-2?"gate":"choice",choice);panel="";}
                 return;
             }
