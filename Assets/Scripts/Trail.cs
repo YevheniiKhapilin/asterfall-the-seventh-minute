@@ -35,9 +35,9 @@ namespace Liminal
             t.stamina=Mathf.Clamp(t.stamina+(demand>0&&!b.tired?-10:14*(t.water<20?.5f:1))*dt,0,100);
             if(t.stamina<=0)b.tired=true;
             if(t.stamina>28)b.tired=false;
-            t.food=Mathf.Max(0,t.food-dt*(1+demand*.25f)/24);
-            t.water=Mathf.Max(0,t.water-dt*(1+demand*.38f)/16);
-            t.heat=Mathf.Clamp(t.heat+dt*(fire||hut||sheltered?4:wet?-1.35f:daylight<.24f||b.pos.y>48?-.22f:.4f),0,100);
+            t.food=Mathf.Max(0,t.food-dt*(1+demand*.25f)/24*(t.Wears(2)?.6f:1));
+            t.water=Mathf.Max(0,t.water-dt*(1+demand*.38f)/16*(t.Wears(0)?.6f:1));
+            t.heat=Mathf.Clamp(t.heat+dt*(fire||hut||sheltered?4:t.Wears(1)?.15f:wet?-1.35f:daylight<.24f||b.pos.y>48?-.22f:.4f),0,100);
             if(t.food<=0||t.water<=0||t.heat<=0){
                 b.exposure+=dt;
                 if(b.exposure>=4){b.exposure=0;Damage(b,3);}

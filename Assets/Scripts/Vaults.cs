@@ -136,7 +136,7 @@ namespace Liminal
                 case "relic":
                     if(!c.warden||c.relic)return;
                     c.relic=true;game.Note(lore.relic+" • "+lore.inscription);
-                    Flash(lore.relic+" recovered • open B to forge weapons");break;
+                    Flash(lore.relic+"    •    Level "+Traveller.required[id]+"    •    B   Relics");break;
                 default:return;
             }
             foreach(var p in game.players)game.Reward(p,id);

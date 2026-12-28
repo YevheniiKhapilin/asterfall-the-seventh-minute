@@ -19,6 +19,31 @@ class Check
         Add("plinth",8,0,0);Add("arch",8,0,6);
         span.structures=Timberwork.Unseat(span.structures,1,out falls);
         Expect(span.Valid()&&span.structures.Count==6&&falls.Count==0);
+        int combinations=0;
+        for(int a=0;a<19;a++)for(int b=a+1;b<19;b++)for(int d=b+1;d<19;d++){
+            var items=new Traveller{relics=524287,fieldXp=720};
+            Expect(items.Wear(a,true)&&items.Wear(b,true)&&items.Wear(d,true));
+            Expect(items.SoundLoadout()&&items.ArmorLimit==Traveller.plating[a]+Traveller.plating[b]+Traveller.plating[d]);
+            Expect(!items.Wear(a,true)&&items.Count(items.attuned)==3);
+            Expect(items.Wear(a,false)&&items.Wear(a,true)&&items.SoundLoadout());
+            combinations++;
+        }
+        Console.WriteLine(combinations+" three-relic loadouts");
+        var fresh=new Traveller();
+        Expect(fresh.SoundLoadout()&&fresh.Level==1&&fresh.Mana==84&&fresh.Armor==0);
+        Expect(!fresh.Wear(18,true));
+        fresh.relics=1<<18;Expect(!fresh.Wear(18,true));
+        fresh.fieldXp=60;Expect(fresh.Wear(18,true));
+        var witness=new Campaign();
+        for(int j=0;j<5;j++){
+            witness.Change(j,"anchor","Friend");witness.Change(j,"talk","Friend");witness.Change(j,"give","Friend");
+        }
+        var recruit=witness.Player("Late guest");
+        for(int j=0;j<8;j++)witness.Reward(recruit,j);
+        Expect(recruit.Owns(8)&&!recruit.Owns(12)&&recruit.relics==1<<17);
+        Expect(witness.Wake()&&recruit.Owns(10));
+        witness.Change(8,"anchor","Friend");witness.Change(8,"talk","Friend");witness.Change(8,"give","Friend");
+        Expect(recruit.Owns(12)&&recruit.XP>300);
         var opts=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         var book=JsonSerializer.Deserialize<Chronicle>(File.ReadAllText("Assets/Resources/Chronicle.json"),opts);
         for(int i=0;i<5;i++) for(int e=0;e<2;e++){

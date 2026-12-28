@@ -43,9 +43,10 @@ namespace Liminal
                 context=b.human?Area(b.pos):b.home;
                 fields.Apply(b);
                 WindField(b,dt);WeatherForce(b);
-                if(b.human){Contact(b);Walk(b,dt);}
+                if(b.human){Recharge(b,dt);Contact(b);Walk(b,dt);}
                 else if(b.kind==5){
-                    if(b.enemyShot&&b.seeking!=null&&b.seeking.live&&b.wait>4.22f){
+                    if(b.morph==1){Flight(b);if(b.removed)continue;}
+                    if((b.enemyShot||b.morph==1)&&b.seeking!=null&&b.seeking.live&&b.wait>4.22f){
                         V v=rb.linearVelocity;
                         rb.linearVelocity=V.RotateTowards(v,(b.seeking.pos-b.pos).normalized*v.magnitude,dt*.72f,0);
                     }
@@ -86,8 +87,8 @@ namespace Liminal
                 if(Physics.Raycast(b.pos+horizontal*.85f,-U,1.35f))b.checkpoint=b.pos+U*.16f;
             }
             if(b.drift<=0&&b.stun<=0&&(b.gravity.sqrMagnitude>.001f||horizontal!=O)){
-                float sprint=o.fast&&!b.tired?10.3f+p.Bonus(7)*1.5f:6.4f;
-                if(o.glide && !b.grounded)sprint=game.ending==1?16:10;
+                float sprint=o.fast&&!b.tired?10.3f+p.Bonus(7)*1.5f+(p.Wears(17)?2:0):6.4f;
+                if(o.glide && !b.grounded)sprint=(game.ending==1?16:10)+(p.Wears(8)?4:0);
                 V flat=V.ProjectOnPlane(v,up);
                 rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
             }
@@ -105,11 +106,11 @@ namespace Liminal
             bool shelter=false;
             foreach(var m in points)if(m.action!="rune"&&(m.pos-b.pos).sqrMagnitude<16&&m.Active(this)){shelter=true;break;}
             Climate(b,dt,shelter);
-            var decay=(city&&game.age==3?14:10)*(1-.22f*p.Bonus(1));
+            var decay=(city&&game.age==3?14:10)*(1-.22f*p.Bonus(1))*(p.Wears(11)?.6f:1);
             b.stable=Mathf.Clamp(b.stable+dt*(Tempest&&!shelter&&game.ending!=7?-decay:shelter?26:9),0,100);
             if(shelter && Time.time-b.hitAt>5 || game.ending==4){
                 b.respawn+=dt;
-                if(b.respawn>.5f){b.hp=Mathf.Min(b.limit,b.hp+3);b.respawn=0;}
+                if(b.respawn>.5f){b.hp=Mathf.Min(b.limit,b.hp+(p.Wears(13)?7:3));b.respawn=0;}
             }
             if(b.stable<=0)Restore(b);
             if(b.boost>0 && (b.mode==4||b.mode==6)){
@@ -169,7 +170,7 @@ namespace Liminal
         void Shoot(Body b,V delta,float angle,Body seeker=null)
         {
             V dir=Quaternion.AngleAxis(angle,b.up)*delta.normalized;
-            var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f),species:b.species,morph:b.morph);
+            var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f),species:b.species);
             ball.seeking=seeker;
             ball.rb.linearVelocity=dir*(city?15:11);
         }
@@ -183,7 +184,7 @@ namespace Liminal
             hit=default;return false;
         }
         void Jump(Body b,Traveller p){
-            b.rb.AddForce(b.up*(10.8f+p.Bonus(2)+(game.ending==0?2:0)),ForceMode.VelocityChange);
+            b.rb.AddForce(b.up*(10.8f+p.Bonus(2)+(p.Wears(10)?2:0)+(game.ending==0?2:0)),ForceMode.VelocityChange);
             b.grounded=false;b.coyote=b.buffer=0;b.takeoff=.13f;b.drift=.13f;
         }
         void Act(Body b,int key,int option)
@@ -214,7 +215,7 @@ namespace Liminal
                 }
             }
             if(key==2 && b.hook<=0){
-                b.hook=1.45f-p.Bonus(6)*.32f;
+                b.hook=1.45f-p.Bonus(6)*.32f-(p.Wears(4)?.38f:0);
                 b.rb.linearVelocity=dir*20+b.up*4;b.drift=.38f;
                 Beam(b.pos,focus,Mint);
             }
@@ -226,7 +227,8 @@ namespace Liminal
             }
             if((key==6||key==7)&&b.wait<=0){
                 bool melee=key==6;
-                BeginStroke(b,melee?p.weapon:6,dir,power);
+                if(melee&&!Pay(b,p.weapon))return;
+                BeginStroke(b,melee?p.weapon:Rifle,dir,power);
                 if(!melee){
                     if(target!=null&&target.foe){
                         Damage(target,(int)(26*power*(1+p.Bonus(4)*.26f)));
@@ -237,12 +239,12 @@ namespace Liminal
                     }
                     Beam(b.pos+b.up*.36f,focus,Gold);
                 }
-                Tone(melee?180:490);
+                if(!melee||p.weapon<6)Tone(melee?180:490);
             }
             if(key!=8||b.cast>0||option<0||option>=powers.Length)return;
             float cost=option==7?45:13;
             if(b.stable<=cost)return;
-            b.reachTime=.45f;b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1);b.stable-=cost;b.mode=option;b.boost=3;
+            b.reachTime=.45f;b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1)*(p.Wears(14)?.75f:1);b.stable-=cost;b.mode=option;b.boost=3;
             Ritual(b,option);SealFlash(focus-dir*.12f,dir,option);
             if(option==1||option==2)CastWell(focus,option==2);
             float amp=1+.22f*p.Bonus(3);

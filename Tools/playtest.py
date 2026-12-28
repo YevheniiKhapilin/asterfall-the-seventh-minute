@@ -26,5 +26,5 @@ def run(name, minimum):
 
 if __name__=="__main__":
     if not exe.exists(): sys.exit("Run Tools/build.sh QA first.")
-    results=[run("audit-run",125),run("quest-test",58),run("clock-test",7)]
+    results=[run("audit-run",235),run("quest-test",87),run("clock-test",7)]
     sys.exit(0 if all(results) else 1)

@@ -55,7 +55,7 @@ namespace Liminal
             b.trail.startWidth=.23f;b.trail.endWidth=.005f;b.trail.numCapVertices=3;
         }
         void SpinDart(Body b){
-            if(b.reflected==b.enemyShot){
+            if(b.morph==0&&b.reflected==b.enemyShot){
                 b.reflected=!b.enemyShot;
                 b.trail.sharedMaterial=Paint(b.enemyShot?"EF6135":Mint,true);
                 b.core.sharedMaterial=Paint(b.enemyShot?Light:Mint,true);

@@ -33,7 +33,8 @@ namespace Liminal
         public bool pendingHit;
         public int swing;
         public int species,morph,volley;
-        public float windup;
+        public float windup,dry;
+        public Body shooter;
         public Body seeking;
         public int weapon,home,id,hp,limit,kind,mode;
         public string owner;
@@ -156,8 +157,8 @@ namespace Liminal
                 Shape(art,O,V.one,Rock);Shape(art,O,new V(1.05f,.24f,1.05f),Gold);
             } else {
                 var c=t.gameObject.AddComponent<SphereCollider>();c.radius=.27f;
-                b.species=System.Math.Max(0,species);b.morph=morph;Dart(b);
-                b.wait=5;b.enemyShot=true;
+                b.species=System.Math.Max(0,species);b.morph=morph;if(morph==1)MissileArt(b);else Dart(b);
+                b.wait=5;b.enemyShot=morph==0;
             }
             b.hp=b.limit;
             return b;
@@ -191,13 +192,26 @@ namespace Liminal
         void Damage(Body b,int amount,V? from=null)
         {
             if(b.removed||b.kind>=4||b.protect>0)return;
-            if(b.human)amount=Mathf.CeilToInt(amount*(1-.18f*Stats(b).Bonus(5)));
+            if(b.human){
+                var pack=Stats(b);
+                amount=Mathf.CeilToInt(amount*(1-.18f*pack.Bonus(5)));
+                int shield=Mathf.Min(amount,pack.Armor);
+                pack.broken+=shield;amount-=shield;
+            }
             b.hp-=amount;
             b.hitAt=Time.time;b.reaction=.22f;
             b.recoil=from.HasValue?V.ProjectOnPlane(b.pos-from.Value,b.up).normalized:-b.art.forward;
             Spark(b.pos,b.human?Red:Gold,8);
             if(b.hp>0)return;
             if(b.human){Restore(b);return;}
+            if(b.kind==1){
+                foreach(var hero in party.Values)if((hero.pos-b.pos).sqrMagnitude<46*46){
+                    var pack=Stats(hero);int prior=pack.Level;
+                    pack.fieldXp=Mathf.Min(720,pack.fieldXp+4);
+                    if(pack.Level>prior&&hero==me)Flash("Level "+pack.Level+"    •    Inspect your relics with B");
+                }
+                needsSync=true;
+            }
             if(b.guard){
                 game.chapters[b.home].warden=true;
                 game.Note(ruins.sites[b.home].warden+" • reliquary opened");
@@ -208,6 +222,8 @@ namespace Liminal
                 context=old;
             }
             if(b.kind==3 && game.Wake()){
+                foreach(var p in game.players){p.ore+=4;p.Discover();}
+                game.Note("The keeper left four ore and the Atlas of the Fall.");
                 game.Note(age.name+" • "+age.intro);pending=-3; Save();announce=true;
             }
             Vanish(b);
@@ -227,6 +243,7 @@ namespace Liminal
             var relay=hit.collider.GetComponentInParent<CollisionRelay>();
             var other=relay?relay.body:null;
             if(b.kind==5){
+                if(b.morph==1){HitMissile(b,other);return;}
                 if(other!=null&&((other.human&&b.enemyShot)||(other.foe&&!b.enemyShot)))Damage(other,b.enemyShot?14:94,b.pos);
                 Vanish(b);return;
             }

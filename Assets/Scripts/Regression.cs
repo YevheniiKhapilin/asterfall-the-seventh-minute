@@ -10,6 +10,73 @@ namespace Liminal
 {
     public partial class Game
     {
+        void CheckGear(System.Action<bool,string> test){
+            game=new Campaign();Scene(-1);var t=Stats(me);
+            t.ore=t.wood=30;
+            Make(me,7);Make(me,8);Make(me,9);Make(me,10);Make(me,12);
+            test(t.weapon==0&&t.weapons==0,"materials cannot purchase reward weapons");
+            game.Change(1,"anchor","A");game.Change(0,"anchor","A");
+            test(t.Owns(7)&&!t.Owns(8),"two anchors award first grimoire");
+            for(int j=0;j<3;j++){
+                game.Change(j,"anchor","A");game.Change(j,"talk","A");game.Change(j,"give","A");game.Change(j,"hunt","A");
+            }
+            test(t.Owns(8)&&t.Owns(9)&&!t.Owns(12),"witness wheel and hunt bow have separate routes");
+            var distant=new Traveller{relics=1<<15};
+            test(!distant.Wear(15,true)&&(distant.relics&(1<<15))!=0,"early high relic stored but cannot be worn");
+            distant.fieldXp=600;
+            test(distant.Wear(15,true),"level unlocks an already earned relic");
+            var forged=Stats(me);int oldOre=forged.ore;
+            Socket(me,18,2);Socket(me,18,2);
+            test(forged.ore==oldOre-4&&(forged.relics&(1<<18))!=0,"one charge for crafted compass");
+            t.relics=524287;t.fieldXp=720;t.weapons=16382;
+            test(t.Wear(18,true)&&t.Wear(9,true)&&t.Wear(7,true)&&!t.Wear(6,true),"mix three relics and refuse fourth");
+            test(t.ManaLimit==172&&t.ArmorLimit==29&&t.Price(22)==17,"mixed mana, armor and cost modifiers");
+            int hp=me.hp;me.protect=0;Damage(me,21);
+            test(me.hp==hp&&t.Armor==8,"armor absorbs first hit");
+            Damage(me,11);test(me.hp==hp-3&&t.Armor==0,"only excess damage reaches vitality");
+            t.Wear(18,false);t.Wear(18,true);
+            test(t.Armor==0,"swapping relics cannot repair broken armor");
+            var backup=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
+            test(backup.Valid()&&backup.players[0].attuned==t.attuned&&backup.players[0].Armor==0,"loadout and depletion survive save");
+            backup.players[0].attuned|=1;
+            test(!backup.Valid(),"reject an overfilled relic loadout");
+            me.rb.position=U*37;me.input=new Order{aim=F};
+            var enemy=Spawn(1,me.pos+F*5+U*.42f,species:41,morph:1);
+            enemy.hp=enemy.limit=5000;
+            Shoot(enemy,me.pos-enemy.pos,0);
+            var shot=bodies.Values.Last(z=>z.kind==5);
+            test(shot.enemyShot,"second monster morph fires hostile missiles");
+            Vanish(shot);
+            var gateKeeper=Spawn(3,me.pos+R*15);
+            test(WeaponHit(gateKeeper,0,1)>0&&WeaponHit(gateKeeper,0,1)*2<WeaponHit(gateKeeper,4,1),"under-tier hits still damage guardian at reduced strength");
+            var prior=Physics.simulationMode;Physics.simulationMode=SimulationMode.Script;
+            try{
+                for(int n=6;n<14;n++){
+                    enemy.rb.position=me.pos+F*5+U*.42f;enemy.rb.linearVelocity=O;
+                    me.wait=0;Make(me,n);t.spent=0;
+                    me.render.Animate(me,false);Physics.SyncTransforms();
+                    int before=enemy.hp;float mana=t.Mana;
+                    Act(me,6,0);
+                    me.attack-=contact[n]+.005f;Contact(me);Contact(me);
+                    test(t.Mana==mana-t.Price(designs.arms[n].mana)&&bodies.Values.Count(z=>z.kind==5)==(n==9?3:1),"cast cost and projectile count "+n);
+                    for(int i=0;i<15;i++)Physics.Simulate(.02f);
+                    test(enemy.hp<before,"physical missile contact "+n);
+                    foreach(var q in bodies.Values.Where(z=>z.kind==5).ToArray())Vanish(q);
+                }
+                var stone=Box(me.pos+F*2,new V(4,4,.09f),Bark,true);Physics.SyncTransforms();
+                int priorHp=enemy.hp;Launch(me,6,F,1);
+                for(int j=0;j<12;j++)Physics.Simulate(.02f);
+                test(enemy.hp==priorHp&&!bodies.Values.Any(z=>z.kind==5),"arrow stopped by thin wall");
+                stone.gameObject.SetActive(false);
+            }finally{Physics.simulationMode=prior;}
+            me.wait=0;t.spent=t.ManaLimit;Make(me,7);
+            Act(me,6,0);test(!me.pendingHit&&me.wait==0&&t.Mana==0,"empty mana blocks spell");
+            me.dry=1.2f;Recharge(me,.8f);test(t.Mana==0,"regeneration delay");
+            Recharge(me,.5f);test(t.Mana>0,"mana returns after casting delay");
+            me.hitAt=Time.time-7;Recharge(me,1);test(t.Armor>0,"armor recovers after leaving combat");
+        }
+
+
         IEnumerator AuditRun(){
             int failures=0,checks=0;
             void Test(bool ok,string label){
@@ -425,6 +492,7 @@ namespace Liminal
             Test(Mathf.Abs(clock-7200)<.01f,"clock after two simulated hours");
             for(int step=360000;step<12600000;step++)AdvanceClock(.02f);
             Test(Mathf.Abs(clock-252000)<.05f,"clock after seventy simulated hours");
+            CheckGear(Test);
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }

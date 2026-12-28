@@ -42,10 +42,53 @@ namespace Liminal
         public float x,y,z,spinUntil;
         public int cargo;
         public int fruit,wood,relics,caches,weapons,weapon,windLoot;
+        public int records,attuned,fieldXp;
+        public float spent,broken;
+        public static readonly int[] required={1,2,2,3,4,4,5,6,6,7,7,8,8,9,10,11,4,5,2};
+        public static readonly int[] plating={6,8,7,5,8,6,10,7,9,8,9,10,18,8,11,12,12,10,14};
+        public int Vaults=>Count(relics&65535);
+        public int XP=>fieldXp+20*Count(records)+24*Count(blessings)+24*Count(hunts)+
+            12*Count(windLoot)+60*Vaults+10*ranks+((relics&(1<<16))!=0?90:0);
+        public int Level=>Math.Min(12,1+XP/60);
+        public bool Wears(int i)=>(attuned&(1<<i))!=0;
+        public bool Owns(int i)=>i==0||(weapons&(1<<i))!=0;
+        public int ManaLimit=>80+Level*4+(Wears(9)?44:0)+(Wears(16)?20:0);
+        public int ArmorLimit{
+            get{
+                int protection=2*ranks;
+                for(int i=0;i<plating.Length;i++)if(Wears(i))protection+=plating[i];
+                return protection;
+            }
+        }
+        public float Mana=>Math.Max(0,ManaLimit-spent);
+        public int Armor=>Math.Max(0,ArmorLimit-(int)Math.Ceiling(broken));
+        public int Price(int mana)=>Wears(7)?(mana*3+3)/4:mana;
+        public bool Wear(int i,bool on){
+            if(i<0||i>=required.Length||Wears(i)==on||(relics&(1<<i))==0)return false;
+            if(on&&(Count(attuned)>=3||Level<required[i]))return false;
+            attuned^=1<<i;
+            return true;
+        }
+        public bool SoundLoadout(){
+            if((attuned&~relics)!=0||attuned<0||relics<0||relics>524287||Count(attuned)>3||
+               records<0||records>65535||fieldXp<0||fieldXp>720||weapons<0||weapons>16383||
+               !(spent>=0&&spent<=192&&broken>=0&&broken<=96))return false;
+            for(int i=0;i<required.Length;i++)if(Wears(i)&&Level<required[i])return false;
+            return true;
+        }
+        public void Unlock(bool returned){
+            if(Count(records)>=2)weapons|=1<<7;
+            if(Count(blessings)>=3)weapons|=1<<8;
+            if(Count(hunts)>=3)weapons|=1<<9;
+            if(returned){weapons|=1<<10;relics|=1<<16;}
+            if(Count(blessings)>=5)relics|=1<<17;
+            if(Count(blessings)>=6&&(blessings&65280)!=0)weapons|=1<<12;
+        }
+
         public const int Timber=1,Fruit=2,Ore=4,Soil=8;
         public int discoveries;
-        public int Known=>discoveries|(wood>0||weapons!=0||windLoot!=0?Timber:0)|(fruit>0?Fruit:0)
-            |(ore>0||weapons!=0||ranks>0||caches!=0||windLoot!=0||hunts!=0||sold!=0||coffers!=0?Ore:0)|(soil>0?Soil:0);
+        public int Known=>discoveries|(wood>0||(weapons&62)!=0||windLoot!=0?Timber:0)|(fruit>0?Fruit:0)
+            |(ore>0||(weapons&62)!=0||ranks>0||caches!=0||windLoot!=0||hunts!=0||sold!=0||coffers!=0?Ore:0)|(soil>0?Soil:0);
         public bool Knows(int resources)=>(Known&resources)==resources;
         public void Discover()=>discoveries=Known;
         public float water=100,food=100,heat=100,stamina=100;
@@ -58,8 +101,8 @@ namespace Liminal
             return n;
         }
         public int Bonus(int kind) => (Has(kind)?1:0)+(Has(kind+8)?1:0);
-        public int Life => 100 + Bonus(0)*25 + ranks*4;
-        public float Power => 1 + ranks*.08f + Count(coffers)*.035f;
+        public int Life => 100 + Bonus(0)*25 + ranks*4+(Wears(6)?26:0)+(Wears(16)?15:0);
+        public float Power => (1 + ranks*.08f + Count(coffers)*.035f)*(Wears(15)?1.2f:1);
         public int Cost => 3+ranks;
         public bool Forge()
         {
@@ -181,7 +224,9 @@ namespace Liminal
         {
             if(age>=0 || Anchors(0)<4) return false;
             firstAct=chapters.Take(8).Select(c=>new Chapter{spoken=c.spoken,dead=c.dead,anchor=c.anchor,hunted=c.hunted,chest=c.chest,read=c.read,resolution=c.resolution,killer=c.killer,decisionBy=c.decisionBy}).ToArray();
-            battle=false;age=Forecast(); location=-3; return true;
+            battle=false;age=Forecast();location=-3;
+            foreach(var p in players)p.Unlock(true);
+            return true;
         }
         public bool Begin(int i)
         {
@@ -229,7 +274,8 @@ namespace Liminal
             if(c.resolution==1) p.blessings|=flag;
             if(c.resolution==2 && (p.sold&flag)==0){p.sold|=flag;p.ore+=6;}
             if(c.chest && (p.coffers&flag)==0){p.coffers|=flag;p.ore+=2;}
-            p.Discover();
+            if(c.anchor)p.records|=flag;
+            p.Unlock(age>=0);p.Discover();
         }
         public void Upgrade()
         {
@@ -247,7 +293,7 @@ namespace Liminal
         static bool Meter(float x)=>x>=0&&x<=100;
         static bool ValidPack(Traveller t)=>t!=null&&!string.IsNullOrEmpty(t.id)
             && t.cargo>=0&&t.cargo<=3&&t.spinUntil>=0&&!float.IsInfinity(t.spinUntil)
-            && t.weapon>=0&&t.weapon<6&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
+            && t.weapon>=0&&t.weapon<14&&t.SoundLoadout()&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
             && t.discoveries>=0&&t.discoveries<=15 && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
         static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2

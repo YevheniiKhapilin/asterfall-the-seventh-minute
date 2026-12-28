@@ -6,7 +6,8 @@ namespace Liminal
 {
     [Serializable] public class Weapon
     {
-        public string id,name,skill;
+        public string id,name,skill,source;
+        public int tier,level,damage,mana;
         public int wood,ore,relics;
     }
     [Serializable] public class Armory { public Weapon[] arms; }
@@ -17,12 +18,13 @@ namespace Liminal
             if(Area(actor.pos)==-2||Area(actor.pos)==-4||n<0||n>=designs.arms.Length)return;
             var t=Stats(actor);var w=designs.arms[n];
             t.Discover();
+            if(t.Level<w.level||!t.Owns(n)&&w.source!="craft")return;
             if(n!=0&&(t.weapons&(1<<n))==0){
-                if(t.Count(t.relics)<w.relics||t.wood<w.wood||t.ore<w.ore){Flash("Recover the required relics and supplies first");return;}
+                if(t.Vaults<w.relics||t.wood<w.wood||t.ore<w.ore){Flash("Recover the required relics and supplies first");return;}
                 t.ore-=w.ore;t.wood-=w.wood;t.weapons|=1<<n;
                 game.Note(actor.owner+" forged "+w.name);
             }
-            t.weapon=n;Tone(800);Flash(w.name+" equipped");Save();
+            actor.pendingHit=false;t.weapon=n;Tone(800);Flash(w.name+" equipped");Save();
         }
 
         readonly RaycastHit[] blockers=new RaycastHit[24];
@@ -47,7 +49,7 @@ namespace Liminal
                     Beam(user.pos,t.pos,weapon==5?Mint:Gold);
                 }
                 if(weapon==4)user.stable=Mathf.Min(100,user.stable+6);
-                Damage(t,(int)(power*(weapon==2?68:weapon==3?57:weapon==4?38:43)));
+                Damage(t,WeaponHit(t,weapon,power),user.pos);
             }
         }
     }

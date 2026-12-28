@@ -142,7 +142,14 @@ namespace Liminal
         void Flash(string line){message=line;expires=Time.unscaledTime+3.4f;}
         void Change(string what,Body actor,string line)
         {
+            var pack=Stats(actor);
+            int before=pack.weapons,oldRelics=pack.relics;
             if(!game.Change(region,what,actor.owner))return;
+            for(int i=1;i<designs.arms.Length;i++)if(((before^pack.weapons)&(1<<i))!=0){
+                string prize="Received "+designs.arms[i].name+"    •    B   Weapons";
+                game.Note(prize);line+="    "+prize;
+            }
+            if(pack.relics!=oldRelics)line+="    New relic    •    B   Relics";
             game.Note(actor.owner+" • "+tale.npc+" / "+line);
             Refresh();Flash(line);Tone(670);Save();
         }
@@ -228,7 +235,7 @@ namespace Liminal
             }
             int id=near.index;
             if(near.action=="plot"){OpenBook(3,Math.Min(2,game.chapters[near.area].house));return;}
-            if(near.action=="forge"){OpenBook(1,6);return;}
+            if(near.action=="forge"){OpenBook(1,designs.arms.Length);return;}
             if(near.action=="talk"){dialog=id;panel="talk";SendUse("talk",id);}
             else if(near.action=="read"){panel="read";SendUse("read",id);}
             else if(near.action=="choice"||near.action=="gate"&&id==-2){

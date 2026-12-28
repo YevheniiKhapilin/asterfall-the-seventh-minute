@@ -5,7 +5,6 @@ namespace Liminal
     public partial class Game
     {
         int page,entry;
-        Vector2 relicScroll;
         static readonly string[] pages={"Camp","Weapons","Construction","Cottages","Relics"};
         static readonly string[] joinNotes={
             "Aim at dry ground outside town. Blue bases give 100 support. Green is stable, amber is weak. Shift + right click drops unsupported pieces.",
@@ -27,7 +26,7 @@ namespace Liminal
             return "";
         }
         void OpenBook(int tab,int row=0){
-            DropPreview();page=tab;entry=row;panel="pack";
+            DropPreview();page=tab;entry=row;kitScroll=new Vector2(0,Mathf.Max(0,row-5)*46);panel="pack";
             me.input=new Order{aim=eye.transform.forward};
             if(guest)Send(me.input);
         }
@@ -40,31 +39,19 @@ namespace Liminal
             float left=x+359;
             Text(x+490,y+12,440,40,$"{t.wood} timber     {t.fruit} fruit     {t.ore} ore     {t.soil} soil",18,Gold,true);
             for(int i=0;i<pages.Length;i++)if(Button(x+205*i,y+93,193,pages[i],page==i,40)){
-                page=i;entry=0;
+                page=i;entry=0;kitScroll=Vector2.zero;
             }
-            if(page==4){
-                int relics=t.Count(t.relics);
-                Text(x,y+156,970,46,relics+" of 16 relics    /    Relics unlock designs and stay with you.",19,Mint,true);
-                relicScroll=GUI.BeginScrollView(new Rect(x,y+222,1011,373),relicScroll,new Rect(0,0,970,Mathf.Max(369,relics*82)));
-                int j=0;
-                if(t.relics==0)Text(0,0,794,100,"Take the lantern stair southwest of a district archive. Read both side tablets, balance the cargo and defeat the warden to open the reliquary.",21,Dim);
-                for(int i=0;i<16;i++)if((t.relics&(1<<i))!=0){
-                    var site=ruins.sites[i];
-                    Text(0,j*82,960,34,site.relic+"    /    "+site.name,19,Gold,true);
-                    Text(0,j*82+34,960,44,site.inscription,18);j++;
-                }
-                GUI.EndScrollView();return;
-            }
-            bool camp=page==0,arms=page==1,frame=page==2;
-            int count=camp?recipes.recipes.Length:arms?designs.arms.Length+1:frame?parts.Length:3;
+            if(page==1||page==4){Kit(x,y,t);return;}
+            bool camp=page==0,frame=page==2;
+            int count=camp?recipes.recipes.Length:frame?parts.Length:3;
             entry=Mathf.Clamp(entry,0,count-1);
             bool plot=near!=null&&near.action=="plot";
             int phase=plot?Mathf.Min(2,game.chapters[near.area].house):0;
             for(int i=0;i<count;i++){
-                string name=camp?recipes.recipes[i].name:arms?i<6?designs.arms[i].name:"Temper gear":
+                string name=camp?recipes.recipes[i].name:
                     frame?captions[i]:i==0?"Raise frame":i==1?"Roof and walls":"Present the key";
-                int need=camp?Needs(recipes.recipes[i]):arms?i==0?0:i==6?Traveller.Ore:Traveller.Ore|Traveller.Timber:Traveller.Timber;
-                bool known=t.Knows(need)&&(!arms||i>=6||t.Count(t.relics)>=designs.arms[i].relics);
+                int need=camp?Needs(recipes.recipes[i]):Traveller.Timber;
+                bool known=t.Knows(need);
                 if(Button(x,y+157+i*52,314,name+(known?"":"    ·    Locked"),entry==i,44))entry=i;
             }
             int wood=0,fruit=0,ore=0,soil=0,required=0;
@@ -75,19 +62,6 @@ namespace Liminal
                 title=r.name;desc=r.description;action=r.name;
                 wood=r.wood;fruit=r.fruit;ore=r.ore;soil=r.soil;required=Needs(r);
                 note=$"Food {(int)t.food}     Water {(int)t.water}     Warmth {(int)t.heat}     Stamina {(int)t.stamina}";
-            }else if(arms&&entry<6){
-                var a=designs.arms[entry];
-                bool owned=entry==0||(t.weapons&(1<<entry))!=0;
-                title=a.name;desc=a.skill;action=t.weapon==entry?"Equipped":owned?"Equip":"Craft and equip";
-                ready=t.weapon!=entry;
-                if(!owned){
-                    wood=a.wood;ore=a.ore;
-                    if(t.Count(t.relics)<a.relics){ready=false;note="Recover "+a.relics+" vault relics to unlock this design.";}
-                }
-            }else if(arms){
-                title="Temper gear";desc="Use the forge at the hearth to increase vitality and striking power.";
-                ore=t.Cost;ready=near!=null&&near.action=="forge"&&t.ranks<10;
-                action="Temper";note=t.ranks>=10?"Fully tempered":ready?"Rank "+t.ranks:"Stand by the forge.";
             }else if(frame){
                 title=captions[entry];desc=joinNotes[entry];wood=price[entry];action="Start building";
                 note="Wheel   Change piece     Q   Rotate     Right click   Dismantle";
@@ -120,8 +94,6 @@ namespace Liminal
                 if(Button(left,y+505,338,action,true,51)){
                     if(camp){
                         if(guest)Send(new Order{action="camp",option=entry,aim=eye.transform.forward});else TrailAction(me,entry);
-                    }else if(arms&&entry<6){
-                        if(guest)Send(new Order{action="make",option=entry});else Make(me,entry);
                     }else if(frame)ChoosePiece(entry);
                     else{SendUse(near.action,near.index);panel="";}
                 }

@@ -146,16 +146,12 @@ namespace Liminal
                 else Fill(0,V.Dot(me.recoil,eye.transform.forward)>0?h-8:0,w,8,Red,a);
             }
             Fill(cx-5,cy,11,1,Pale);Fill(cx,cy-5,1,11,Pale);
-            Fill(24,h-101,252,77,Deep,.82f);
-            Text(39,h-97,221,24,me.hp+" / "+me.limit+"    •    Stability "+(int)me.stable+"%",16,Pale,true);
-            Bar(39,h-67,222,me.hp/(float)me.limit,Red);
-            Bar(39,h-53,222,me.stable/100,Mint);
-            if(p.stamina<99)Bar(39,h-39,222,p.stamina/100,Gold);
+            Dial(p);
             if(!Court&&(detail||Mathf.Min(p.food,p.water,p.heat)<24)){
-                Fill(24,h-136,294,32,Deep,.89f);
-                Text(37,h-136,272,32,$"Food {(int)p.food}    Water {(int)p.water}    Heat {(int)p.heat}",16,Gold,true);
+                Fill(24,h-180,294,32,Deep,.89f);
+                Text(37,h-180,272,32,$"Food {(int)p.food}    Water {(int)p.water}    Heat {(int)p.heat}",16,Gold,true);
             }
-            if(pinned>=0&&!building)Text(32,h-207,258,64,recipes.recipes[pinned].description,15,Gold,true);
+            if(pinned>=0&&!building)Text(32,h-251,258,64,recipes.recipes[pinned].description,15,Gold,true);
             if(building){WorkshopHud();return;}
             if(bell)BellStatus();
             else{
@@ -179,16 +175,21 @@ namespace Liminal
                 bool focused=Mathf.Abs(x-cx)<115&&Mathf.Abs(y-cy)<192;
                 if(b.kind==1&&!focused&&b.windup<=0&&b.hp==b.limit)continue;
                 if(b.kind==1&&focused)Text(x-110,y-27,220,24,guide.species[b.species].name,15,b.windup>0?Gold:Pale,true,true);
-                if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":b.guard?ruins.sites[b.home].warden:book.tales[b.home].hunt,16,Pale,true,true);
+                if(b.kind==2||b.kind==3||b.human){
+                    string name=b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":b.guard?ruins.sites[b.home].warden:book.tales[b.home].hunt;
+                    if(!b.human)name+="    /    Tier "+Threat(b);
+                    Text(x-183,y-28,366,26,name,16,!b.human&&Threat(b)>designs.arms[p.weapon].tier?Gold:Pale,true,true);
+                }
                 if(b.windup>0)Bar(x-46,y+8,92,b.windup/.62f,Gold);
                 Bar(x-46,y,92,b.hp/(float)b.limit,b.human?Mint:Red);
             }
-            Fill(w-247,h-83,223,59,Deep,.82f);
+            Fill(w-247,h-108,223,84,Deep,.86f);
+            Text(w-244,h-106,217,27,designs.arms[p.weapon].name,17,Pale,true,true);
             Text(w-244,h-82,217,31,"Q    "+powers[selected]+(me.cast>0?"    "+me.cast.ToString("0.0"):""),18,Gold,true,true);
             Text(w-244,h-53,217,23,"B   Crafting      Tab   Help",15,Dim,true,true);
             if(game.lessons!=0){
                 if((game.lessons&(1<<lesson))==0)lesson=FirstSchool();
-                if(detail)Text(w-282,h-119,256,33,"Y   "+schools[lesson]+"     U   Switch",16,Mint,true,true);
+                if(detail)Text(w-282,h-148,256,33,"Y   "+schools[lesson]+"     U   Switch",16,Mint,true,true);
             }
             if(detail){
                 Fill(cx-273,h-80,546,51,Deep,.87f);

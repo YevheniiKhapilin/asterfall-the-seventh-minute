@@ -6,16 +6,17 @@ namespace Liminal
 {
     public partial class Game
     {
-        static readonly float[] recovery={.38f,.46f,.72f,.56f,.54f,.5f,.52f};
-        static readonly float[] contact={.11f,.17f,.26f,.16f,.19f,.17f,0};
+        static readonly float[] recovery={.38f,.46f,.72f,.56f,.54f,.5f,.64f,.74f,.79f,.81f,.94f,1.19f,.89f,.7f,.52f};
+        static readonly float[] contact={.11f,.17f,.26f,.16f,.19f,.17f,.26f,.22f,.2f,.32f,.33f,.21f,.31f,.29f,0};
         void BeginStroke(Body b,int style,V axis,float power){
             b.swing=style;b.swingDir=axis;b.swingPower=power;
-            b.attack=b.wait=recovery[style];b.pendingHit=style<6;
+            b.attack=b.wait=recovery[style];b.pendingHit=style<Rifle;
         }
         void Contact(Body b){
             if(!b.pendingHit||b.attack>recovery[b.swing]-contact[b.swing])return;
             b.pendingHit=false;
             if(!b.live||b.hp<=0||Stats(b).weapon!=b.swing)return;
+            if(b.swing>=6){Launch(b,b.swing,b.swingDir,b.swingPower);return;}
             Strike(b,bodies.Values.ToArray(),b.swingDir,b.swingPower,b.swing);
         }
         // Keep the times used for damage and animation on the same simulation clock.
@@ -36,6 +37,10 @@ namespace Liminal
                 case 3:twist=-32*reach;extension=.41f*reach-.23f*wind;return new V(-12*reach,7*wind,7*reach);
                 case 4:twist=66*cut;return new V(-13*reach,83*cut,46*reach);
                 case 5:twist=13*cut;return new V(-72*wind-26*reach,15*reach,-35*cut);
+                case 6:case 9:case 13:twist=29*wind-18*reach;extension=.25f*reach;return new V(-56*reach-31*wind,-21*wind,17*reach);
+                case 7:case 10:case 12:twist=-18*reach;return new V(-44*reach-72*wind,24*wind,17*reach);
+                case 8:twist=52*cut;return new V(-48*reach,64*cut,27*reach);
+                case 11:twist=9*wind;extension=-.31f*follow*fade;return new V(-51*reach+25*wind,7*cut,19*reach);
                 default:twist=-19*fade;extension=-.16f*fade;return new V(-36*fade,13*fade,9*fade);
             }
         }
@@ -53,8 +58,42 @@ namespace Liminal
             }
         }
         void WeaponArt(Transform h,int style){
-            float len=style==3?1.95f:style==0?.58f:style==6?.86f:1.13f;
+            float len=style==3?1.95f:style==0?.58f:style==Rifle?.86f:1.13f;
             void Line(V a,V b,float w,string col,int model=6)=>Stroke(h,a,b,w,col,model);
+            if(Bow(style)){
+                string trim=style==6?Bone:style==9?Gold:Mint;
+                V centre=F*.21f;
+                Line(-U*.19f+centre,U*.19f+centre,.14f,Gold);
+                foreach(int s in new[]{-1,1}){
+                    V bend=centre+U*s*.55f+F*.16f;
+                    V tipBow=centre+U*s*.98f-F*.22f;
+                    Line(centre,bend,.111f,Bark);Line(bend,tipBow,.083f,trim);
+                    Line(tipBow,-F*.17f,.024f,Bone);
+                    Gem(h,bend,.109f,trim);
+                    if(style!=6)Line(bend,bend+F*.24f+U*s*.19f,.116f,trim,2);
+                }
+                Line(-F*.23f,F*.75f,.043f,Light);Line(F*.64f,F*.91f,.14f,trim,2);return;
+            }
+            if(Tome(style)){
+                string dye=style==7?"527C77":style==10?"844975":"97403B";
+                var binding=Group("Folio",F*.27f+U*.16f,h);
+                binding.localRotation=Quaternion.Euler(-28,0,0);
+                foreach(int s in new[]{-1,1}){
+                    var leaf=Group("Leaves",O,binding);leaf.localRotation=Quaternion.Euler(0,0,s*21);
+                    V centre=R*s*.17f;
+                    Shape(leaf,centre,new V(.36f,.092f,.48f),dye);
+                    Shape(leaf,centre+U*.06f,new V(.32f,.061f,.44f),Bone);
+                    for(int i=0;i<5;i++)Shape(leaf,centre+U*.096f+F*(i-2)*.063f,new V(.21f,.008f,.018f),Soot);
+                    Gem(leaf,centre+U*.29f,.119f,style==10?Gold:Mint);
+                }
+                return;
+            }
+            if(style==8){Hoop(h,F*.31f,.43f,Gold,16);Hoop(h,F*.31f,.34f,Mint,12);return;}
+            if(style==11){
+                Line(-F*.28f,F*1.03f,.42f,Soot);
+                for(int i=0;i<4;i++)Line(F*i*.28f,F*(i*.28f+.087f),.49f,Gold);
+                return;
+            }
             Line(-F*.28f,F*len,.09f,Bark);
             for(int j=-2;j<3;j++)Line(F*(j*.09f-.035f),F*(j*.09f+.035f),.117f,j%2==0?Gold:Soot);
             V tip=F*len;
@@ -95,7 +134,7 @@ namespace Liminal
                     for(int i=0;i<6;i++)Gem(dial,Quaternion.AngleAxis(i*60,F)*U*.38f,.076f,Bone);
                     Stroke(dial,-U*.14f,U*.31f,.063f,Mint);
                     Stroke(dial,O,R*.2f,.073f,Bone);Gem(dial,O,.166f,Mint);break;
-                case 6:
+                case Rifle:
                     Shape(h,-F*.12f,new V(.2f,.25f,.76f),Bark);
                     Line(U*.12f-F*.22f,U*.12f+F*1.1f,.14f,Soot);
                     for(int j=0;j<3;j++)Line(U*.12f+F*(.8f+.1f*j),U*.12f+F*(.86f+.1f*j),.18f,Gold);

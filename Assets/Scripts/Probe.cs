@@ -146,7 +146,7 @@ namespace Liminal
             game.Change(0,"kill","Keeper");
             Check(!game.firstAct[0].dead && game.chapters[0].dead,"immutable recap");
             var snapshot=JsonUtility.FromJson<Campaign>(JsonUtility.ToJson(game));
-            Check(snapshot.Valid()&&snapshot.players[0].ore==ore,"Unity save round trip");
+            Check(snapshot.Valid()&&snapshot.players[0].ore==ore+4&&snapshot.players[0].Owns(10),"Unity save round trip including guardian salvage");
             for(int j=8;j<12;j++)game.Change(j,"anchor","Keeper");
             Visit("choice",1);
             positionBefore=me.pos;
@@ -357,7 +357,13 @@ namespace Liminal
             }
             yield return Capture("title");BestiaryPlate();
             playing=true;if(TrialHouse(false))yield return Capture("timber");
-            playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
+            zoomGoal=zoom=7.4f;playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
+            var heroKit=Stats(me);heroKit.relics=524287;heroKit.weapons=16382;heroKit.fieldXp=720;
+            heroKit.Wear(7,true);heroKit.Wear(9,true);heroKit.Wear(18,true);
+            heroKit.weapon=10;heroKit.broken=6;heroKit.spent=52;me.hp=74;me.stable=66;me.dry=3;
+            yield return Capture("dial");
+            OpenBook(4,9);yield return Capture("relics");OpenBook(1,10);yield return Capture("atlas");
+            panel="";game=new Campaign();Scene(-1);
             panel="map";yield return Capture("chart");panel="";
             Scene(-1);heading=R;pitch=12;
             scriptMove=F;yield return Capture("stride");
