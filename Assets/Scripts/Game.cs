@@ -146,6 +146,8 @@ namespace Liminal
             foreach(var m in points){
                 float d=(b.pos-m.pos-U).sqrMagnitude;
                 if(d>=best||!m.Active(this))continue;
+                if(m.action=="talk"&&Physics.Linecast(b.pos,m.pos+U,out var obstacle,~0,QueryTriggerInteraction.Ignore)
+                    &&obstacle.collider.gameObject!=m.model&&obstacle.rigidbody!=b.rb)continue;
                 best=d;found=m;
             }
             return found;
