@@ -37,14 +37,21 @@ namespace Liminal
                     if(i==0){Stroke(root,U*.77f,v*1.1f-U*.12f,.37f,Soot,2);continue;}
                     var tip=b+v*(2.15f-.23f*i)+U*(.33f*i-.72f);
                     Stroke(root,a,tip,.21f,Bark,2);
-                    Thorn(root,tip,(v*.35f+U*.78f)*.77f,.14f,3);
+                    Thorn(root,tip,(v*.35f+U*.78f)*.77f,.14f,2);
+                    if(i>=2){
+                        Carve(root,tip+U*.28f,new V(1.72f,1.94f,1.56f),i==2?"395145":"54623F",7).Rotate(12,i*53,14);
+                        if((s+i)%2==1){
+                            Stroke(root,tip,tip-U*.67f,.047f,Soot);
+                            Gem(root,tip-U*.82f,.24f,Gold);
+                        }
+                    }
                 }
                 a=b;
             }
             Thorn(root,a,R*.57f+U*.97f,.21f,4);
             for(int i=0;i<4;i++){
-                float r=2.8f-.42f*i;
-                var cone=Carve(root,a+U*(i*.64f-.6f)+R*(.23f*i),new V(r,2.1f,r),i%2==1?"615C43":"383B32",3);
+                float r=4.37f-.83f*i;
+                var cone=Carve(root,a+U*(i*.64f-.6f)+R*(.23f*i),new V(r,2.76f,r),i==3?"889058":i==2?"636F46":i==1?"43533C":"303F38",7);
                 cone.Rotate(4,21*i,i*7-13);
             }
             for(int i=0;i<7;i++){

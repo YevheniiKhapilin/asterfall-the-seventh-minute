@@ -21,10 +21,10 @@ namespace Liminal
                 brush.Add(new CombineInstance{mesh=Cut(model),transform=Matrix4x4.TRS((a+b)*.5f,Quaternion.FromToRotation(U,line),new V(width,line.magnitude,width))});
             }
             float sample()=> (float)rng.NextDouble();
-            for(int j=0;j<48;j++){
+            for(int j=0;j<82;j++){
                 V a=new V(sample()*48,0,sample()*48),p=basePoint+a;
                 float y=Surface.Height(new float2(p.x,p.z),places,game.seed);
-                if(y< -5.05f||p.sqrMagnitude<23*23)continue;
+                if(y< -5.05f||p.sqrMagnitude<23*23||Mathf.Abs(p.x)<4&&p.z<0&&p.z> -132)continue;
                 int site=Area(p);
                 if(site>=0&&(Centre(site)-p).sqrMagnitude<37*37)continue;
                 a.y=y-.31f;
@@ -33,11 +33,13 @@ namespace Liminal
                     if((basePoint+a-new V(e.x,e.y,e.z)).sqrMagnitude<25){cut=true;break;}
                 }
                 if(cut)continue;
-                if(j<7&&y> -3.4f){
+                if(j<11&&y> -3.4f){
+                    float warmth=Mathf.PerlinNoise(p.x*.008f+13,p.z*.008f+21);
                     float size=.53f+sample()*1.23f;
                     V lean=R*(sample()-.5f)*size;
                     V tip=a+lean+U*4*size;
                     var trunk=Group("Pine",a+U*2*size,tile.transform);
+                    trunk.localPosition+=lean*.5f;trunk.localRotation=Quaternion.FromToRotation(U,(tip-a).normalized);
                     var col=trunk.gameObject.AddComponent<CapsuleCollider>();col.radius=.235f*size;col.height=4*size;
                     Part(a,tip,.55f*size,Bark,2);
                     for(int i=0;i<4;i++){
@@ -46,20 +48,95 @@ namespace Liminal
                         V fork=start+(dir*(1.4f-.13f*i)+U*.52f)*size;
                         Part(start,fork,.16f*size,Bark,2);
                         Part(fork,fork+(.74f*U+dir*.1f)*size,.08f*size,Bark,2);
+                        if(i==0)Part(a+U*.81f*size,a+dir*.93f*size,.37f*size,Bark,2);
+                        if(warmth>.58f&&i>=1)Part(fork-U*.39f*size,fork+U*1.56f*size,2.1f*size,i==1?"99483A":"D48A40",3);
+                        else if(i>0&&j%4!=0)Part(fork-U*.61f*size,fork+U*.97f*size,1.53f*size,"395145",7);
                     }
-                    if(j%3!=0)for(int i=0;i<3;i++){
+                    if(j%4!=0||warmth>.58f)for(int i=0;i<3;i++){
                         V pt=tip-U*(2-i*.93f)*size;
-                        Part(pt,pt+(U*2.35f+lean*.42f)*size,(2.3f-.44f*i)*size,i==1?Moss:Thatch,3);
+                        string colour=warmth>.58f?(i==2?"D48A40":"99483A"):(i==0?"304236":i==1?"395145":Moss);
+                        Part(pt-U*.5f*size,pt+(U*2.44f+lean*.32f)*size,(3.41f-.75f*i)*size,colour,warmth>.58f?3:7);
                     }
                 }else if(j%5==0){
-                    Part(a-U*.41f,a+U*(sample()*1.6f+.35f)+R*.32f,1.1f+sample(),Rock,4);
-                }else for(int i=-1;i<=1;i++)
-                    Part(a,a+U*(.56f+sample()*.66f)+R*(i*.34f),.14f,i==0?Bark:Moss,0);
+                    float height=.64f+sample()*1.48f;
+                    float width=.63f+height*.69f;
+                    Part(a-U*.18f,a+U*height+R*.18f,width,Rock,1);
+                    Part(a+U*height*.61f,a+U*height+R*.18f,width*.76f,Moss,3);
+                    for(int i=0;i<3;i++){
+                        V q=a+Quaternion.AngleAxis(i*120+j,U)*F*width*.53f;
+                        Part(q,q+U*height*(.45f+.31f*sample()),width*.63f,"8C786B",1);
+                    }
+                    if(height>1.05f){
+                        var stone=Group("Glacial erratic",a+U*height*.49f+R*.09f,tile.transform);
+                        var hull=stone.gameObject.AddComponent<SphereCollider>();
+                        hull.radius=height*.41f;
+                    }
+                }else{
+                    for(int i=-2;i<=2;i++){
+                        V dir=Quaternion.AngleAxis(j*56+i*137,U)*F;
+                        Part(a,a+U*(.52f+sample()*.67f)+dir*(.21f+sample()*.48f),.15f,i<0?"395145":Moss,8);
+                    }
+                    if(j%3==0)Bush(a,Part,j);
+                }
             }
+            BindBrush(tile.transform);
+        }
+        delegate void Brush(V a,V b,float width,string pigment,int model);
+        void Bush(V a,Brush part,int seed){
+            for(int i=0;i<5;i++){
+                V d=Quaternion.AngleAxis(i*144+seed*37,U)*F;
+                V q=a+d*(i*.16f)+U*(.64f+.12f*(i%3));
+                part(a+d*.27f,q,.72f,i%2==0?"395145":Moss,3);
+                V stem=q-U*.35f;
+                part(stem,q+U*.24f,.053f,Bark,8);
+                part(q+U*.13f,q+U*.38f,.2f,seed%2==0?"D48A40":Bone,3);
+            }
+        }
+        void Garden(Transform parent,int districtId){
+            var rng=new System.Random(8926+districtId*171);
+            float roll()=>(float)rng.NextDouble();
+            void Dot(V p,V scale,Quaternion rot,string pigment,int model){
+                if(!strokes.TryGetValue(pigment,out var brush))strokes[pigment]=brush=new List<CombineInstance>();
+                brush.Add(new CombineInstance{mesh=Cut(model),transform=Matrix4x4.TRS(p,rot,scale)});
+            }
+            void Part(V a,V b,float width,string pigment,int model){
+                V line=b-a;
+                Dot((a+b)*.5f,new V(width,line.magnitude,width),Quaternion.FromToRotation(U,line),pigment,model);
+            }
+            // A worn spine, low sedges and bramble islands leave both doors and the meridian free.
+            for(int j=0;j<34;j++){
+                float z=4+j*.79f;
+                if(districtId<0&&z>13)break;
+                for(int s=-1;s<2;s++){
+                    V p=new V(.84f*s+.24f*roll()+Mathf.Sin(z*.42f)*.41f,-.062f,z+roll()*.24f);
+                    Dot(p,new V(.73f+.29f*roll(),.125f,.64f+.23f*roll()),Quaternion.Euler(0,roll()*58,0),s==0?"A78C5F":"8C786B",1);
+                }
+            }
+            for(int j=0;j<145;j++){
+                float a=roll()*360;
+                V centre=Quaternion.AngleAxis(a,U)*F*(6+roll()*(districtId<0?12:29));
+                if(Mathf.Abs(centre.x)<3||districtId>=0&&(Mathf.Abs(Mathf.Abs(centre.x)-17)<5&&centre.z< -22))continue;
+                if((centre-new V(8,0,8)).sqrMagnitude<17)continue;
+                if(j%4==0)Bush(centre-U*.18f,Part,j+districtId);
+                for(int i=0;i<7;i++){
+                    var d=Quaternion.AngleAxis(roll()*360,U)*R;
+                    V root=centre+d*roll()*1.6f-U*.12f;
+                    Part(root,root+d*.28f+U*(.34f+roll()*.56f),.13f+roll()*.1f,i%3==0?"395145":Moss,8);
+                    if(i==1||i==4){
+                        var bud=root+U*(.48f+roll()*.44f)+d*.11f;
+                        Part(root,bud,.042f,Bark,6);
+                        Part(bud-U*.061f,bud+U*.111f,.18f,j%2==0?Bone:"D48A40",3);
+                    }
+                }
+            }
+            BindBrush(parent);
+        }
+        void BindBrush(Transform parent){
             foreach(var pair in strokes){
                 if(pair.Value.Count==0)continue;
-                var tr=Group("Ink woodland",O,tile.transform);
+                var tr=Group("Ink woodland",O,parent);
                 var mesh=new Mesh{name="Copse"};
+                if(pair.Value.Count>320)mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.CombineMeshes(pair.Value.ToArray());
                 tr.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
                 var ink=Paint(pair.Key);

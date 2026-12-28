@@ -58,6 +58,9 @@ namespace Liminal
             if(!paints.TryGetValue(key,out var m)){
                 m=new Material(Resources.Load<Shader>("Stone"));
                 m.color=Dye(color);
+                if(color=="AC9D67")m.SetFloat("_Grain",3);
+                else if(color==Rock||color=="8C786B")m.SetFloat("_Grain",2);
+                else if(color==Bark||color==Thatch)m.SetFloat("_Grain",1);
                 if(color==Moss || color=="615C43" || color=="383B32")m.SetFloat("_Gust",.09f);
                 if(color=="51948A"||color=="63789A")m.color=Dye("AF995E");
                 if(color=="82CDA3")m.color=Dye(Moss);
@@ -120,10 +123,27 @@ namespace Liminal
         }
         void Tower(V p,float h,bool solid=false)
         {
-            var pillar=Carve(stage,p+U*h*.5f,new V(2.4f,h,2.4f),Ink,5); if(solid)pillar.gameObject.AddComponent<BoxCollider>();
-            Carve(stage,p+U*h*.68f,new V(2.32f,h*.62f,2.32f),Rock,5);
-            Carve(stage,p+U*h,new V(2.6f,.37f,2.6f),Gold,6);
-            Box(p+U*h*.72f-F*1.16f,new V(.35f,h*.42f,.07f),hue);
+            var column=Group("Tide gauge",p);
+            if(solid){
+                var shell=column.gameObject.AddComponent<CapsuleCollider>();
+                shell.radius=.97f;shell.center=U*h*.5f;shell.height=h;
+            }
+            Carve(column,U*h*.5f,new V(2.28f,h,2.28f),"8C786B",5);
+            for(int j=0;j<5;j++){
+                float level=new[]{.045f,.14f,.72f,.89f,.99f}[j];
+                float width=j==2?1.99f:j==1?2.16f:2.55f;
+                Carve(column,U*h*level,new V(width,.31f,width),j==1||j==3?Gold:Ink,6);
+            }
+            for(int i=0;i<8;i++){
+                V d=Quaternion.AngleAxis(i*45,U)*F;
+                Stroke(column,d*.89f+U*(h*.14f),d*.81f+U*(h*.88f),.117f,Bark,6);
+                if(i%2!=0)continue;
+                var cloth=Group("Votive ribbon",d*1.06f+U*(h*.69f),column);
+                cloth.localRotation=Quaternion.LookRotation(d);
+                Shape(cloth,-U*h*.17f,new V(.66f,h*.41f,.08f),i==0||i==4?hue:Red);
+                Shape(cloth,-U*h*.32f+F*.058f,new V(.7f,.08f,.055f),Gold);
+                Gem(cloth,-U*h*.09f+F*.12f,.29f,Gold);
+            }
             Crown(p+U*h,1.06f);
         }
         void Bridge(V a,V b)

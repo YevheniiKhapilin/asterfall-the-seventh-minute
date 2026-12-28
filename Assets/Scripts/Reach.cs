@@ -72,7 +72,7 @@ namespace Liminal
             Water();
             var old=hue;
             context=Shore;
-            Compass(O,5);
+            Compass(O,5);Garden(stage,-1);
             Mark("forge",0,R*-5+F*2,"Temper gear",Gold);
             if(game.age>=0)NewSky();
             V start=-F*12,stop=Dais+F*26+U*.04f;
@@ -104,7 +104,7 @@ namespace Liminal
             Hoop(stage,F*13+U*11,5.3f,Gold,38);
             for(int i=0;i<CountSites;i++){
                 hue=book.tales[i].color;
-                Tower(Centre(i)+F*12,18+i%4*3,true);
+                Tower(Centre(i)+F*12+R*(i%2==0?5:-5),18+i%4*3,true);
                 var a=Centre(i)+R*23;
                 var field=new Gravity.Volume{centre=a+U*6,radius=6,Priority=3,vector=U*-7};
                 switch(i%4){
@@ -131,7 +131,7 @@ namespace Liminal
             var home=seats[quest.seat];
             House(new V(8,0,8),-25,1.1f);
             Tree(new V(-9,0,6),1.15f);Tree(new V(12,0,-8),.8f);
-            Compass(O,4);
+            Compass(O,4);Garden(stage,id);
             Mark("talk",id,home,tale.npc,hue);
             Mark("read",id,R*4+F*3,"Archive",Light);
             for(int j=0;j<3;j++){

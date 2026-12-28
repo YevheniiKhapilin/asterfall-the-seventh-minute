@@ -11,7 +11,7 @@ namespace Liminal
         Mesh Cut(int model)
         {
             if(profiles.TryGetValue(model,out Mesh cached))return cached;
-            int n=model==3?5:model==6?12:8;
+            int n=model==3?5:model==6||model==7?12:model==8?4:8;
             float[] rings;
             switch(model){
                 case 0:rings=new[]{0f,-.5f,.5f,-.05f,.28f,.22f,0f,.5f};break;
@@ -20,13 +20,17 @@ namespace Liminal
                 case 3:rings=new[]{0f,-.5f,.44f,-.12f,.53f,.12f,.31f,.39f,0f,.5f};break;
                 case 4:rings=new[]{0f,-.5f,.19f,-.34f,.45f,.25f,.5f,.48f,0f,.5f};break;
                 case 5:rings=new[]{0f,-.5f,.5f,-.5f,.4f,-.37f,.32f,.3f,.5f,.46f,.5f,.5f,0f,.5f};break;
+                case 7:rings=new[]{0f,-.2f,.5f,-.18f,.39f,.01f,.23f,.27f,0f,.5f};break;
+                case 8:rings=new[]{0f,-.5f,.5f,-.06f,0f,.5f};break;
                 default:rings=new[]{0f,-.5f,.5f,-.5f,.5f,.5f,0f,.5f};break;
             }
             List<V> verts=new List<V>();List<int> tris=new List<int>();
             V P(int j,int k){
                 float a=j*Mathf.PI*2/n;
                 float r=rings[k]*((model==3||model==4)?1+.17f*Mathf.Cos(a*3+model):1);
-                return new V(Mathf.Sin(a)*r,rings[k+1],Mathf.Cos(a)*r);
+                float y=rings[k+1];
+                if(model==7&&k==2){y-=j%2==0?.23f:0;r*=j%2==0?1.05f:.69f;}
+                return new V(Mathf.Sin(a)*r,y,Mathf.Cos(a)*r);
             }
             void Tri(V a,V b,V c){
                 int v=verts.Count;verts.Add(a);verts.Add(b);verts.Add(c);

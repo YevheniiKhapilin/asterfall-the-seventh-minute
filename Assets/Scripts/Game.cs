@@ -56,7 +56,11 @@ namespace Liminal
         {
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
             ClearReach();camps.Clear();
-            if(stage){stage.gameObject.SetActive(false);Destroy(stage.gameObject);}
+            if(stage){
+                foreach(var f in stage.GetComponentsInChildren<MeshFilter>(true))
+                    if(f.sharedMesh&&f.sharedMesh.name=="Copse")Destroy(f.sharedMesh);
+                stage.gameObject.SetActive(false);Destroy(stage.gameObject);
+            }
             stage=new GameObject("The Reach").transform;
             fieldArt.Clear();eddies.Clear();fields.fields.Clear();
             if(where==-2)game.battle=true;
