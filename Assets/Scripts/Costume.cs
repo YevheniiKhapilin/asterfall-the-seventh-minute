@@ -55,18 +55,21 @@ namespace Liminal
             readonly Transform[] eyes=new Transform[2];
             static readonly string[] hair={"9D4229","33303A","574239","3D253D","CCC3A6","563128","504842","292636","BE592F","DFCE9B","201F28","4E2C27","977456","38483E","6A4D32","E2CCAF"};
             public void Idle(int i,V dir,bool speaking){
+                gesture=Mathf.MoveTowards(gesture,speaking?1:0,Time.unscaledDeltaTime*4);
                 float phase=Time.unscaledTime*(1.9f+.08f*(i%4))+i*3.64f;
                 var wanted=Quaternion.LookRotation(dir.sqrMagnitude<100&&dir.sqrMagnitude>.06f?dir:-F);
                 root.localRotation=Quaternion.Slerp(root.localRotation,wanted,1-Mathf.Exp(-7*Time.unscaledDeltaTime));
-                root.localPosition=U*(root.localScale.y*.96f+Mathf.Sin(phase)*.018f);
-                mask.localRotation=Quaternion.Euler((speaking?5:2)*Mathf.Sin(phase*1.6f),Mathf.Cos(phase*.55f)*7,Mathf.Sin(phase*.74f)*4);
-                limbs[3].localRotation=Quaternion.Euler(-14+(speaking?28:6)*Mathf.Sin(phase*1.4f),0,13);
+                root.localPosition=U*(root.localScale.y*.96f);
+                arms.localPosition=U*(.38f+.018f*Mathf.Sin(phase));
+                mask.localPosition=U*(.69f+.014f*Mathf.Sin(phase));
+                mask.localRotation=Quaternion.Euler((2+gesture*3)*Mathf.Sin(phase*1.6f),Mathf.Cos(phase*.55f)*7,Mathf.Sin(phase*.74f)*4);
+                limbs[3].localRotation=Quaternion.Euler(-14-gesture*19+(6+gesture*22)*Mathf.Sin(phase*1.4f),0,13);
                 limbs[2].localRotation=Quaternion.Euler(-11+Mathf.Cos(phase)*3,0,-11);
                 scarf.localRotation=Quaternion.Euler(9+Mathf.Cos(phase)*4,0,0);
                 Blink(phase);
             }
             void Blink(float t){
-                float open=Mathf.Repeat(t,8.75f)<.22f?.12f:1;
+                float open=Mathf.Lerp(.1f,1,Mathf.SmoothStep(0,1,Mathf.Abs(Mathf.Repeat(t,8.75f)-.15f)/.145f));
                 foreach(var e in eyes)e.localScale=new V(1,open,1);
             }
             void Tailor(Game g,string cloth,int i){
@@ -93,10 +96,6 @@ namespace Liminal
                     C(limb,-U*.52f,.29f,.11f,.29f,Bark,6);
                     C(limb,-U*.44f,.284f,.05f,.28f,Gold,6);
                     C(limb,-U*.65f,.26f,.26f,.29f,Soot);
-                    var boot=limbs[s==1?0:1];
-                    C(boot,-U*.55f,.278f,.2f,.316f,Bark,6);
-                    C(boot,-U*.47f,.29f,.068f,.32f,Gold,6);
-                    C(boot,-U*.71f+F*.065f,.29f,.146f,.4f,Soot,6);
                     Rod(scarf,R*.08f*s-F*.05f,R*s*.342f-U*.78f-F*.05f,.036f,Gold);
                     C(root,R*s*.31f-U*.2f+F*.14f,.22f,.286f,.232f,Bark,5);
                     C(root,R*s*.31f-U*.16f+F*.26f,.063f,.082f,.049f,Gold);

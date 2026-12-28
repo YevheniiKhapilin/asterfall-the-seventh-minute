@@ -28,6 +28,7 @@ namespace Liminal
             foreach(var b in bodies.Values.ToArray()){
                 context=99;
                 if(b.removed)continue;
+                b.reaction=Mathf.Max(0,b.reaction-dt);b.reachTime=Mathf.Max(0,b.reachTime-dt);
                 b.wait-=dt;b.cast-=dt;b.boost-=dt;b.stun-=dt;b.attack-=dt;b.protect-=dt;b.drift-=dt;b.hook-=dt;
                 var rb=b.rb;
                 if(b.pos.y< -22||b.pos.y>240||Mathf.Abs(b.pos.x)>3000||Mathf.Abs(b.pos.z)>3000){
@@ -131,12 +132,17 @@ namespace Liminal
             if(b.kind==2 && b.mode==3)desired+=V.Cross(U,delta.normalized)*4;
             desired=V.ProjectOnPlane(desired,b.up)+b.up*Mathf.Clamp((V.Dot(destination-b.pos,b.up)+Mathf.Sin(clock*2+b.id)*.4f+(b.kind==3?2.3f:.6f))*3,-6,6);
             b.rb.linearVelocity=V.MoveTowards(b.rb.linearVelocity,desired,dt*22);
-            if(d>.1f)b.rb.MoveRotation(Quaternion.LookRotation(delta));
+            if(d>.1f){
+                V top=Mathf.Abs(V.Dot(delta.normalized,b.up))>.98f?b.rb.rotation*R:b.up;
+                var aim=Quaternion.LookRotation(delta,top);
+                b.rb.MoveRotation(Quaternion.RotateTowards(b.rb.rotation,aim,(b.kind==3?175:390)*dt));
+            }
             if(!awake){b.windup=0;return;}
             if(b.wait>0)return;
             if(b.windup==0){b.windup=b.kind==1?.46f:.62f;return;}
             b.windup=Mathf.Max(0,b.windup-dt);
             if(b.windup>0)return;
+            b.attack=.32f;
             b.wait=(b.kind==3&&b.hp<b.limit/2?.9f:b.kind==1?2.4f:1.55f)*(city&&game.age==1&&game.ending!=3?.64f:1)*(game.ending==3?1.7f:1);
             if(b.kind==1){Volley(b,target,delta);return;}
             if(b.kind>=2)Counter(b,target,delta);
@@ -227,7 +233,7 @@ namespace Liminal
             if(key!=8||b.cast>0||option<0||option>=powers.Length)return;
             float cost=option==7?45:13;
             if(b.stable<=cost)return;
-            b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1);b.stable-=cost;b.mode=option;b.boost=3;
+            b.reachTime=.45f;b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1);b.stable-=cost;b.mode=option;b.boost=3;
             Ritual(b,option);
             if(option==1||option==2)CastWell(focus,option==2);
             float amp=1+.22f*p.Bonus(3);

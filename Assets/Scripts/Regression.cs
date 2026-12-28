@@ -279,6 +279,23 @@ namespace Liminal
                 }
                 Test(game.Valid()&&game.ending==route&&panel=="ending","complete "+fate.name);
             }
+            game=new Campaign();Scene(-1);Physics.SyncTransforms();
+            var actor=me;
+            actor.grounded=true;actor.render.Animate(actor,false);
+            var legs=actor.art.GetComponentsInChildren<Transform>().Where(t=>t.name=="Ankle").ToArray();
+            Test(legs.Length==2&&legs.All(t=>float.IsFinite(t.position.y)&&t.up.y>.95f),"two gravity-aligned boots");
+            var statue=Spawn(3,U*5+F*10);
+            var face=statue.art.localRotation;
+            statue.attack=.32f;Flutter(statue);
+            Test(Quaternion.Angle(face,statue.art.localRotation)>6,"guardian release pose");
+            float size=statue.halo.localScale.x;
+            statue.hp=statue.limit/5;Flutter(statue);
+            Test(statue.halo.localScale.x>size,"guardian phase expands the halo");
+            var before=actor.hp;actor.protect=0;Damage(actor,2);
+            Test(actor.hp<before&&actor.reaction>0,"hurt response follows damage");
+            Restore(actor);Test(actor.reaction==0&&actor.reachTime==0,"respawn clears gestures");
+            Scene(0);Visit("rune",0);
+            Test(me.reachTime>0&&(quest.tuned&1)==1,"attunement gesture follows quest progress");
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }

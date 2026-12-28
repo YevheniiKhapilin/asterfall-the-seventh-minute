@@ -98,8 +98,9 @@ namespace Liminal
             }
             for(int j=0;j<=b.morph;j++)Gem(t,U*(.48f+j*.159f)+F*(.65f-j*.145f),.151f,accent);
             if(b.kind>=2){
-                Hoop(t,-F*.49f,1.48f,Gold,28);
-                for(int j=0;j<9;j++)Gem(t,Quaternion.AngleAxis(j*40,F)*U*1.48f-F*.49f,.174f,accent);
+                b.halo=Group("Escapement",O,t);
+                Hoop(b.halo,-F*.49f,1.48f,Gold,28);
+                for(int j=0;j<9;j++)Gem(b.halo,Quaternion.AngleAxis(j*40,F)*U*1.48f-F*.49f,.174f,accent);
             }
             if(b.kind==3)for(int j=-3;j<=3;j++){
                 var dir=Quaternion.AngleAxis(j*15,F)*U;
@@ -108,13 +109,24 @@ namespace Liminal
             }
         }
         void Flutter(Body b){
-            int family=b.species/6;
-            float wave=Mathf.Sin(Time.time*(family==7?20:5)+b.id);
-            float fold=(family==0||family==3||family==7?32:11)*wave;
-            b.left.localRotation=Quaternion.Euler(0,0,fold);
-            b.right.localRotation=Quaternion.Euler(0,0,-fold);
-            b.art.localRotation=Quaternion.Euler(3*wave,0,4*wave);
-            if(b.windup>0)b.art.localRotation*=Quaternion.Euler(-22,0,0);
+            int family=guide.species[b.species].family;
+            bool wing=family==0||family==3||family==7;
+            float stage=b.kind==3?(b.hp>b.limit*.66f?0:b.hp>b.limit*.33f?1:2):0;
+            float wave=Mathf.Sin(Time.time*(wing?11:4)+b.id);
+            float charge=b.windup>0?1-b.windup/(b.kind==1?.46f:.62f):0;
+            b.flare=Mathf.Lerp(b.flare,charge,1-Mathf.Exp(-Time.deltaTime*23));
+            float release=Mathf.Clamp01(b.attack/.32f);
+            float flinch=Mathf.Clamp01(b.reaction/.22f);
+            float fold=(wing?29:9)*wave*(1-b.flare)+b.flare*44-release*29;
+            float scissor=wing?0:Mathf.Sin(Time.time*6+b.id)*15;
+            b.left.localRotation=Quaternion.Euler(scissor,25*b.flare,fold);
+            b.right.localRotation=Quaternion.Euler(-scissor,-25*b.flare,-fold);
+            b.art.localRotation=Quaternion.Euler(3*wave-22*b.flare+17*release-12*flinch,0,4*wave+flinch*14);
+            b.art.localPosition=F*(release*.18f-b.flare*.11f-flinch*.1f);
+            if(b.halo){
+                b.halo.localRotation=Quaternion.AngleAxis(Time.time*(17+stage*16)+b.flare*37,F);
+                b.halo.localScale=V.one*(1+.11f*b.flare+.07f*stage-.07f*release);
+            }
         }
         void Volley(Body b,Body hero,V delta){
             int attack=b.volley++%2==0?b.species/6:10+b.species%6;

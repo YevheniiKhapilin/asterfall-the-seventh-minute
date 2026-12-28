@@ -18,7 +18,7 @@ namespace Liminal
     [Serializable] class Pose
     {
         public int id,kind,hp,max,species,morph;
-        public float windup;
+        public float windup,reaction,reachTime;
         public V p,u;
         public Quaternion q;
         public string owner;
@@ -192,7 +192,7 @@ namespace Liminal
             foreach(var p in s.poses){
                 if(!bodies.TryGetValue(p.id,out var b))b=Spawn(p.kind,p.p,p.id,p.owner,p.species,p.morph);
                 if((b.pos-p.p).sqrMagnitude>400)b.rb.position=p.p;
-                b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
+                b.reaction=p.reaction;b.reachTime=p.reachTime;b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
             if(me!=null&&rebuild){StreamGround(true);Survey();}
@@ -216,7 +216,7 @@ namespace Liminal
             if((int)(clock*15)%45==0)needsSync=true;
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
             var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
-                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,species=b.species,morph=b.morph,windup=b.windup,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
+                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
                     max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,attack=b.attack,cast=b.cast}).ToArray()};
             var data=JsonUtility.ToJson(s);
             using var w=new FastBufferWriter(data.Length*2+16,Allocator.Temp);

@@ -27,7 +27,8 @@ namespace Liminal
         public Rigidbody rb;
         public RigHandle render;
         public Transform art;
-        public Transform left,right;
+        public Transform left,right,halo;
+        public float reaction,reachTime,flare;
         public int species,morph,volley;
         public float windup;
         public Body seeking;
@@ -97,6 +98,7 @@ namespace Liminal
                 for(int i=0;i<4;i++){
                     int s=i%2==0?1:-1;bool arm=i>=2;
                     var limb=limbs[i]=g.Group("Joint",R*s*(arm?.39f:.16f)-U*(arm?.02f:.23f),arm?arms:legs);
+                    if(!arm){Boot(g,i,limb);continue;}
                     g.Carve(limb,-U*.33f,new V(.24f,.62f,.26f),arm?cloak:Ink,1);
                     g.Shape(limb,-U*.63f+F*.045f,new V(.23f,.22f,.32f),arm?Gold:"503743");
                 }
@@ -117,15 +119,7 @@ namespace Liminal
                 head.localPosition=-U*.6f+F*length;
                 head.localScale=b.weapon==2?new V(.48f,.78f,.51f):b.weapon==3?new V(.18f,.18f,.69f):new V(.23f,.58f,.22f);
                 head.localRotation=Quaternion.Euler(0,0,b.weapon*21);
-                float speed=Mathf.Clamp01(b.drive),wave=Mathf.Sin(Time.time*11)*speed;
-                root.localPosition=U*(.03f*Mathf.Sin(Time.time*3)+.065f*Mathf.Abs(wave));
-                for(int i=0;i<4;i++){
-                    float a=wave*(i%2==0?1:-1)*(i<2?38:-32);
-                    if(!b.grounded)a=i<2?(i==0?-20:38):-62;
-                    if(i==2 && b.attack>0)a=-110+b.attack*420;
-                    limbs[i].localRotation=Quaternion.Euler(a,0,!b.grounded&&i>=2?(i==2?54:-54):0);
-                }
-                scarf.localRotation=Quaternion.Euler(12+speed*38+5*Mathf.Sin(Time.time*7),0,0);
+                Perform(b);
             }
         }
         readonly Dictionary<int,Body> bodies=new Dictionary<int,Body>();
@@ -204,7 +198,7 @@ namespace Liminal
             if(b.removed||b.kind>=4||b.protect>0)return;
             if(b.human)amount=Mathf.CeilToInt(amount*(1-.18f*Stats(b).Bonus(5)));
             b.hp-=amount;
-            b.hitAt=Time.time;
+            b.hitAt=Time.time;b.reaction=.22f;
             Spark(b.pos,b.human?Red:Gold,8);
             if(b.hp>0)return;
             if(b.human){Restore(b);return;}
@@ -226,7 +220,7 @@ namespace Liminal
         {
             b.rb.position=b.checkpoint;
             b.rb.linearVelocity=O;b.up=U;b.anchored=false;b.hp=b.limit;
-            b.stun=b.drift=b.coyote=b.buffer=b.boost=b.attack=b.exposure=0;
+            b.takeoff=b.reachTime=b.reaction=b.stun=b.drift=b.coyote=b.buffer=b.boost=b.attack=b.exposure=0;
             b.grounded=false;b.input=new Order{aim=F};
             b.protect=2;b.stable=100;b.force=O;b.drift=0;
             if(b==me)Flash("Recalled to your last safe ground");

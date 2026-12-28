@@ -176,7 +176,7 @@ namespace Liminal
                     break;
                 case "rune":
                     if(quest.anchor||(quest.tuned&(1<<index))!=0)return;
-                    quest.tuned|=1<<index;
+                    quest.tuned|=1<<index;PulseQuest(b,m);
                     int count=Stats(b).Count(quest.tuned);
                     Flash(count==3?"Seal broken":"Resonance "+count+" / 3");Tone(300+count*150);Save();
                     break;
@@ -184,11 +184,11 @@ namespace Liminal
                     if(quest.tuned!=7){Flash("Find the three shrines in any order");return;}
                     Change(verb,b,tale.proof);break;
                 case "talk":Change(verb,b,tale.plea);break;
-                case "read":Learn(region);Change(verb,b,tale.history);Save();break;
+                case "read":PulseQuest(b,m);Learn(region);Change(verb,b,tale.history);Save();break;
                 case "give":Change(verb,b,tale.thanks+"  "+tale.buff);break;
                 case "sell":Change(verb,b,tale.betrayed+"  +6 ore");break;
                 case "kill":Change(verb,b,"Killed in "+tale.place);Spark(m.pos+U,Red,20);break;
-                case "open":Change(verb,b,"Coffer • +2 ore and +3.5% power");break;
+                case "open":PulseQuest(b,m);Change(verb,b,"Coffer • +2 ore and +3.5% power");break;
                 case "seal":case "hub":Ritual(b,-1);break;
             }
         }

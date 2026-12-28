@@ -48,7 +48,7 @@ namespace Liminal
             else if(n==2){field.shape=Gravity.Geometry.Cylinder;field.axis=b.up;field.strength=30;}
             else field.shape=Gravity.Geometry.Still;
             fields.fields.Add(field);eddies.Add((field,clock+4.5f));
-            b.cast=3;b.stable-=24;game.practice|=1<<n;
+            b.reachTime=.45f;b.cast=3;b.stable-=24;game.practice|=1<<n;
             var frame=Group(schools[n],n==0?b.pos:target);
             frame.rotation=Quaternion.LookRotation(dir);
             for(int i=0;i<3;i++){

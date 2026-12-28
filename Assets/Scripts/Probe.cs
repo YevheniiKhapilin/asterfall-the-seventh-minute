@@ -221,6 +221,9 @@ namespace Liminal
             yield return Capture("title");
             playing=true;game=new Campaign();Scene(-1);yield return Capture("isles");
             panel="map";yield return Capture("chart");panel="";
+            Scene(-1);heading=R;pitch=12;
+            scriptMove=F;yield return Capture("stride");
+            scriptMove=O;heading=F;
             Scene(0);yield return Capture("quay");
             panel="talk";yield return Capture("talk");panel="";
             Visit("read",0);panel="read";yield return Capture("lesson");panel="";
