@@ -296,6 +296,36 @@ namespace Liminal
             Restore(actor);Test(actor.reaction==0&&actor.reachTime==0,"respawn clears gestures");
             Scene(0);Visit("rune",0);
             Test(me.reachTime>0&&(quest.tuned&1)==1,"attunement gesture follows quest progress");
+            game=new Campaign();Scene(-1);clock=0;
+            var pilot=me;pilot.rb.position=U*34;pilot.up=R;pilot.anchored=true;
+            pilot.input=new Order{aim=R};
+            pilot.rb.rotation=Quaternion.identity;Walk(pilot,.02f);
+            yield return new WaitForFixedUpdate();
+            Test(V.Dot(pilot.rb.rotation*U,R)>.98f,"capsule realigns when looking parallel to local up");
+            pilot.up=R;pilot.anchored=true;pilot.rb.position=U*34;
+            pilot.mode=4;pilot.boost=1;
+            var cargo=Spawn(4,pilot.pos+U);
+            Walk(pilot,.02f);
+            var toward=cargo.pos+cargo.rb.linearVelocity*.1f-pilot.pos;
+            Test(Mathf.Abs(toward.x)<.001f&&Mathf.Abs(toward.magnitude-3)<.03f,"orbit stays in local tangent plane");
+            pilot.boost=0;pilot.up=U;pilot.anchored=false;pilot.input=new Order{aim=F};
+            pilot.rb.position=U*34;pilot.rb.linearVelocity=R*9;pilot.drift=0;
+            pilot.gravity=O;pilot.grounded=false;pilot.stun=0;
+            var priorMode=Physics.simulationMode;Physics.simulationMode=SimulationMode.Script;
+            try{
+                Physics.Simulate(.02f);
+                pilot.rb.linearVelocity=R*9;
+                Walk(pilot,.02f);Physics.Simulate(.02f);
+                Test(Mathf.Abs(pilot.rb.linearVelocity.x-9)<.01f,"unsteered zero gravity conserves momentum");
+                pilot.rb.position=U*34;pilot.input=new Order{aim=F};pilot.rb.linearVelocity=O;
+                pilot.gravity=R*23;pilot.up=U;
+                Walk(pilot,.02f);Physics.Simulate(.02f);
+                Test(pilot.rb.linearVelocity.x>.44f&&Mathf.Abs(pilot.rb.linearVelocity.y)<.01f,"gravity acceleration follows field while view turns");
+                pilot.up=U;pilot.gravity=-U*23;pilot.rb.position=U*(tide-4.1f)+R*81;
+                pilot.rb.linearVelocity=-U*7;
+                Walk(pilot,.02f);Physics.Simulate(.02f);
+                Test(pilot.rb.linearVelocity.y> -7,"deep water still provides buoyancy");
+            }finally{Physics.simulationMode=priorMode;}
             clock=0;
             for(int step=0;step<360000;step++)AdvanceClock(.02f);
             Test(Mathf.Abs(clock-7200)<.01f,"clock after two simulated hours");
