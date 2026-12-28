@@ -92,11 +92,16 @@ namespace Liminal
                 rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
             }
             if(o.glide && !b.grounded && V.Dot(v,up)<-3)rb.AddForce(up*(-3-V.Dot(v,up)),ForceMode.VelocityChange);
-            if(!Court&&b.pos.y<tide+.7f&&b.pos.y>tide-3.5f&&b.stun<=0&&b.gravity.sqrMagnitude>0){
-                float lift=Mathf.Clamp((tide+.42f-b.pos.y)*32-v.y*8,-18,70);
-                rb.AddForce(U*(lift+(o.glide?11:0)),ForceMode.Acceleration);
-                b.grounded=false;
-            }else if(b.stun<=0)rb.AddForce(b.gravity,ForceMode.Acceleration);
+            if(b.stun<=0){
+                rb.AddForce(b.gravity,ForceMode.Acceleration);
+                if(!Court&&b.pos.y<tide+.96f){
+                    // The free surface is horizontal. A wall lock still pulls the swimmer sideways.
+                    float wet=Mathf.Clamp01((tide+.96f-b.pos.y)/1.16f);
+                    float lift=Mathf.Clamp(50-v.y*10+(o.glide?19:0),-12,96)*wet;
+                    rb.AddForce(U*lift-V.ProjectOnPlane(v,U)*(wet*1.28f),ForceMode.Acceleration);
+                    if(wet>.2f)b.grounded=false;
+                }
+            }
             bool shelter=false;
             foreach(var m in points)if(m.action!="rune"&&(m.pos-b.pos).sqrMagnitude<16&&m.Active(this)){shelter=true;break;}
             Climate(b,dt,shelter);
