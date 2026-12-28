@@ -44,6 +44,10 @@ namespace Liminal
                 WindField(b,dt);
                 if(b.human)Walk(b,dt);
                 else if(b.kind==5){
+                    if(b.enemyShot&&b.seeking!=null&&b.seeking.live&&b.wait>4.22f){
+                        V v=rb.linearVelocity;
+                        rb.linearVelocity=V.RotateTowards(v,(b.seeking.pos-b.pos).normalized*v.magnitude,dt*.72f,0);
+                    }
                     rb.AddForce((b.gravity-fields.fallback)*.22f,ForceMode.Acceleration);
                     if(b.wait<0)Vanish(b);
                 }
@@ -119,16 +123,22 @@ namespace Liminal
             V delta=target.pos-b.pos; float d=delta.magnitude;
             float radius=b.kind==3?46:b.kind==2?13:14;
             bool awake=d<radius&&(b.pos-b.checkpoint).sqrMagnitude<radius*radius*2.25f&&!Blocked(b,target);
-            V destination=awake?target.pos+delta.normalized*-(b.kind==3?8:b.mode==1?7:2):b.checkpoint;
-            float speed=city?5.7f:4;
+            float range=b.kind==1?guide.species[b.species].reach:b.kind==3?8:b.mode==1?7:2;
+            V destination=awake?target.pos-delta.normalized*range:b.checkpoint;
+            float speed=b.kind==1?guide.species[b.species].speed:city?5.7f:4;
             if(b.mode==2)speed=8;
             V desired=V.ClampMagnitude((destination-b.pos)*2,speed);
             if(b.kind==2 && b.mode==3)desired+=V.Cross(U,delta.normalized)*4;
             desired=V.ProjectOnPlane(desired,b.up)+b.up*Mathf.Clamp((V.Dot(destination-b.pos,b.up)+Mathf.Sin(clock*2+b.id)*.4f+(b.kind==3?2.3f:.6f))*3,-6,6);
             b.rb.linearVelocity=V.MoveTowards(b.rb.linearVelocity,desired,dt*22);
             if(d>.1f)b.rb.MoveRotation(Quaternion.LookRotation(delta));
-            if(!awake || b.wait>0)return;
+            if(!awake){b.windup=0;return;}
+            if(b.wait>0)return;
+            if(b.windup==0){b.windup=b.kind==1?.46f:.62f;return;}
+            b.windup=Mathf.Max(0,b.windup-dt);
+            if(b.windup>0)return;
             b.wait=(b.kind==3&&b.hp<b.limit/2?.9f:b.kind==1?2.4f:1.55f)*(city&&game.age==1&&game.ending!=3?.64f:1)*(game.ending==3?1.7f:1);
+            if(b.kind==1){Volley(b,target,delta);return;}
             if(b.kind>=2)Counter(b,target,delta);
             if(d<3.35f){Damage(target,b.kind==1?10:21);target.rb.AddForce(delta.normalized*6,ForceMode.VelocityChange);}
             else {
@@ -140,10 +150,11 @@ namespace Liminal
                 target.drift=.24f;
             }
         }
-        void Shoot(Body b,V delta,float angle)
+        void Shoot(Body b,V delta,float angle,Body seeker=null)
         {
             V dir=Quaternion.AngleAxis(angle,b.up)*delta.normalized;
             var ball=Spawn(5,b.pos+dir*(b.kind==3?3:b.kind==2?1.94f:1.35f));
+            ball.seeking=seeker;
             ball.rb.linearVelocity=dir*(city?15:11);
         }
         bool Aim(Body b,float range,out RaycastHit hit,float radius=.18f)

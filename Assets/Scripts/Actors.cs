@@ -27,6 +27,10 @@ namespace Liminal
         public Rigidbody rb;
         public RigHandle render;
         public Transform art;
+        public Transform left,right;
+        public int species,morph,volley;
+        public float windup;
+        public Body seeking;
         public int weapon,home,id,hp,limit,kind,mode;
         public string owner;
         public Order input=new Order();
@@ -129,7 +133,7 @@ namespace Liminal
         int serial=100;
         Body me=>party.TryGetValue(local,out var p)?p:null;
         float danger=>1+.46f*Mathf.Max(0,party.Count-1);
-        Body Spawn(int kind,V pos,int id=-1,string owner="")
+        Body Spawn(int kind,V pos,int id=-1,string owner="",int species=-1,int morph=0)
         {
             if(id<0)id=serial++;
             var t=Group("Body "+id,pos);
@@ -152,26 +156,19 @@ namespace Liminal
                 art.localScale=V.one*size;c.radius=size;
                 b.limit=Mathf.RoundToInt((kind==1?65:kind==2?280:1100)*danger*(city?1.55f:1));
                 rb.mass=size;
-                var color=kind==1?Red:kind==2?Gold:Mint;
-                Carve(art,O,new V(1.5f,1.8f,1.45f),Soot,1);
-                for(int s=-1;s<=1;s+=2){
-                    Stroke(art,U*.46f+R*s*.32f,U*1.3f+R*s*.91f,.24f,Bone,2);
-                    Stroke(art,U*.89f+R*s*.62f,U*1.48f+R*s*.52f,.14f,Bone,2);
-                    Carve(art,U*.18f+R*s*.26f+F*.59f,new V(.3f,.48f,.21f),Bone,1,true);
-                }
-                Gem(art,F*.88f,.41f,color);
-                int n=kind*2+2;
-                for(int i=0;i<n;i++){
-                    var a=i*360f/n;var dir=Quaternion.Euler(0,0,a);
-                    Shape(art,dir*U*.91f,new V(.34f,.78f,.45f),i%2==0?Rock:color).localRotation=dir;
-                }
-                if(kind>1)Hoop(art,-F*.22f,1.4f,color);
+                b.species=species>=0?species:kind==3?38:Habitat(region,kind+2,0);
+                b.morph=morph;
+                Mould(b);
             } else if(kind==4){
                 t.gameObject.AddComponent<BoxCollider>();rb.mass=2;
                 Shape(art,O,V.one,Rock);Shape(art,O,new V(1.05f,.24f,1.05f),Gold);
             } else {
                 var c=t.gameObject.AddComponent<SphereCollider>();c.radius=.27f;
-                Gem(art,O,.4f,Red);b.wait=5;b.enemyShot=true;
+                Gem(art,O,.45f,Red);Gem(art,O,.26f,Light);
+                var tail=t.gameObject.AddComponent<TrailRenderer>();
+                tail.sharedMaterial=Paint("EF6135",true);tail.time=.25f;tail.minVertexDistance=.09f;
+                tail.startWidth=.23f;tail.endWidth=.005f;tail.numCapVertices=3;
+                b.wait=5;b.enemyShot=true;
             }
             b.hp=b.limit;
             return b;
@@ -183,9 +180,9 @@ namespace Liminal
             if(district){
                 V site=Centre(region);
                 for(int i=0;i<3;i++){
-                    Spawn(1,site+Node(i)+U*3-F*2);
+                    Denizen(site+Node(i)+U*3-F*2,i);
                     Spawn(4,site+Node(i)+R*2+U*2);
-                    if(city)Spawn(1,site+Node(i)+U*3+F*3);
+                    if(city)Denizen(site+Node(i)+U*3+F*3,i+3);
                 }
                 if(!quest.hunted) Spawn(2,site+Den+U*3).mode=region%4;
                 Spawn(4,site+R*2+U);

@@ -161,7 +161,9 @@ namespace Liminal
                 V q=eye.WorldToScreenPoint(b.pos+U*(b.kind==3?4:b.kind==2?2.45f:1.55f));
                 if(q.z<.3f||q.z>35)continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
+                if(b.kind==1&&q.z<19)Text(x-110,y-27,220,24,guide.species[b.species].name,15,b.windup>0?Gold:Pale,true,true);
                 if(b.kind==2||b.kind==3||b.human)Text(x-170,y-28,340,26,b.human?Who(b.owner):b.kind==3?"THE KEEPER OF SEVEN":b.guard?ruins.sites[Math.Max(0,Area(b.pos))].warden:book.tales[Math.Max(0,Area(b.pos))].hunt,16,Pale,true,true);
+                if(b.windup>0)Bar(x-46,y+8,92,b.windup/.62f,Gold);
                 Bar(x-46,y,92,b.hp/(float)b.limit,b.human?Mint:Red);
             }
             Fill(24,22,445,83,Deep,.89f);
@@ -213,9 +215,10 @@ namespace Liminal
             float x=cx-510,y=cy-322;
             Fill(x-38,y-24,1096,692,Deep,.975f);
             Fill(x,y+74,1018,1,Rock);
-            string title=panel=="pack"?"Camp & provisions":panel=="map"?"The tide chart":panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
+            string title=panel=="guide"?"The field guide":panel=="pack"?"Camp & provisions":panel=="map"?"The tide chart":panel=="talk"&&district?tale.npc:panel=="tree"?"The weight of your choices":panel=="intro"?"A bell beneath the sky":panel=="read"?"A witness in stone":panel=="ending"?fate.name:panel=="decision"?"Beyond this point":panel=="kill"?"A life, once":panel=="help"?"Field manual":panel=="waiting"?"Joining the expedition":panel=="journal"?"Field journal":"Campaign";
             Text(x,y,940,57,title,37,Pale,true);
             if(Button(x+947,y+6,72,"ESC",false,39)){if(panel=="waiting")Home();else panel="";return;}
+            if(panel=="guide"){Catalogue(x,y);return;}
             if(panel=="pack"){Pack(x,y);return;}
             if(panel=="map"){Chart(x,y);return;}
             if(panel=="tree"){TreeView(x,y);return;}
@@ -236,7 +239,7 @@ namespace Liminal
                 return;
             }
             if(panel=="intro"||panel=="help"){
-                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"B opens camp. M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. T restores a bridge. Climb the lantern stair southwest of the archive.",21,Light);
+                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"K opens the field guide. B opens camp. M opens your chart. H recalls you to the hearth. Swim to cross channels. Z digs soil and X raises earth outside settlements. Find three shrines in any order. T restores a bridge. Climb the lantern stair southwest of the archive.",21,Light);
                 string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Blade       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";

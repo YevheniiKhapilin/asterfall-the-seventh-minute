@@ -4,6 +4,7 @@ Properties {
  _Glow("Luminous ink",Float)=0
  _Pen("Pen width",Float)=1
  _Gust("Sway",Float)=0
+ _Etch("Carapace",Float)=0
  _Hide("Obstruction",Float)=0
 }
 SubShader {
@@ -13,11 +14,11 @@ SubShader {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
  CBUFFER_START(UnityPerMaterial)
  float4 _Color;
- float _Glow, _Pen, _Gust, _Hide;
+ float _Glow, _Pen, _Gust, _Hide, _Etch;
  CBUFFER_END
  float _SkyLight;
  struct Input { float4 vertex:POSITION; float3 normal:NORMAL; };
- struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; float fog:TEXCOORD2;};
+ struct Out {float4 pos:SV_POSITION; float3 local:TEXCOORD3;float3 p:TEXCOORD0; half3 n:TEXCOORD1; float fog:TEXCOORD2;};
  float hash(float2 u){float3 p=frac(u.xyx*.1031);p+=dot(p,p.yzx+33.33);return frac((p.x+p.y)*p.z);}
  float valueNoise(float2 p){
    float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);
@@ -27,7 +28,7 @@ SubShader {
     Out o;
     float3 p=TransformObjectToWorld(i.vertex.xyz);
     p.x+=_Gust*(.52+i.vertex.y)*sin(p.x*.44+p.z*.29+_Time.y*1.52);
-    o.p=p;o.pos=TransformWorldToHClip(p);o.n=TransformObjectToWorldNormal(i.normal);
+    o.local=i.vertex.xyz;o.p=p;o.pos=TransformWorldToHClip(p);o.n=TransformObjectToWorldNormal(i.normal);
     o.fog=ComputeFogFactor(o.pos.z);
     return o;
  }
@@ -61,6 +62,13 @@ SubShader {
     col*=lerp(float3(.51,.45,.69),float3(1,.967,.875),saturate(_SkyLight));
     col*=.52+.48*smoothstep(.05,.21,rim);
     col=lerp(col,_Color.rgb*1.14,_Glow);
+    if(_Etch>0){
+        float band=i.local.y*7+sin(abs(i.local.x)*13+_Etch)*.34+sin(i.local.z*9)*.3;
+        float stripes=abs(frac(band)-.5);
+        float edge=max(.012,fwidth(band)*.5);
+        col*=.59+.41*smoothstep(.04-edge,.09+edge,stripes);
+        col+=float3(.24,.12,.02)*(1-smoothstep(.02,.07+edge,abs(stripes-.14)));
+    }
     col=MixFog(col,i.fog)+(grit-.5)*.064;
     return half4(col,1);
  }

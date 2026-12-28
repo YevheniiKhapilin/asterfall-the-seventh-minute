@@ -5,6 +5,7 @@ editor="${UNITY_EDITOR:-$HOME/Applications/Unity/6000.3.31f1/Unity.app/Contents/
 mkdir -p Logs
 python3 Tools/chronicle.py --check
 python3 Tools/ruins.py --check
+python3 Tools/bestiary.py --check
 if [ "$#" = 0 ]; then set -- Mac Windows Linux; fi
 for platform in "$@"; do
   case "$platform" in

@@ -33,6 +33,7 @@ namespace Liminal
             Application.targetFrameRate=90;
             QualitySettings.shadowDistance=66;QualitySettings.shadows=ShadowQuality.All;
             QualitySettings.antiAliasing=4;
+            guide=JsonUtility.FromJson<Bestiary>(Resources.Load<TextAsset>("Bestiary").text);
             designs=JsonUtility.FromJson<Armory>(Resources.Load<TextAsset>("Armory").text);
             ruins=JsonUtility.FromJson<Ruins>(Resources.Load<TextAsset>("Ruins").text);
             recipes=JsonUtility.FromJson<Workshop>(Resources.Load<TextAsset>("Recipes").text);
@@ -101,7 +102,7 @@ namespace Liminal
                     game=probe?new Campaign():saves.Load(SaveFile);
                 }catch(Exception e){error=e.Message;return;}
             }
-            if(!guest&&!probe)Roster();
+            if(!guest&&!probe){Roster();habitatRoll=GuidSeed()%360;}
             playing=true;panel="";clock=game.time;local=0;party.Clear();
             Scene(game.location,true);
             if(!guest && game.journal.Count==0 && game.Anchors(0)==0)panel="intro";
@@ -251,6 +252,7 @@ namespace Liminal
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
             if(!Court&&Input.GetKeyDown(KeyCode.B)){panel=panel=="pack"?"":"pack";return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
+            if(Input.GetKeyDown(KeyCode.K)){panel=panel=="guide"?"":"guide";return;}
             if(Input.GetKeyDown(KeyCode.J)){panel=panel=="journal"?"":"journal";return;}
             if(panel!=""){
                 if(!guest)me.input=new Order{aim=eye.transform.forward};
@@ -302,7 +304,7 @@ namespace Liminal
                 if(b.removed)continue;
                 if(b.human)b.weapon=Stats(b).weapon;
                 b.render?.Animate(b,(first||panel=="talk")&&me==b);
-                if(b.foe){b.art.localRotation=Quaternion.Euler(0,0,Time.time*(b.kind==3?24:67));}
+                if(b.foe)Flutter(b);
             }
             LookAlive();
             if(!Conversation())Follow();

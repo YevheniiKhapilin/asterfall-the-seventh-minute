@@ -183,6 +183,20 @@ namespace Liminal
                 Scene(j);
                 Test(points.Count(m=>m.area==j&&m.action=="rune")==3&&points.Count(m=>m.area==j&&m.action=="relic")==1,"intact district "+j);
             }
+            Scene(-1);
+            var variants=new System.Collections.Generic.HashSet<string>();
+            for(int i=0;i<60;i++){
+                for(int m=0;m<3;m++){
+                    var foeTest=Spawn(1,U*3+F*6,species:i,morph:m);
+                    Flutter(foeTest);variants.Add(guide.species[i].attacks);
+                    if(m==0){
+                        Volley(foeTest,me,me.pos-foeTest.pos);
+                        Volley(foeTest,me,me.pos-foeTest.pos);
+                    }
+                    Vanish(foeTest);bodies.Remove(foeTest.id);Destroy(foeTest.rb.gameObject);
+                }
+            }
+            Test(variants.Count==60,"60 distinct attack pairings and 180 rig instantiations");
             Debug.Log("AUDIT COMPLETE "+checks+" checks "+failures+" failed");
             Application.Quit(failures==0?0:3);
         }
