@@ -114,7 +114,7 @@ namespace Liminal
             bool wing=family==0||family==3||family==7;
             float stage=b.kind==3?(b.hp>b.limit*.66f?0:b.hp>b.limit*.33f?1:2):0;
             float wave=Mathf.Sin(Time.time*(wing?11:4)+b.id);
-            float charge=b.windup>0?1-b.windup/(b.kind==1?.46f:.62f):0;
+            float charge=b.toll!=null?Mathf.Clamp01(1-(b.toll.end-clock)/b.toll.duration):b.windup>0?1-b.windup/(b.kind==1?.46f:.62f):0;
             b.flare=Mathf.Lerp(b.flare,charge,1-Mathf.Exp(-Time.deltaTime*23));
             float release=Mathf.Clamp01(b.attack/.32f);
             float flinch=Mathf.Clamp01(b.reaction/.22f);

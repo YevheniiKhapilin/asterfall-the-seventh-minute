@@ -53,6 +53,7 @@ namespace Liminal
                     rb.AddForce((b.gravity-fields.fallback)*.22f,ForceMode.Acceleration);
                     if(b.wait<0)Vanish(b);
                 }
+                else if(b.toll!=null)TickToll(b);
                 else if(b.foe && b.stun<=0)Think(b,dt);
                 else if(b.stun<=0)rb.AddForce(b.gravity,ForceMode.Acceleration);
                 if(b.stun>0)rb.AddForce(b.force,ForceMode.Acceleration);
@@ -152,13 +153,14 @@ namespace Liminal
             }
             if(!awake){b.windup=0;return;}
             if(b.wait>0)return;
+            if(b.windup==0&&BeginToll(b,target))return;
             if(b.windup==0){b.windup=b.kind==1?.46f:.62f;return;}
             b.windup=Mathf.Max(0,b.windup-dt);
             if(b.windup>0)return;
             b.attack=.32f;
             b.wait=(b.kind==3&&b.hp<b.limit/2?.9f:b.kind==1?2.4f:1.55f)*(city&&game.age==1&&game.ending!=3?.64f:1)*(game.ending==3?1.7f:1);
             if(b.kind==1){Volley(b,target,delta);return;}
-            if(b.kind>=2)Counter(b,target,delta);
+            if(b.kind>=2&&!b.guard)Counter(b,target,delta);
             if(d<3.35f){Damage(target,21,b.pos,Harm.Crush);target.rb.AddForce(delta.normalized*6,ForceMode.VelocityChange);}
             else {
                 Shoot(b,delta,0);

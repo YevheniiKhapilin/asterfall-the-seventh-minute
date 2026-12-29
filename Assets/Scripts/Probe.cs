@@ -332,6 +332,7 @@ namespace Liminal
             if(args.Contains("-aster-bench")){yield return Benchmark();yield break;}
             if(!args.Contains("-aster-probe"))yield break;
             probe=true;
+            if(args.Contains("-toll-test")){TestTolls();Application.Quit();yield break;}
             if(args.Contains("-audit-run")){yield return AuditRun();yield break;}
             if(args.Contains("-clock-test")){yield return LongClock();yield break;}
             if(args.Contains("-quest-test")){yield return RuntimeCheck();yield break;}
@@ -415,6 +416,14 @@ namespace Liminal
             me.input.aim=F;Act(me,13,0);yield return Capture("gravity");
             me.rb.position=Centre(0)+switchback[switchback.Length-1]+U*1.3f;zoomGoal=zoom=12;pitch=24;
             yield return Capture("vault");
+            var watch=TestScales();
+            me.rb.position=Centre(0)+FloorAt(0,Depths.Room.Warden)-F*4+U;
+            me.rb.linearVelocity=O;pitch=34;heading=F;zoomGoal=zoom=7;
+            expires=0;BeginToll(watch,me);
+            yield return Capture("toll");
+            if(watch.toll!=null)watch.toll.end=clock+.94f;
+            yield return Capture("return");
+            game=new Campaign();Scene(0);me.rb.position=Centre(0)+switchback[switchback.Length-1]+U*1.3f;
             OpenBook(0);yield return Capture("pack");
             Stats(me).wood=9;Stats(me).ore=4;
             OpenBook(1,1);yield return Capture("weapons");OpenBook(2,2);yield return Capture("construction");panel="";

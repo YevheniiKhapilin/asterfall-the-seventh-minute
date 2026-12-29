@@ -362,6 +362,7 @@ namespace Liminal
                 if(b.human)b.weapon=Stats(b).weapon;
                 b.render?.Animate(b,(first||closeView||panel=="talk")&&me==b);
                 if(b.foe)Flutter(b);
+                if(b.guard)ShowToll(b);
                 if(b.kind==5)SpinDart(b);
             }
             Hands();ShowPin();

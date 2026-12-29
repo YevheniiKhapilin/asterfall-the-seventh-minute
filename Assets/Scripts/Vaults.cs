@@ -145,6 +145,7 @@ namespace Liminal
         void Evidence(){
             var plan=plans[region];if(plan==null)return;
             var c=quest;
+            if(c.balanced){VaultWarning();return;}
             Fill(cx-365,80,730,76,Deep,.9f);
             Text(cx-357,81,714,35,(c.evidence%2==1?plan.left:"Seek the witness tablet")+"     /     "+(c.evidence>=2?plan.right:"Seek the cargo ledger"),16,Mint,true,true);
             Text(cx-357,116,714,34,"Use 1, 2 and 3 once each.     "+plan.marks[0]+" "+VaultPlan.Dial(c.dials,0)+"     "+plan.marks[1]+" "+VaultPlan.Dial(c.dials,1)+"     "+plan.marks[2]+" "+VaultPlan.Dial(c.dials,2),16,Gold,true,true);

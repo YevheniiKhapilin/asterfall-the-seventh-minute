@@ -75,6 +75,7 @@ namespace Liminal
                 if(b==me)Flash("Aim at solid ground, a wall or a ceiling");
                 return;
             }
+            ReturnToll(b,hit);
             b.up=hit.normal.normalized;b.anchored=true;b.grounded=false;b.coyote=b.buffer=0;
             b.drift=.24f;b.reachTime=.45f;b.takeoff=.08f;
             Beam(b.pos+hit.normal*.2f,hit.point,Mint);Spark(hit.point+hit.normal*.12f,Mint,9);Tone(440);

@@ -30,6 +30,7 @@ namespace Liminal
     {
         public Campaign campaign;
         public Pose[] poses;
+        public Toll[] tolls;
         public int location;
         public float[] bridges;
         public float clock, echo;
@@ -206,6 +207,9 @@ namespace Liminal
                 b.anchored=p.anchored;b.reaction=p.reaction;b.reachTime=p.reachTime;b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
+            foreach(var body in bodies.Values)if(body.guard)body.toll=null;
+            if(s.tolls!=null)foreach(var t in s.tolls)
+                if(bodies.TryGetValue(t.caster,out var guard)&&guard.guard)guard.toll=t;
             if(me!=null&&rebuild){StreamGround(true);Survey();}
             if(s.campaign!=null){
                 CampModels();Refresh();
@@ -227,6 +231,7 @@ namespace Liminal
             if((int)(clock*15)%45==0)needsSync=true;
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
             var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
+                tolls=bodies.Values.Where(b=>b.live&&b.toll!=null).Select(b=>b.toll).ToArray(),
                 poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,
                     dry=Mathf.Max(b.dry,0),armorDelay=b.human?Mathf.Clamp(6-Time.time+b.hitAt,0,6):0,
                     spent=b.human?Stats(b).spent:0,broken=b.human?Stats(b).broken:0,swing=b.swing,recoil=b.recoil,hostile=b.enemyShot,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,

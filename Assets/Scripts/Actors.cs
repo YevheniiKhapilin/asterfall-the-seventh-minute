@@ -43,6 +43,10 @@ namespace Liminal
         public V up=V.up, checkpoint, force, nextPos;
         public float takeoff,coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
         public bool grounded,tired,guard,allyLift;
+        public Toll toll;
+        public TollDial dial;
+        public int peal;
+        public float nextToll;
         public float exposure;
         public bool human=>kind==0;
         public bool foe=>kind>0&&kind<4;
@@ -215,6 +219,7 @@ namespace Liminal
                 needsSync=true;
             }
             if(b.guard){
+                ClearToll(b);
                 game.chapters[b.home].warden=true;
                 game.Note(ruins.sites[b.home].warden+" • reliquary opened");
                 VaultDoors();Save();
