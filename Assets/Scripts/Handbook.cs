@@ -38,6 +38,18 @@ namespace Liminal
             if(Court||i<0||i>=parts.Length||!Stats(me).Knows(Traveller.Timber))return;
             part=i;panel="";building=true;ghostPart=-1;
         }
+        int CampSuggestion(){
+            if(pinned>=0&&pinned<recipes.recipes.Length)return pinned;
+            var t=Stats(me);
+            if(t.water<30&&t.bulbs>0)return 8;
+            if(t.water<30&&CampBlock(me,recipes.recipes[1],t)==null)return 1;
+            if(t.food<30&&t.cakes>0)return 11;
+            if(UnderRoof(me.pos)&&NearCamp(me.pos,"fire",6,out _))return 10;
+            if(NearCamp(me.pos,"fire",4,out _))return t.caps>0?9:7;
+            if(t.food<30&&t.fruit>0)return 2;
+            if(t.water<30)return 1;
+            return 0;
+        }
         void CampKeys(){
             int n=recipes.recipes.Length;
             if(Input.GetKeyDown(KeyCode.UpArrow))entry=(entry+n-1)%n;
@@ -84,7 +96,7 @@ namespace Liminal
                 var r=meal;
                 title=r.name;desc=r.description;action=r.name;
                 wood=r.wood;fruit=r.fruit;ore=r.ore;soil=r.soil;required=Needs(r);
-                note=$"Food {(int)t.food}     Water {(int)t.water}     Warmth {(int)t.heat}     Stamina {(int)t.stamina}";
+                note=$"Food {Mathf.CeilToInt(t.food)}     Water {Mathf.CeilToInt(t.water)}     Heat {Mathf.CeilToInt(t.heat)}     Stamina {Mathf.CeilToInt(t.stamina)}";
                 string blocked=CampBlock(me,r,t);
                 if(blocked!=null){note=blocked;ready=false;}
             }else if(frame){

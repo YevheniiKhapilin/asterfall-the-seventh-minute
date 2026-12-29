@@ -102,7 +102,10 @@ namespace Liminal
                 Check(pack.caps==1&&pack.food==54&&pack.heat==70,"campfire roasting");
                 Check(Site(4),"pitch a tent");
                 var tent=game.structures[1];V tentPos=new V(tent.x,tent.y,tent.z);
-                PlaceAt((pos+tentPos)*.5f+U);Cook(10);
+                Check(!UnderRoof(tentPos+U*4)&&!UnderRoof(tentPos+R*2.1f+U),"tent excludes the roof and the open air");
+                PlaceAt(V.MoveTowards(tentPos,pos,1.1f)+U);
+                Check(CampSuggestion()==10,"guide selects packing at a sheltered fire");
+                Cook(10);
                 Check(pack.cakes==2&&pack.caps==0&&pack.bulbs==0&&pack.wood==2&&pack.fruit==7,"sheltered packing exact costs");
                 Cook(10);
                 Check(pack.cakes==2,"cannot reuse spent ingredients");
@@ -131,6 +134,16 @@ namespace Liminal
                 PlaceAt(R*800+U);peer.rb.position=me.pos+F;
                 clock+=2;WildStep(.1f);
                 Check(wild.Count==0,"unloaded families leave without drops");
+                Check(TrialHouse(false),"build a modular shelter");
+                var roof=game.structures.Single(c=>c.id=="gable");
+                V inside=Position(roof)+U;
+                Check(UnderRoof(inside)&&!UnderRoof(inside+R*2.4f)&&!UnderRoof(inside-U*3),"gable only shelters its own storey");
+                var anchor=me.pos;me.rb.position=inside;
+                clock=Mathf.Repeat(V.Dot(inside,normalOfFront)+game.seed%131,spacing)/speedOfFront;
+                me.rb.linearVelocity=O;me.anchored=false;me.gravity=-U*23;me.stun=0;
+                WeatherForce(me);Physics.Simulate(.02f);
+                Check(Pressure(inside)>.99f&&me.rb.linearVelocity.magnitude<.01f,"constructed roof blocks an overhead storm");
+                me.rb.position=anchor;
                 Debug.Log("WILD CHECK COMPLETE");
             }finally{Physics.simulationMode=prior;Directory.Delete(root,true);}
         }
@@ -151,6 +164,18 @@ namespace Liminal
             }
             t.wood=8;t.fruit=2;t.caps=3;t.bulbs=2;OpenBook(0,10);
             yield return Capture("camp-guide");
+            game=new Campaign{seed=71407};clock=810;Scene(-1);panel="";first=false;
+            game.structures.Add(new Structure{id="fire",x=-9,z=29});
+            game.structures.Add(new Structure{id="shelter",x=-9,z=34});
+            CampModels();me.rb.position=R*(-11.6f)+F*26.9f+U*1.1f;
+            heading=(F+R*.46f).normalized;pitch=18;zoomGoal=zoom=5.6f;expires=0;
+            yield return new WaitForSecondsRealtime(.8f);
+            yield return Capture("campfire");
+            me.rb.position=R*(-9)+F*33+U;first=true;heading=-F;pitch=8;
+            var bag=Stats(me);bag.caps=3;bag.bulbs=2;bag.wood=8;bag.fruit=2;bag.food=23;
+            yield return Capture("sheltered");
+            OpenBook(0,CampSuggestion());
+            yield return Capture("kitchen");
             Debug.Log("WILD ART COMPLETE "+Screen.width+"x"+Screen.height);
         }
     }

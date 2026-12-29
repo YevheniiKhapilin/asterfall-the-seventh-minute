@@ -30,7 +30,7 @@ namespace Liminal
             if(Court){b.exposure=0;return;}
             var t=Stats(b);
             bool fire=NearCamp(b.pos,"fire",6,out _);
-            bool hut=NearCamp(b.pos,"shelter",4,out _)||NearCamp(b.pos,"gable",3.1f,out _);
+            bool hut=UnderRoof(b.pos);
             bool wet=b.pos.y<tide+1;
             float demand=b.input.fast&&b.drive>.5f&&b.grounded?1:0;
             t.stamina=Mathf.Clamp(t.stamina+(demand>0&&!b.tired?-10:(t.fed>0?19:14)*(t.water<20?.6f:1))*dt,0,100);
@@ -54,7 +54,7 @@ namespace Liminal
         void CampModels(){
             if(lastRevision!=game.buildRevision){
                 foreach(var old in camps)if(old){old.gameObject.SetActive(false);Destroy(old.gameObject);}
-                camps.Clear();lastRevision=game.buildRevision;
+                camps.Clear();fires.Clear();lastRevision=game.buildRevision;
             }
             while(camps.Count<game.structures.Count){
                 var c=game.structures[camps.Count];
@@ -65,8 +65,7 @@ namespace Liminal
                     t.gameObject.AddComponent<SitePiece>().slot=camps.Count-1;
                     Joinery(t,Array.IndexOf(parts,c.id),true);
                 }else if(c.id=="fire"){
-                    for(int i=0;i<8;i++)Carve(t,Quaternion.AngleAxis(i*45,U)*R*.7f+U*.16f,V.one*.49f,Rock,1);
-                    for(int i=-1;i<=1;i++)Carve(t,R*i*.21f+U*.61f,new V(.43f,1.15f,.45f),i==0?Gold:Red,3,true).Rotate(0,0,i*17);
+                    SetKettle(t);
                 }else if(c.id=="shelter"){
                     foreach(int sign in new[]{-1,1}){
                         for(int end=-1;end<=1;end+=2)Stroke(t,F*end*1.7f+R*sign*2,F*end*1.7f+U*3.6f,.25f,Bark);
@@ -84,7 +83,17 @@ namespace Liminal
                 }
             }
         }
-        bool UnderRoof(V at)=>NearCamp(at,"shelter",4,out _)||NearCamp(at,"gable",3.1f,out _);
+        bool UnderRoof(V at){
+            foreach(var c in game.structures){
+                if(c.id!="shelter"&&c.id!="gable")continue;
+                V d=at-Position(c);
+                if(d.y<.15f||d.y>2.86f||Mathf.Abs(d.z)>2.02f)continue;
+                // The tent narrows as it rises. Do not warm players outside the fabric,
+                // above the shingles, or on another storey directly below a roof.
+                if(Mathf.Abs(d.x)<=(c.id=="gable"?2.02f:2.08f-d.y*.56f))return true;
+            }
+            return false;
+        }
         static bool Ingredients(Traveller t,Formula r)=>t.caps>=r.caps&&t.bulbs>=r.bulbs&&t.cakes>=r.cakes;
         static bool Stocked(Traveller t,Formula r)=>t.wood>=r.wood&&t.fruit>=r.fruit&&t.ore>=r.ore&&t.soil>=r.soil&&Ingredients(t,r);
         string CampBlock(Body b,Formula r,Traveller t){
@@ -111,7 +120,7 @@ namespace Liminal
             switch(r.id){
                 case "forage":
                     var node=InReach(b);
-                    if(node)Gather(b,node.key);else Flash("Approach a pine, ore stone or windfall");
+                    if(node)Gather(b,node.key);else if(b==me)Flash("Approach a marked tree, stone, plant or windfall");
                     return;
                 case "water":
                     t.Eat(0,100,0);break;

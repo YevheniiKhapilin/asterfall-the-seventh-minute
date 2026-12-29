@@ -25,7 +25,7 @@ namespace Liminal
         void WeatherForce(Body b){
             if(b.human&&b.anchored||b.gravity.sqrMagnitude<.001f||b.stun>0)return;
             V flow=Gust(b.pos);
-            if(flow.sqrMagnitude<.001f)return;
+            if(flow.sqrMagnitude<.001f||b.human&&UnderRoof(b.pos))return;
             float factor=b.kind==3?.17f:b.kind==2?.55f:b.human&&b.grounded?.27f:b.kind==5?.66f:1;
             if(b.human)factor*=Stats(b).Drag;
             b.rb.AddForce(flow*factor,ForceMode.Acceleration);
@@ -82,7 +82,11 @@ namespace Liminal
         }
         void ShowPin(){
             if(!playing||me==null)return;
-            bool show=SurfaceHit(me,out var hit)&&panel==""&&!building&&(V.Dot(hit.normal,me.up)<.93f||me.anchored);
+            bool aimed=SurfaceHit(me,out var hit)&&panel==""&&!building;
+            bool show=aimed&&(V.Dot(hit.normal,me.up)<.93f||me.anchored);
+            if(aimed&&!show&&Aloft&&quest.balanced&&!quest.warden){
+                foreach(var b in bodies.Values)if(b.live&&AimedAtMark(me,b.toll,hit)){show=true;break;}
+            }
             if(!show){if(reticle)reticle.gameObject.SetActive(false);return;}
             if(!reticle){
                 reticle=Group("Fall target",O);
@@ -94,10 +98,10 @@ namespace Liminal
             }
             reticle.gameObject.SetActive(true);
             reticle.position=hit.point+hit.normal*.05f;
-            reticle.rotation=Quaternion.FromToRotation(F,hit.normal)*Quaternion.AngleAxis(clock*24,F);
+            reticle.rotation=Quaternion.FromToRotation(F,hit.normal)*Quaternion.AngleAxis(reducedMotion?0:clock*24,F);
         }
         void WeatherHud(){
-            if(me.anchored){
+            if(me.anchored&&!Input.GetKey(KeyCode.LeftAlt)){
                 V g=-me.up;
                 string dir=Mathf.Abs(g.y)>.82f?(g.y>0?"Ceiling":"Floor"):Mathf.Abs(g.x)>.82f?(g.x>0?"East wall":"West wall"):Mathf.Abs(g.z)>.82f?(g.z>0?"North wall":"South wall"):"Slope";
                 Fill(cx-145,h-73,290,31,Deep,.9f);

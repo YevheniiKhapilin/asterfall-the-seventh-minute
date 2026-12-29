@@ -22,7 +22,7 @@ try:
                 print(log.name,line)
             if line.startswith("PROBE meals"):
                 families.add(line.split(" animals / ")[-1])
-        if result or "0 animals /" in data or "Exception:" in data or not all(k in data for k in ("PROBE sync 4 /","PROBE dressed 4 /","PROBE meals 4 /","PROBE split 4 /","PROBE party 4 /")):
+        if result or "/ 0 animals /" in data or "Exception:" in data or not all(k in data for k in ("PROBE sync 4 /","PROBE dressed 4 /","PROBE meals 4 /","PROBE split 4 /","PROBE party 4 /")):
             raise SystemExit(f"Party failed. See {log.name}")
     if len(families)!=1:
         raise SystemExit("Peers disagree on foraging families")

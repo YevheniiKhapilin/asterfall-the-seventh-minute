@@ -69,6 +69,7 @@ namespace Liminal
             var up=b.up;
             var v=rb.linearVelocity;
             b.takeoff-=dt;
+            bool supported=b.grounded;
             RaycastHit ground=default;
             b.grounded=b.takeoff<=0&&Physics.SphereCast(b.pos,.34f,-up,out ground,.76f,~0,QueryTriggerInteraction.Ignore)&&V.Dot(ground.normal,up)>.46f;
             V horizontal=V.ProjectOnPlane(o.move,up).normalized;
@@ -94,8 +95,19 @@ namespace Liminal
             if(b.drift<=0&&b.stun<=0&&(b.gravity.sqrMagnitude>.001f||horizontal!=O)){
                 float sprint=o.fast&&!b.tired?10.3f+p.Bonus(7)*1.5f+(p.Wears(17)?2:0):6.4f;
                 if(o.glide && !b.grounded)sprint=(game.ending==1?16:10)+(p.Wears(8)?4:0)+(p.coat==1?2:0);
-                V flat=V.ProjectOnPlane(v,up);
-                rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
+                // Follow a walkable pitch through both lips of a ramp. Only a previously
+                // supported walker can stick to it. Falls and launch impulses keep their momentum.
+                float grade=V.Dot(ground.normal,up);
+                bool ramp=grade<.998f&&grade>.62f;
+                bool follow=supported&&b.grounded&&ground.rigidbody==null&&grade>.62f&&
+                    (ramp||b.incline)&&Mathf.Abs(V.Dot(v,up))<9;
+                b.incline=b.grounded&&ramp;
+                V plane=follow?ground.normal:up;
+                V wish=follow?V.ProjectOnPlane(horizontal,plane).normalized:horizontal;
+                V flat=V.ProjectOnPlane(v,plane);
+                V change=V.ClampMagnitude(wish*sprint-flat,(b.grounded?62:20)*dt);
+                if(follow)change-=plane*Mathf.Max(0,V.Dot(v,plane)+.45f);
+                rb.AddForce(change,ForceMode.VelocityChange);
             }
             if(o.glide && !b.grounded && b.takeoff<=0 && V.Dot(v,up)<-3)rb.AddForce(up*(-3-V.Dot(v,up)),ForceMode.VelocityChange);
             if(b.stun<=0){

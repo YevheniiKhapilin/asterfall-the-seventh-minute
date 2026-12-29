@@ -8,7 +8,9 @@ namespace Liminal
         Transform hand,grip,rifle;
         BowRig drawn;
         int wielded=-1;
-        float stride;
+        float stride,handWeight;
+        V previousHand;
+        bool trackingHand;
         void MakeGauntlet(Transform root){
             var wrist=Group("Seventh gauntlet",O,root);
             wrist.localRotation=Quaternion.Euler(0,0,23);
@@ -36,7 +38,7 @@ namespace Liminal
                 V p=cam.position;
                 show=(CameraStop(p,p+cam.forward*.49f)-p).sqrMagnitude>.47f*.47f;
             }
-            if(!show){if(hand)hand.gameObject.SetActive(false);return;}
+            if(!show){trackingHand=false;handWeight=0;if(hand)hand.gameObject.SetActive(false);return;}
             if(!hand||hand.parent!=stage){
                 hand=Group("First person",O);wielded=-1;rifle=null;grip=null;
                 MakeGauntlet(hand);
@@ -55,11 +57,18 @@ namespace Liminal
             if(n!=Rifle)drawn?.Draw(b.attack);
             bool book=Tome(n),bow=Bow(n),gun=n==Rifle||n==11;
             float size=book?.173f:n==3?.098f:bow?.121f:n==8?.143f:.135f;
-            float walking=b.grounded?b.drive:0;
-            stride=Mathf.Repeat(stride+Time.deltaTime*walking*(b.input.fast?13:9),Mathf.PI*2);
+            // Drive the gait with real ground displacement, including strafing on a wall.
+            V location=b.rb.transform.position;
+            float distance=V.ProjectOnPlane(location-previousHand,b.up).magnitude;
+            if(!trackingHand||!b.grounded||distance>1.8f)distance=0;
+            trackingHand=true;previousHand=location;
+            float pace=Time.deltaTime>0?Mathf.Clamp01(distance/Time.deltaTime*.31f):0;
+            handWeight=Mathf.Lerp(handWeight,pace,1-Mathf.Exp(-16*Time.deltaTime));
+            float walking=reducedMotion?0:handWeight;
+            stride=Mathf.Repeat(stride+distance*1.41f,Mathf.PI*2);
             float sway=Mathf.Sin(stride)*walking;
             float bob=Mathf.Cos(stride*2)*walking;
-            float flinch=Mathf.Clamp01(b.reaction/.22f);
+            float flinch=Mathf.Clamp01(b.reaction/.22f)*(reducedMotion?.22f:1);
             float casting=Mathf.Sin(Mathf.PI*Mathf.Clamp01(b.reachTime/.45f));
             var arc=Arc(n,b.attack,out float twist,out float extension);
             V start=new V(bow?.089f:book?.103f:.115f,book?-.116f:bow?-.063f:-.084f,.202f);
@@ -67,7 +76,7 @@ namespace Liminal
                 gun?new V(-8,-18,-6):n==8?new V(-15,-12,14):new V(n==3?-35:-47,-12,11);
             float action=b.attack>0?Mathf.Clamp01(b.attack/recovery[n]):0;
             float impulse=gun?Mathf.Pow(action,5):0;
-            start+=new V(sway*.005f+twist*.00058f,.002f*Mathf.Sin(Time.time*1.67f)+bob*.003f-flinch*.02f-casting*.041f,
+            start+=new V(sway*.005f+twist*.00058f,(reducedMotion?0:.002f*Mathf.Sin(Time.time*1.67f))+bob*.003f-flinch*.02f-casting*.041f,
                 extension*size-impulse*.021f);
             angles+=arc*(book?.25f:bow?.19f:gun?.22f:.59f)+new V(9*flinch,0,sway*2+9*flinch);
             // Preserve the silhouette at narrow aspect ratios without changing attack direction.

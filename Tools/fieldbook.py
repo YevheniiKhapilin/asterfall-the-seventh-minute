@@ -20,6 +20,11 @@ out=["# The brass dial","",
     "Open **B** for the public crafting and building guide. **N** goes directly to Construction. The party shares story events. Each traveller has separate equipment, material discoveries, mana and sockets.",
     "",
     "![Brass dial with a partly spent spellbook and armor](art/dial.png)","",
+    "## A sheltered supper","",
+    "Watch the uplands for pairs of wickhares nosing through red embercaps. Ink herons wade near blue tide bulbs. A startled animal will flee. Check the spot it left and use **E** at the glint. The patch can feed one traveller once. Hunt monsters for combat rewards.","",
+    "Bring ten timber, one fruit, a bulb and a cap. On dry ground outside town, face a clear spot about four metres ahead. Use **B → Camp** to light a fire, then pitch a tent five metres from it. Step inside, within six metres of the fire. A gabled roof also works. **Pack a pair of meals** gives you two tide cakes. Use **Up / Down**, **Enter** and **P** to select, make and pin a recipe.","",
+    "Each cake restores 44 food, 16 water and 20 heat. For three minutes, stamina returns faster and food lasts longer. Eating another refreshes that time. A raw bulb is useful on dry stretches. Roast a cap at the fire to warm up quickly.","",
+    "Hold **Alt** to inspect supplies. Check them before leaving on a long hunt. If food or water runs out, the dial gives 90 seconds of warning. Hunger damage stops at 20 vitality and pauses during a fight or under cover. Cold and enemy hits remain dangerous.","",
     "## Read the dial","",
     "Red measures vitality. Gold shows remaining plates and total capacity. Plates reduce incoming hits, then absorb the damage before it reaches your health. Plates repair at five points per second after six seconds without a hit. Watch the fine lines below the armor and mana displays for the delay before each starts recovering. Unarmored travellers start with empty plates. The violet dial measures gravitational stability. The three stones along its rim show occupied relic sockets.",
     "",
@@ -64,6 +69,7 @@ for a in arms:
         if a["relics"]:src+=" after recovering "+str(a["relics"])+(" vault relic" if a["relics"]==1 else " vault relics")
     out.append(f'| {a["name"]} | {a["tier"]} | {a["level"]} | {a["damage"]} | {a["mana"]} | {src} |')
 out+=["","## Vaults and storm belfries","",
+      "A vault warden remembers your three weights and repeats them in order. Watch for Lift, Crosswind and Undertow. Step clear of the clock mark or aim at the marked floor. During the final violet second, press **G** to return the toll and stagger the warden. Press **R** to release your gravity lock.","",
     "Each district contains one seven-room vault, one optional storm belfry and a separate hunt. The sixteen vaults share a graph. Their room positions, answers, deductions and presentation vary. Belfries are smaller puzzles, with an ordinary stair and a temporary storm route. Their location and bell order come from the campaign seed. Wrong notes reset the sequence. A solved chest grants six timber and four ore once per traveller.",
     "","![A wall landing and the next note](art/sideways.png)","",
     "| District | Hunt | Vault | Warden | Relic |","|---|---|---|---|---|"]

@@ -11,7 +11,7 @@ namespace Liminal
         Mesh Cut(int model)
         {
             if(profiles.TryGetValue(model,out Mesh cached))return cached;
-            int n=model==3?5:model==6||model==7?12:model==8?4:8;
+            int n=model==3||model==9?5:model==6||model==7?12:model==8?4:8;
             float[] rings;
             switch(model){
                 case 0:rings=new[]{0f,-.5f,.5f,-.05f,.28f,.22f,0f,.5f};break;

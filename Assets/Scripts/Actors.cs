@@ -42,7 +42,7 @@ namespace Liminal
         public V pos=>rb.position;
         public V up=V.up, checkpoint, force, nextPos;
         public float takeoff,coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
-        public bool grounded,tired,guard,allyLift;
+        public bool grounded,tired,guard,allyLift,incline;
         public Toll toll;
         public TollDial dial;
         public int peal;

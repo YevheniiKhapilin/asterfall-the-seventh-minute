@@ -72,12 +72,12 @@ namespace Liminal
             }
             if(me!=null&&t.InRoom(me.pos)){Spark(t.mark+U*.35f,Gold,20);Tone(157);}
         }
+        bool AimedAtMark(Body player,Toll t,RaycastHit hit)=>t!=null&&clock<t.end&&hit.normal.y>=.94f&&
+            t.InRoom(player.pos)&&t.Covers(hit.point)&&Mathf.Abs(hit.point.y-t.room.y)<=.16f;
         void ReturnToll(Body player,RaycastHit hit){
-            if(hit.normal.y<.94f)return;
             foreach(var b in bodies.Values){
                 var t=b.toll;
-                if(t==null||!b.live||clock>=t.end||!t.InRoom(player.pos)||!t.Covers(hit.point)||
-                    Mathf.Abs(hit.point.y-t.room.y)>.16f)continue;
+                if(!b.live||!AimedAtMark(player,t,hit))continue;
                 if(t.end-clock>returnWindow){
                     if(player==me)Flash("Wait for violet, then pin the marked floor again");
                     return;
@@ -136,19 +136,28 @@ namespace Liminal
         }
         void VaultWarning(){
             if(quest.warden)return;
-            Toll t=null;
-            foreach(var b in bodies.Values)if(b.live&&b.toll!=null&&b.toll.site==region){t=b.toll;break;}
+            Body warden=null;
+            foreach(var b in bodies.Values)if(b.live&&b.guard&&b.home==region){warden=b;break;}
+            if(warden==null)return;
+            Fill(24,93,416,13,Deep,.9f);
+            Bar(39,93,386,warden.hp/(float)warden.limit,"DE554D");
+            float x=cx-175;
+            var t=warden.toll;
             if(t==null){
-                Text(cx-320,101,640,34,"The warden repeats your weights. Dodge the mark or pin it when it turns violet.",16,Light,true,true);
+                Fill(x,22,352,56,Deep,.92f);
+                Text(x+6,25,340,49,warden.stun>0?"Staggered    /    Strike now":"The warden repeats your weights.\nDodge or pin the violet floor mark.",16,Light,true,true);
                 return;
             }
             float remaining=Mathf.Max(0,t.end-clock);
             bool ready=remaining<=returnWindow;
             string col=ready?Mint:Gold;
-            Fill(cx-242,100,484,69,Deep,.94f);
-            Text(cx-233,102,466,30,peals[t.weight]+"    /    "+remaining.ToString("0.0")+" s    /    "+(t.Covers(me.pos)?"Inside mark":"Clear"),18,col,true,true);
-            Text(cx-232,129,464,31,ready?"G    Pin the marked floor now to return the toll":"Step out or aim at the marked floor. Wait for violet.",16,Pale,true,true);
-            Bar(cx-229,158,458,Mathf.Clamp01(remaining/t.duration),col);
+            bool onTarget=SurfaceHit(me,out var hit)&&AimedAtMark(me,t,hit);
+            string hint=onTarget?(ready?"G    Return the toll now":"On target    /    Wait for violet"):
+                ready?"Aim at the mark and press G":"Step out or aim at the marked floor";
+            Fill(x,22,352,71,Deep,.94f);
+            Text(x+6,23,340,29,peals[t.weight]+"    /    "+remaining.ToString("0.0")+" s    /    "+(t.Covers(me.pos)?"Inside mark":"Clear"),18,col,true,true);
+            Text(x+6,48,340,30,hint,16,Pale,true,true);
+            Bar(x+13,81,326,Mathf.Clamp01(remaining/t.duration),col);
         }
     }
 }

@@ -169,7 +169,7 @@ namespace Liminal
             }
             WeatherHud();
             foreach(var b in bodies.Values){
-                if(!b.live||b==me||(!b.foe&&!b.human))continue;
+                if(!b.live||b==me||(!b.foe&&!b.human)||b.guard&&b.home==region&&Aloft)continue;
                 V q=eye.WorldToScreenPoint(b.pos+b.up*(b.kind==3?4:b.kind==2?2.45f:1.55f));
                 if(q.z<.3f||q.z>35||Blocked(me,b))continue;
                 float x=q.x/uiScale,y=h-q.y/uiScale;
@@ -210,10 +210,18 @@ namespace Liminal
             }
             string prompt=near!=null?Prompt(near):closeSupply?"E    "+harvestNames[closeSupply.kind]+
                 (closeSupply.kind>=2?"":"     "+closeSupply.blows+" / "+blows[closeSupply.kind]):null;
-            if(prompt==null&&!Aloft&&!Court&&me.combat<=0)prompt=FieldHint(p);
+            bool hint=prompt==null;
+            if(hint&&!detail&&!me.anchored&&!Aloft&&!Court&&me.combat<=0){
+                bool covered=UnderRoof(me.pos);
+                if(covered&&NearCamp(me.pos,"fire",6,out _))prompt="Sheltered fire    /    B    Camp kitchen";
+                else if(covered)prompt="Sheltered    /    Rest to conserve food";
+                else if(NearCamp(me.pos,"fire",4,out _))prompt="B    Cook   /   Pitch a tent nearby to pack meals";
+                else prompt=FieldHint(p);
+            }
             if(prompt!=null&&(!bell||BellSurface(me,region)<0||quest.bells==3)){
-                Fill(cx-194,cy+81,388,37,Deep,.9f);
-                Text(cx-191,cy+81,382,37,prompt,17,Gold,true,true);
+                float top=hint?h-79:cy+81;
+                Fill(cx-194,top,388,37,Deep,.9f);
+                Text(cx-191,top,382,37,prompt,17,Gold,true,true);
             }
             if(Time.unscaledTime<expires&&message!=Place){
                 Fill(cx-287,h-165,574,56,Deep,.88f);
@@ -299,6 +307,11 @@ namespace Liminal
                 sens=GUI.HorizontalSlider(new Rect(x+550,y+220,416,30),sens,.45f,5);
                 Text(x+550,y+275,360,40,"Sound",19);
                 AudioListener.volume=GUI.HorizontalSlider(new Rect(x+550,y+326,416,30),AudioListener.volume,0,1);
+                if(Button(x+550,y+384,416,"Reduced motion     /     "+(reducedMotion?"On":"Off"),reducedMotion)){
+                    reducedMotion=!reducedMotion;
+                    PlayerPrefs.SetInt("reducedMotion",reducedMotion?1:0);
+                }
+                Text(x+552,y+439,416,64,"Slower gravity turns, steady aiming marks and less hand movement.",17,Dim);
                 PlayerPrefs.SetFloat("volume",AudioListener.volume);PlayerPrefs.SetFloat("sens",sens);
                 return;
             }

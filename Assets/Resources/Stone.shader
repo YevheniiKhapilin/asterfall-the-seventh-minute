@@ -18,6 +18,7 @@ SubShader {
  float _Glow, _Pen, _Gust, _Hide, _Etch, _Grain;
  CBUFFER_END
  float _SkyLight;
+ float4 _CampLight;
  struct Input { float4 vertex:POSITION; float3 normal:NORMAL; };
  struct Out {float4 pos:SV_POSITION; float3 local:TEXCOORD3;float3 p:TEXCOORD0; half3 n:TEXCOORD1; float fog:TEXCOORD2;};
  float hash(float2 u){float3 p=frac(u.xyx*.1031);p+=dot(p,p.yzx+33.33);return frac((p.x+p.y)*p.z);}
@@ -87,6 +88,17 @@ SubShader {
         col*=.59+.41*smoothstep(.04-edge,.09+edge,stripes);
         col+=float3(.24,.12,.02)*(1-smoothstep(.02,.07+edge,abs(stripes-.14)));
     }
+    // One warm pool for the nearest fire. Keep the contours and crosshatching intact.
+    #if defined(ASTER_FIRE)
+    if(_Glow<.5){
+        float3 ray=_CampLight.xyz-i.p;
+        float d2=dot(ray,ray);
+        float pool=saturate(1-d2*.032);
+        float facing=saturate(dot(ray,n)*rsqrt(.04+d2));
+        float warmth=pool*pool*_CampLight.w*(.14+.86*facing);
+        col+=warmth*(.11+col)*float3(1.48,.57,.12)*(1-.32*hatch);
+    }
+    #endif
     col=MixFog(col,i.fog)+(grit-.5)*.064;
     return half4(col,1);
  }
@@ -105,6 +117,7 @@ SubShader {
   HLSLPROGRAM
   #pragma vertex Main
   #pragma fragment Ink
+  #pragma multi_compile _ ASTER_FIRE
   #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
   #pragma multi_compile_fog
   ENDHLSL

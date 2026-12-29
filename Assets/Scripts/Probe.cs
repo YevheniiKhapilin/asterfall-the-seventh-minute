@@ -9,6 +9,7 @@ namespace Liminal
     {
         bool probe;
 #if ASTER_QA || UNITY_EDITOR
+        bool capturingFrames;
         Vector3 scriptMove;
         string folder;
         IEnumerator Capture(string label)
@@ -341,6 +342,8 @@ namespace Liminal
             folder=Path.Combine(Application.temporaryCachePath,"AsterfallTest");
             Directory.CreateDirectory(folder);
             Debug.Log("PROBE DIR "+folder);
+            capturingFrames=args.Contains("-frame-test")||args.Contains("-wild-art");
+            if(args.Contains("-frame-test")){yield return FrameRoute();Application.Quit();yield break;}
             if(args.Contains("-wild-art")){yield return WildArt();Application.Quit();yield break;}
             if(args.Contains("-crewHost")||args.Contains("-crewGuest")){
                 Connect(args.Contains("-crewGuest"),true);

@@ -10,6 +10,7 @@ namespace Liminal
     // One static mesh per tile and pigment. Local coordinates keep the hatch pattern stable.
     public partial class Game
     {
+        const int CopseLayer=30;
         readonly Dictionary<string,List<CombineInstance>> strokes=new Dictionary<string,List<CombineInstance>>();
         void Copse(MeshFilter tile,Vector2Int key,NativeArray<float3> places)
         {
@@ -92,15 +93,15 @@ namespace Liminal
                         for(int i=0;i<3;i++){
                             V dir=Quaternion.AngleAxis(j*56+i*120,U)*F;
                             V foot=root+dir*.24f,top=foot+U*(.56f-.11f*i)+dir*.09f;
-                            Part(foot-U*.17f,top,.122f,Bone,6);
+                            Part(foot-U*.17f,top,.122f,Bone,9);
                             if(shore){
                                 Part(foot,top+U*.35f+dir*.24f,.22f,Moss,8);
-                                Part(top-U*.25f,top+U*.21f,.31f,"69CBC4",1);
+                                Part(top-U*.25f,top+U*.21f,.31f,"69CBC4",3);
                                 Part(top+U*.1f,top+U*.29f,.139f,Bone,3);
                             }else{
-                                Part(top-U*.07f,top+U*.04f,.46f,Bone,1);
+                                Part(top-U*.07f,top+U*.04f,.46f,Bone,9);
                                 Part(top,top+U*.25f,.53f,Red,3);
-                                Part(top+U*.126f+dir*.1f,top+U*.2f+dir*.1f,.087f,Gold,1);
+                                Part(top+U*.126f+dir*.1f,top+U*.2f+dir*.1f,.087f,Gold,8);
                             }
                         }
                         var plant=Group(shore?"Tide bulb":"Embercap",root+U*.35f,tile.transform);
@@ -173,7 +174,7 @@ namespace Liminal
         void BindBrush(Transform parent){
             foreach(var pair in strokes){
                 if(pair.Value.Count==0)continue;
-                var tr=Group("Ink woodland",O,parent);
+                var tr=Group("Ink woodland",O,parent);tr.gameObject.layer=CopseLayer;
                 var mesh=new Mesh{name="Copse"};
                 if(pair.Value.Count>320)mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.CombineMeshes(pair.Value.ToArray());

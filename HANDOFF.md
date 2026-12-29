@@ -2,6 +2,12 @@
 
 The public [playtest-1 release](https://github.com/YevheniiKhapilin/asterfall-the-seventh-minute/releases/tag/playtest-1) points to a7654f3. The distribution contains the original code license, art and story reservations, and dependency notices. Keep future releases on separate tags.
 
+## Local development on playtest/warden-tolls
+
+Continue from the local branch tip. The weight-driven warden encounter is preserved at `8b30561`. The first integrated wildlife, food and movement checkpoint is `072ee19`. Later changes refine stairs, camera, shelter and cooking. See [the local verification notes](Docs/LivingWorld.md) for reproduction steps and limitations. The public tag and distribution remain unchanged.
+
+Use the same build for every party member. The world still uses v3 saves, but the live snapshot now carries wildlife, combat, home site and survival values. Keep the existing source keys, the first eight recipe indices and the lower four discovery bits stable. Wildlife uses a separate transient dictionary. Never add decorative animals to enemy or reward lists. Keep actual save slots out of the test harness.
+
 ## Armor and first-person playtest
 
 The host validates coat purchases. Keep the serialized coat indices stable, including zero for travelling clothes. Aiming, contact and payment use the same attack clock. The three bowstrings and two camera views share its timing. Check [the equipment plan](Docs/EquipmentPlan.md) and [recent regressions](Docs/StormQA.md) before changing fall protection or alert timing. Full armor sets, durability, human balance tests and the longer campaign remain in the register.

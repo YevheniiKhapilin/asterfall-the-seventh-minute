@@ -1,5 +1,9 @@
 # Asterfall playtest progress
 
+## Local survival and movement pass
+
+The trail from the hearth now supports tracking animals to plants, gathering, building a sheltered kitchen and taking meals on the road. The guide suggests a relevant recipe and supports keyboard use. Wardens replay weight puzzles through gravity attacks. New regressions exercise jump buffering, low steps on built stairs, shared harvesting, survival and the cooking loop. See [the verification record](Docs/LivingWorld.md). The duration goal remains 50 hours before the guardian and 20 afterward. The current content does not establish that duration.
+
 ## Coats and weapon handling
 
 The first-person gauntlet, gear search, comparisons, armor choices and directional landing rules are playable. The latest full Mac suite passed 288 audit checks, 87 campaign checks and 7 clock checks. Four local processes verified a purchase and relic placement per player before moving apart. See [the fieldbook](Docs/Fieldbook.md) for recipes and [the test log](Docs/checks.txt) for individual checks.

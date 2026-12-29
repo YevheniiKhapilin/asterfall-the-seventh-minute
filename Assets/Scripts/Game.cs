@@ -15,7 +15,7 @@ namespace Liminal
         Camera eye;
         AudioSource audioOut;
         Material sky;
-        bool playing,guest,first,announce,online,busy,needsSync;
+        bool playing,guest,first,reducedMotion,announce,online,busy,needsSync;
         string panel="home",message="",code="",invite="",error="";
         int local,slot=1,selected,pending=99,choice,dialog;
         float expires,sens=2.2f,pitch=12,elapsed;
@@ -45,9 +45,14 @@ namespace Liminal
             eye=Camera.main;
             if(!eye){eye=new GameObject("Main Camera").AddComponent<Camera>();eye.tag="MainCamera";eye.gameObject.AddComponent<AudioListener>();}
             eye.nearClipPlane=.055f;eye.farClipPlane=310;
+            // Keep terrain and architecture visible. Woodland beyond this distance is lost in fog.
+            var distances=eye.layerCullDistances;
+            distances[CopseLayer]=135;
+            eye.layerCullDistances=distances;
             eye.fieldOfView=70;
             audioOut=eye.gameObject.AddComponent<AudioSource>();Air();
             AudioListener.volume=PlayerPrefs.GetFloat("volume",.55f);
+            reducedMotion=PlayerPrefs.GetInt("reducedMotion",0)!=0;
             sens=PlayerPrefs.GetFloat("sens",2.2f);
             sky=new Material(Resources.Load<Shader>("Sky"));RenderSettings.skybox=sky;
             var sun=new GameObject("Evening").AddComponent<Light>();
@@ -59,7 +64,7 @@ namespace Liminal
         void Scene(int where,bool resume=false)
         {
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
-            DropPreview();ClearWildlife();ClearReach();camps.Clear();
+            DropPreview();ClearWildlife();ClearReach();camps.Clear();fires.Clear();embers=null;EnableCampLight(false);
             if(stage){
                 foreach(var f in stage.GetComponentsInChildren<MeshFilter>(true))
                     if(f.sharedMesh&&f.sharedMesh.name=="Copse")Destroy(f.sharedMesh);
@@ -253,6 +258,10 @@ namespace Liminal
         }
         bool unfocused;
         void OnApplicationFocus(bool focus){
+#if ASTER_QA || UNITY_EDITOR
+            // A window manager can move focus during scripted capture. Keep fixed updates alive.
+            if(capturingFrames)return;
+#endif
             if(!playing||me==null)return;
             unfocused=!focus;
             if(focus)return;
@@ -301,7 +310,7 @@ namespace Liminal
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
             if(panel=="pack"&&typingKit)return;
             if(panel=="pack"&&page==0)CampKeys();
-            if(Input.GetKeyDown(KeyCode.B)){if(panel=="pack")panel="";else OpenBook(0);return;}
+            if(Input.GetKeyDown(KeyCode.B)){if(panel=="pack")panel="";else OpenBook(0,CampSuggestion());return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
             if(Input.GetKeyDown(KeyCode.K)){panel=panel=="guide"?"":"guide";return;}
             if(Input.GetKeyDown(KeyCode.J)){panel=panel=="journal"?"":"journal";return;}
@@ -309,7 +318,7 @@ namespace Liminal
                 if(!guest)me.input=new Order{aim=eye.transform.forward};
                 return;
             }
-            V nextUp=RotateView(axis,me.up,heading,4.6f*Time.deltaTime);
+            V nextUp=RotateView(axis,me.up,heading,(reducedMotion?3.2f:4.6f)*Time.deltaTime);
             heading=Quaternion.FromToRotation(axis,nextUp)*heading;
             axis=nextUp;
             heading=Quaternion.AngleAxis(Input.GetAxisRaw("Mouse X")*sens,axis)*heading;
@@ -366,7 +375,7 @@ namespace Liminal
                 if(b.guard)ShowToll(b);
                 if(b.kind==5)SpinDart(b);
             }
-            Hands();ShowPin();DrawWildlife();
+            Hands();ShowPin();DrawWildlife();CampLight();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
 #endif

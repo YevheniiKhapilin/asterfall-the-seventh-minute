@@ -33,10 +33,18 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Skiff or craftable glider | Not started | Existing glide is innate |
 | Seeded editable terrain, 48 m tiles, Jobs/Burst, dig, fill, tunnels and protected areas | In progress | Editable surface, soil, deep ore and protection. Layered geology and compaction unfinished. |
 | Streaming states, LODs, impostors, Addressables, budgets, precision tests before floating origin | In progress | Tile loading and unloading around each host player. Other optimizations outstanding. |
-| Health, stamina, hunger, thirst, warmth, stability, weather, tides, storms, day/night | In progress | Basic meters and cycle. Balance, recovery and multiplayer parity need testing. |
-| Drift sickness, injuries and cures, spoilage, fishing, death packs, beds | Not started | Respawn and basic food only |
-| Harvest, farming, cooking and shelter | In progress | Patch gathering, fruit, stew, garden, campfire and rain tent. Physical chopping, regrowth and resource variety outstanding. |
+| Health, stamina, hunger, thirst, warmth, stability, weather, tides, storms, day/night | In progress | One food meter, weather and sprint costs, 90 s grace and sheltered rest. Verified recovery and four local clients. Human pacing and network soak remain. |
+| Drift sickness, injuries and cures, spoilage, fishing, death packs, beds | Not started | Respawn and cooked meals exist. No sleep system. |
+| Harvest, farming, cooking and shelter | In progress | Trees, stone, windfalls, gardens, embercaps, bulbs, stews, roasting and tide cakes. Tents and gables block walking storms. Resource regrowth and more cooking still open. |
 | Full construction, support, collapse, refunds, preview, storage, stations, pylons and traps | In progress | Seven modular pieces, load transfer, span limits, previews, salvage, separate cottages and camp utilities work. Storage, pylons, traps and more stations outstanding. |
+
+## Wildlife and movement polish
+
+| Agreement | Status | Evidence or gap |
+|---|---|---|
+| Wildlife with distinct silhouettes, activity by habitat, time and storms, host authority and no duplicate loot | In progress | Wickhare pairs and ink herons forage, rest, startle and respond to fields. Two species on the surface only. |
+| Gravity-relative traversal, camera readability, buffered landing and slope contact | In progress | Controlled floor, wall, ceiling and built stairs checks. More natural terrain, crowded fights and assistive settings need human testing. |
+| Crafting by discovery with clear food and shelter feedback | In progress | Camp has inventory totals, reasons for unavailable recipes, pinning and a suggested action. Controller and localization still open. |
 
 ## Combat, quests and presentation
 
@@ -45,7 +53,7 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Weapon crafting, story and NPC rewards, bows, books and relics | Done | Fourteen primary weapons, bonus rifle, nineteen relics, source hints and twelve mastery levels. See Docs/Fieldbook.md. |
 | Armor weight, resistances, damage types, durability, weapon progression, skills | In progress | Three craftable coats, relic plates, five combat and exposure damage types, speed and gravity dependent landings, gust resistance and stability costs. Other slots, durability, repair crafting and full balance remain. |
 | Roughly 60 regional enemies with alternate looks, behavior, telegraphed attacks and habitat-based random spawns | In progress | 60 field entries from 10 anatomical families and six attack castes, three morphs each. 180 rig instantiations and first two volleys for all entries. Manual balance and individual identity pending. |
-| District hunts and dungeon wardens with individual arenas and optional minibosses | In progress | Sixteen hunts and shared wardens. Individual encounter design incomplete. |
+| District hunts and dungeon wardens with individual arenas and optional minibosses | In progress | Sixteen hunts and shared wardens. Wardens replay the weights as timed floor attacks. Individual encounters still need work. |
 | Five additional great bosses, distinct arenas, phases, mechanics, weak points and checkpoints | Not started | Main guardian is separate |
 | Challenging original quests based on deduction and exploration, optional hints and resets | In progress | Weight puzzles, archive clues and chests. More mechanics and bespoke quests needed. |
 | Seeded graph dungeons, themes, surface entrances, secrets, keys and rewards | In progress | Sixteen seven-room vaults, four arena trims and sixteen optional seeded belfries. Runtime floor, gate, reward and warden checks. Distinct layouts, richer themes and manual navigation still needed. |
@@ -54,9 +62,9 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Detailed enemy and boss textures, spell trails, effects, hit-stop, previews and sound feedback | In progress | Carved family rigs and etched shells, wing and halo motion, beams, rings and particle trails. Full effects outstanding. |
 | Journal, choice tree, bestiary, inventory, crafting, recipe pinning, build menu, map, tutorial, co-op lobby | In progress | B opens crafting, material shortfalls, gear search and comparisons. N opens construction. K lists creatures. Further inventory and onboarding work pending. |
 | Readable typography and no unwanted AI branding | In progress | Spectral and Alegreya Sans installed with licenses. No marker text found in game source. Check all release assets. |
-| Controller, full rebinding, localization, subtitles, reduced motion and color accessibility | Not started | Keyboard and mouse |
-| Graphics, display, FOV, view distance, motion, audio, difficulty and input settings | In progress | Volume, sensitivity, save slots and camera zoom only |
-| Original soundtrack, spatial audio, footsteps, district ambience and dynamic music | In progress | Wind and effect tones only |
+| Controller, full rebinding, localization, subtitles, reduced motion and color accessibility | In progress | Keyboard and mouse, reduced motion switch and camp keyboard navigation. Remaining input, vision and language options still open. |
+| Graphics, display, FOV, view distance, motion, audio, difficulty and input settings | In progress | Volume, sensitivity, save slots, reduced motion and camera zoom. |
+| Original soundtrack, spatial audio, footsteps, district ambience and dynamic music | In progress | Wind, attack and feedback sounds, seeded wickhare thumps and ink heron calls. Music and a positional mix still open. |
 
 ## Equipment and traversal checkpoint
 
