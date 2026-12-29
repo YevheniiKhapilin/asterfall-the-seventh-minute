@@ -328,7 +328,12 @@ namespace Liminal
             me.rb.position=U*9;me.rb.linearVelocity=-U*85;
             for(int i=0;i<22;i++)yield return new WaitForFixedUpdate();
             Test(me.pos.y>.8f&&me.grounded,"85 m/s landing on seam");
-            Test(Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Medium")&&Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Bold")&&Resources.Load<Font>("Type/spectral-Spectral-SemiBold"),"font assets");
+            Typography();
+            Test(regular&&strong&&display,"font assets");
+            foreach(string role in new[]{"Body","Label","Heading"}){
+                var familyFace=Resources.Load<TMPro.TMP_FontAsset>("Type/"+role);
+                Test(familyFace&&familyFace.material.shader&&familyFace.HasCharacters("Ward 0123456789 / • · ° — ’ + 10% Ж Ї Є Ґ",out uint[] gaps,true,true),"dynamic font and glyph coverage "+role);
+            }
             Test(Resources.Load<Shader>("Stone")&&Resources.Load<Shader>("Sky")&&Resources.Load<Shader>("Sea"),"material resources present");
             panel="pause";yield return null;yield return null;
             Test(AudioListener.pause||!breeze.isPlaying,"offline pause suspends sound");

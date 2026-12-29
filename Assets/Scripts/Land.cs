@@ -37,7 +37,7 @@ namespace Liminal
     public partial class Game : MonoBehaviour
     {
         static readonly V U=V.up,R=V.right,F=V.forward,O=V.zero;
-        const string Gold="E5AA44",Ink="29212A",Light="E8D5A6",Mint="BA8CE2",Red="AB493A",Rock="75634F";
+        const string Gold="E5AA44",Ink="29212A",Light="E8D5A6",Mint="C49CEE",Red="AB493A",Rock="75634F";
         Transform stage;
         readonly List<Point> points=new List<Point>();
         readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();

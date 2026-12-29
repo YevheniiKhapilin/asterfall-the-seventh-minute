@@ -21,6 +21,7 @@ for info in sorted((root/"Library"/"PackageCache").glob("*/package.json")):
 
 for notice in (root/"Assets/Resources/Type").glob("*-OFL.txt"):
     shutil.copyfile(notice,licenses/notice.name)
+shutil.copyfile(root/"Assets/Resources/Type/UGUI-Notice.txt",licenses/"UGUI-Notice.txt")
 
 # Ship the illustrated controls and fieldbook offline, without development-only links.
 manuals={
@@ -57,7 +58,7 @@ for system,exe in (("macOS","Asterfall.app"),("Windows","Asterfall.exe"),("Linux
     subprocess.run(["zip","-q","-y","-r",str(archive),*files],cwd=base,check=True)
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
-        assert {"Notices/spectral-OFL.txt","Notices/alegreyasans-OFL.txt","LICENSE","ASSETS.md"}.issubset(z.namelist())
+        assert {"Notices/spectral-OFL.txt","Notices/alegreyasans-OFL.txt","Notices/alegreya-OFL.txt","Notices/source-sans-3-OFL.txt","LICENSE","ASSETS.md"}.issubset(z.namelist())
         assert all(z.read(path.as_posix())==(root/path).read_bytes() for path in pages)
         assert all(z.read(name)==body.encode() for name,body in manuals.items())
         print(archive.name,len(z.namelist()),"entries checked",len(pages),"illustrations")

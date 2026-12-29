@@ -8,16 +8,16 @@ namespace Liminal
 {
     public partial class Game
     {
-        const string Deep="211B1B",Pale="F8E3B6",Dim="CDBE9D",Blue="443630";
+        const string Deep="1F191B",Pale="FFF0CD",Dim="DDD0B5",Blue="3F3330";
         float w,h,cx,cy,uiScale;
         Vector2 scroll,diary;
         int journalTab;
         GUIStyle style;
         Font display,regular,strong;
         void Typography(){
-            regular=Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Medium");
-            strong=Resources.Load<Font>("Type/alegreyasans-AlegreyaSans-Bold");
-            display=Resources.Load<Font>("Type/spectral-Spectral-SemiBold");
+            regular=Resources.Load<Font>("Type/SourceSans3-Regular");
+            strong=Resources.Load<Font>("Type/SourceSans3-Semibold");
+            display=Resources.Load<Font>("Type/Alegreya-Bold");
         }
         void Fill(float x,float y,float width,float height,string hex,float alpha=1)
         {
@@ -27,7 +27,7 @@ namespace Liminal
         }
         void Text(float x,float y,float width,float height,string value,int size=18,string color=Pale,bool bold=false,bool center=false)
         {
-            style.font=bold&&size>=21?display:bold?strong:regular;style.fontSize=size<20?size+1:size;style.normal.textColor=Dye(color);
+            style.font=bold&&size>=24?display:bold?strong:regular;style.fontSize=size<17?size+1:size;style.normal.textColor=Dye(color);
             style.fontStyle=FontStyle.Normal;
             style.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
             GUI.Label(new Rect(x,y,width,height),value,style);
@@ -71,7 +71,7 @@ namespace Liminal
                 for(int j=1;j<=3;j++)if(Button(x+(j-1)*119,y+271,110,"0"+j,slot==j,36)){slot=j;error="";}
                 if(Button(x,y+325,348,File.Exists(SaveFile)?"Continue offline":"Begin offline",true)){Play();return;}
                 if(Button(x,y+380,348,string.IsNullOrEmpty(Application.cloudProjectId)?"Host private LAN party":"Host private campaign"))Connect(false);
-                var field=new GUIStyle(GUI.skin.textField){fontSize=19,alignment=TextAnchor.MiddleCenter};
+                var field=new GUIStyle(GUI.skin.textField){font=regular,fontSize=19,alignment=TextAnchor.MiddleCenter};
                 code=GUI.TextField(new Rect(x,y+437,170,44),code,40,field);
                 if(code==""&&GUI.GetNameOfFocusedControl()=="")Text(x+3,y+437,164,44,"Invite code",16,Dim,false,true);
                 if(Button(x+180,y+437,168,"Join party")&&code.Trim().Length>0)Connect(true);
@@ -215,7 +215,10 @@ namespace Liminal
                 bool covered=UnderRoof(me.pos);
                 if(covered&&NearCamp(me.pos,"fire",6,out _))prompt="Sheltered fire    /    B    Camp kitchen";
                 else if(covered)prompt="Sheltered    /    Rest to conserve food";
-                else if(NearCamp(me.pos,"fire",4,out _))prompt="B    Cook   /   Pitch a tent nearby to pack meals";
+                else if(NearCamp(me.pos,"fire",4,out var stove)){
+                    bool home=NearCamp(Position(stove),"shelter",8,out _)||NearCamp(Position(stove),"gable",8,out _);
+                    prompt=home?"B    Cook   /   Step inside to pack meals":"B    Cook   /   Pitch a tent nearby to pack meals";
+                }
                 else prompt=FieldHint(p);
             }
             if(prompt!=null&&(!bell||BellSurface(me,region)<0||quest.bells==3)){
