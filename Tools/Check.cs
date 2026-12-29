@@ -7,6 +7,33 @@ class Check
     static int checks;
     static void Expect(bool condition){ checks++; if(!condition) throw new Exception("Campaign assertion "+checks); }
     static void Main(){
+        // Same route at different update rates, plus extremes of a full first expedition.
+        Traveller Hike(int hz,int minutes,bool sprint,bool storm,bool resting=false){
+            var t=new Traveller();
+            for(int i=0;i<hz*minutes*60;i++)t.Metabolize(1f/hz,sprint,storm,resting);
+            return t;
+        }
+        var slow=Hike(30,20,false,false);
+        Expect(slow.food>42&&slow.food<44&&slow.water>35&&slow.water<38);
+        foreach(int hz in new[]{50,60,90,120,144}){
+            var fast=Hike(hz,20,false,false);
+            Expect(Math.Abs(fast.food-slow.food)<.7f&&Math.Abs(fast.water-slow.water)<.7f);
+        }
+        var gale=Hike(50,20,true,true);
+        Expect(gale.food>5&&gale.food<9&&gale.water>10&&gale.empty==0);
+        Expect(Hike(50,30,false,true,true).food>50);
+        Expect(Hike(50,30,true,true).empty==Traveller.Grace);
+        var meal=new Traveller{fed=180};
+        meal.Metabolize(210,false,false,false);
+        Expect(meal.fed==0&&Math.Abs(meal.food-(100-93f/21))<.001f);
+        meal.food=meal.water=0;meal.empty=90;meal.Eat(44,0,0);
+        Expect(meal.empty==90&&meal.water==0);
+        meal.Eat(80,16,20);Expect(meal.food==100&&meal.empty==0&&meal.water==16);
+        var bad=new Campaign();var stock=bad.Player("Walker");
+        stock.caps=-1;Expect(!bad.Valid());stock.caps=0;
+        stock.fed=float.NaN;Expect(!bad.Valid());stock.fed=0;
+        stock.empty=91;Expect(!bad.Valid());stock.empty=0;
+        Expect(bad.Valid());
         var span=new Campaign();
         void Add(string id,int x,int y,int support)=>span.structures.Add(new Structure{id=id,x=x,y=y,support=support,turn=1});
         Add("plinth",0,0,0);Add("partition",0,0,1);Add("board",0,3,2);

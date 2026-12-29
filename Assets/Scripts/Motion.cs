@@ -21,6 +21,7 @@ namespace Liminal
         void Simulate(float dt)
         {
             AdvanceClock(dt);
+            WildStep(dt);
             for(int i=eddies.Count-1;i>=0;i--){
                 if(clock<eddies[i].end)continue;
                 fields.fields.Remove(eddies[i].field);eddies.RemoveAt(i);
@@ -83,11 +84,12 @@ namespace Liminal
                 // The ground sweep anticipates contact. Keep launch protection until the descent has stopped.
                 if(b.stun<=0&&Mathf.Abs(V.Dot(v,up))<1)b.allyLift=false;
                 b.coyote=.1f;
-                if(b.buffer>0){b.buffer=0;Jump(b,p);}
+                // A sweep can see the floor before impact. Let PhysX resolve the fall first.
+                if(b.buffer>0&&CanLaunch(b))Jump(b,p);
             }else b.coyote-=dt;
             b.buffer-=dt;
             if(b.grounded && V.Dot(up,U)>.98f && ground.collider.GetComponentInParent<CollisionRelay>()==null && Mathf.Abs(v.y)<.8f){
-                if(Physics.Raycast(b.pos+horizontal*.85f,-U,1.35f))b.checkpoint=b.pos+U*.16f;
+                if(Physics.Raycast(b.pos+horizontal*.85f,-U,1.35f,~0,QueryTriggerInteraction.Ignore))b.checkpoint=b.pos+U*.16f;
             }
             if(b.drift<=0&&b.stun<=0&&(b.gravity.sqrMagnitude>.001f||horizontal!=O)){
                 float sprint=o.fast&&!b.tired?10.3f+p.Bonus(7)*1.5f+(p.Wears(17)?2:0):6.4f;
@@ -95,7 +97,7 @@ namespace Liminal
                 V flat=V.ProjectOnPlane(v,up);
                 rb.AddForce(V.ClampMagnitude(horizontal*sprint-flat,(b.grounded?62:20)*dt),ForceMode.VelocityChange);
             }
-            if(o.glide && !b.grounded && V.Dot(v,up)<-3)rb.AddForce(up*(-3-V.Dot(v,up)),ForceMode.VelocityChange);
+            if(o.glide && !b.grounded && b.takeoff<=0 && V.Dot(v,up)<-3)rb.AddForce(up*(-3-V.Dot(v,up)),ForceMode.VelocityChange);
             if(b.stun<=0){
                 rb.AddForce(b.gravity,ForceMode.Acceleration);
                 if(!Court&&b.pos.y<tide+.96f){
@@ -152,6 +154,7 @@ namespace Liminal
                 b.rb.MoveRotation(Quaternion.RotateTowards(b.rb.rotation,aim,(b.kind==3?175:390)*dt));
             }
             if(!awake){b.windup=0;return;}
+            target.combat=12;
             if(b.wait>0)return;
             if(b.windup==0&&BeginToll(b,target))return;
             if(b.windup==0){b.windup=b.kind==1?.46f:.62f;return;}
@@ -181,14 +184,16 @@ namespace Liminal
         bool Aim(Body b,float range,out RaycastHit hit,float radius=.18f)
         {
             V from=b.pos+b.up*.52f;
-            foreach(var h in Physics.SphereCastAll(from,radius,b.input.aim,range).OrderBy(h=>h.distance)){
+            foreach(var h in Physics.SphereCastAll(from,radius,b.input.aim,range,~0,QueryTriggerInteraction.Ignore).OrderBy(h=>h.distance)){
                 if(h.rigidbody==b.rb)continue;
                 hit=h;return true;
             }
             hit=default;return false;
         }
+        static bool CanLaunch(Body b)=>b.stun<=0&&V.Dot(b.rb.linearVelocity,b.up)>=-3;
         void Jump(Body b,Traveller p){
-            b.rb.AddForce(b.up*(10.8f+p.Bonus(2)+(p.Wears(10)?2:0)+(game.ending==0?2:0)),ForceMode.VelocityChange);
+            float descending=Mathf.Min(0,V.Dot(b.rb.linearVelocity,b.up));
+            b.rb.AddForce(b.up*(10.8f-descending+p.Bonus(2)+(p.Wears(10)?2:0)+(game.ending==0?2:0)),ForceMode.VelocityChange);
             b.grounded=false;b.coyote=b.buffer=0;b.takeoff=.13f;b.drift=.13f;
         }
         void Act(Body b,int key,int option)
@@ -211,10 +216,13 @@ namespace Liminal
             float power=p.Power*(game.ending==6?1.32f:1);
             if(key==9){Shift(b);return;}
             if(key==1){
-                if(b.grounded||b.coyote>0){Jump(b,p);return;}
+                if(b.grounded||b.coyote>0){
+                    if(CanLaunch(b))Jump(b,p);else b.buffer=.12f;
+                    return;
+                }
                 b.buffer=.12f;
                 V flat=V.ProjectOnPlane(dir,b.up).normalized;
-                if(V.Dot(b.rb.linearVelocity,b.up)<2&&Physics.Raycast(b.pos,flat,1.1f)&&!Physics.Raycast(b.pos+b.up,flat,1.1f)){
+                if(V.Dot(b.rb.linearVelocity,b.up)<2&&Physics.Raycast(b.pos,flat,1.1f,~0,QueryTriggerInteraction.Ignore)&&!Physics.Raycast(b.pos+b.up,flat,1.1f,~0,QueryTriggerInteraction.Ignore)){
                     b.rb.linearVelocity=b.up*8+flat*4;b.drift=.28f;b.buffer=0;
                 }
             }

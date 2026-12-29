@@ -7,6 +7,10 @@
     {"id":"shelter","name":"Pitch a rain tent","wood":6,"description":"Six timber • shelter from storms and collect fresh water."},
     {"id":"garden","name":"Sow a garden","soil":1,"fruit":1,"description":"One soil and one fruit • first crop after two minutes."},
     {"id":"crop","name":"Pick the crop","description":"Collect five fruit at a mature garden. Regrows in two minutes."},
-    {"id":"stew","name":"Cook spiced stew","wood":1,"fruit":2,"description":"One timber and two fruit by a fire • food, heat and 38 health."}
+    {"id":"stew","name":"Cook spiced stew","wood":1,"fruit":2,"description":"One timber and two fruit by a fire • food, heat and 38 health."},
+    {"id":"bulb","name":"Eat a tide bulb","bulbs":1,"description":"Crack a blue bulb for 12 food and 28 water. Ink herons feed along the same low shores."},
+    {"id":"roast","name":"Roast embercaps","caps":1,"description":"At a fire, toast a cluster for 32 food and 45 warmth. The wickhares know where the red caps grow."},
+    {"id":"parcel","name":"Pack a pair of meals","caps":1,"bulbs":1,"fruit":1,"wood":1,"description":"Cook by a fire within reach of your tent or roof. Wrap two tide cakes in leaves for the road."},
+    {"id":"cake","name":"Eat a tide cake","cakes":1,"description":"Restore 44 food, 16 water and 20 warmth. For three minutes, food lasts longer and stamina returns faster. The effect refreshes."}
   ]
 }

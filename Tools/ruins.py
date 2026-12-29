@@ -28,11 +28,11 @@ for key in ('id','name','relic','warden'):
 assert all(len(set(s['marks']))==3 for s in sites)
 root=Path(__file__).resolve().parents[1]/'Assets/Resources'
 items=json.loads((root/'Recipes.json').read_text())['recipes']
-assert [r['id'] for r in items]==['forage','water','eat','fire','shelter','garden','crop','stew']
-assert all(r.get(k,0)>=0 for r in items for k in ('wood','ore','fruit','soil'))
+assert [r['id'] for r in items]==['forage','water','eat','fire','shelter','garden','crop','stew','bulb','roast','parcel','cake']
+assert all(r.get(k,0)>=0 for r in items for k in ('wood','ore','fruit','soil','caps','bulbs','cakes'))
 out=root/'Ruins.json'
 data=json.dumps(dict(sites=sites),ensure_ascii=False,indent=2)+'\n'
 if '--check' in sys.argv:
     if data!=out.read_text():sys.exit('Regenerate Ruins.json with python3 Tools/ruins.py')
 else:out.write_text(data)
-print('16 relics, 16 vaults, 8 camp actions')
+print('16 relics, 16 vaults, 12 camp actions')

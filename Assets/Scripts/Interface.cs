@@ -147,11 +147,13 @@ namespace Liminal
             }
             Fill(cx-5,cy,11,1,Pale);Fill(cx,cy-5,1,11,Pale);
             Dial(p);
-            if(!Court&&(detail||Mathf.Min(p.food,p.water,p.heat)<24)){
-                Fill(24,h-180,294,32,Deep,.89f);
-                Text(37,h-180,272,32,$"Food {(int)p.food}    Water {(int)p.water}    Heat {(int)p.heat}",16,Gold,true);
+            bool supplies=!Court&&(detail||p.fed>0||Mathf.Min(p.food,p.water,p.heat)<30);
+            if(supplies)ProvisionHud(p);
+            if(pinned>=0&&!building){
+                float y=h-(supplies?322:234);
+                Fill(24,y,376,80,Deep,.91f);
+                Text(36,y+2,352,76,recipes.recipes[pinned].description,16,Gold,true);
             }
-            if(pinned>=0&&!building)Text(32,h-251,258,64,recipes.recipes[pinned].description,15,Gold,true);
             if(building){WorkshopHud();return;}
             if(bell)BellStatus();
             else{
@@ -207,7 +209,8 @@ namespace Liminal
                 }
             }
             string prompt=near!=null?Prompt(near):closeSupply?"E    "+harvestNames[closeSupply.kind]+
-                (closeSupply.kind==2?"":"     "+closeSupply.blows+" / "+blows[closeSupply.kind]):null;
+                (closeSupply.kind>=2?"":"     "+closeSupply.blows+" / "+blows[closeSupply.kind]):null;
+            if(prompt==null&&!Aloft&&!Court&&me.combat<=0)prompt=FieldHint(p);
             if(prompt!=null&&(!bell||BellSurface(me,region)<0||quest.bells==3)){
                 Fill(cx-194,cy+81,388,37,Deep,.9f);
                 Text(cx-191,cy+81,382,37,prompt,17,Gold,true,true);
@@ -218,6 +221,36 @@ namespace Liminal
             }
         }
 
+        void ProvisionHud(Traveller t){
+            float y=h-234;
+            Fill(24,y,376,79,Deep,.94f);
+            void Gauge(int i,string name,float value,string pigment){
+                float x=38+119*i;
+                if(value<30)pigment="FF987F";
+                Text(x,y+3,111,25,name+"   "+Mathf.CeilToInt(value),16,pigment,true);
+                Bar(x,y+30,103,value*.01f,pigment);
+            }
+            Gauge(0,"Food",t.food,"EFC075");Gauge(1,"Water",t.water,"81CFCB");Gauge(2,"Heat",t.heat,"E89168");
+            string tip=t.empty>0?(me.combat>0?"Hunger paused during combat":UnderRoof(me.pos)?"Sheltered   •   Safe from hunger":
+                t.empty<Traveller.Grace?"Eat or drink in "+Mathf.CeilToInt(Traveller.Grace-t.empty)+" s   •   B   Camp":"Find shelter   •   B   Eat or refill"):
+                t.heat<25?"Seek fire or shelter to warm up":t.water<30?"B   Refill at a tent, the tide or the hearth":
+                t.food<30?"B   Camp   /   Eat fruit or a cooked meal":t.fed>0?"Well fed    •    "+Mathf.CeilToInt(t.fed)+" s    /    Faster recovery":"B   Camp    /    Food and water";
+            Text(38,y+40,355,35,tip,16,Pale,true);
+        }
+        string FieldHint(Traveller t){
+            float best=15*15;
+            string hint=null;
+            foreach(var a in wild.Values){
+                if(t.Knows(a.bird?Traveller.Bulbs:Traveller.Caps)||!meadows.ContainsKey((a.id&~1)/2))continue;
+                V q=a.p+U*(a.bird?1:.5f);
+                float d=(me.pos-q).sqrMagnitude;
+                if(d>best||V.Dot((q-eye.transform.position).normalized,eye.transform.forward)<.88f||
+                    Physics.Linecast(me.pos,q,~0,QueryTriggerInteraction.Ignore))continue;
+                hint=a.bird?"Ink herons feed near blue tide bulbs":"Wickhares lead you to red embercaps";
+                best=d;
+            }
+            return hint;
+        }
         string Prompt(Point m){
             if(m.action=="plot")return "E    /    "+BuildingLabel(m.area,m.index);
             if(m.action!="seal"&&m.action!="hub")return "E    /    "+m.label;

@@ -12,8 +12,8 @@ namespace Liminal
     }
     public partial class Game
     {
-        static readonly string[] harvestNames={"Chop pine","Break ore stone","Collect windfall"};
-        static readonly int[] blows={3,2,1};
+        static readonly string[] harvestNames={"Chop pine","Break ore stone","Collect windfall","Pick embercaps","Lift tide bulbs"};
+        static readonly int[] blows={3,2,1,1,1};
         static int SourceId(Vector2Int tile,int slot)=>-1-((tile.x+128)*256+tile.y+128)*128-slot;
         readonly Collider[] gathering=new Collider[64];
         Transform gleam;
@@ -21,6 +21,7 @@ namespace Liminal
         void Source(Collider hull,Vector2Int tile,int slot,V p,int kind){
             var n=hull.gameObject.AddComponent<Supply>();
             n.kind=kind;n.hull=hull;n.key=SourceId(tile,slot);n.foot=p;n.tile=tile;
+            if(kind>=3)meadows[n.key]=n;
         }
         // A short, unobstructed reach. The host repeats this test for every strike.
         Supply InReach(Body b){
@@ -59,7 +60,7 @@ namespace Liminal
             var find=InReach(b);
             if(!find||find.key!=id||game.harvested.Contains(id))return;
             int k=find.kind;
-            if(k!=2){
+            if(k<2){
                 BeginStroke(b,Stats(b).weapon,(find.foot-b.pos).normalized,1);
                 b.pendingHit=false;
             }else{b.reachTime=.45f;b.wait=.28f;}
@@ -70,7 +71,9 @@ namespace Liminal
             string label;
             if(k==0){stock.wood+=5;label="+5 timber";}
             else if(k==1){stock.ore+=3;label="+3 ore";}
-            else{stock.wood+=3;stock.fruit+=2;label="+3 timber   +2 fruit";}
+            else if(k==2){stock.wood+=3;stock.fruit+=2;label="+3 timber   +2 fruit";}
+            else if(k==3){stock.caps+=2;label="+2 embercaps    •    B   Camp   /   Roast at a fire";}
+            else{stock.bulbs+=2;label="+2 tide bulbs    •    B   Camp   /   Eat for water";}
             game.harvested.Add(id);
             if(k<2)Scatter(find.foot,k);
             LandTile(find.tile);

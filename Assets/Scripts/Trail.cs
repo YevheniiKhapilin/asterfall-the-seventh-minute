@@ -8,7 +8,7 @@ namespace Liminal
     [Serializable] public class Formula
     {
         public string id,name,description;
-        public int wood,fruit,ore,soil;
+        public int wood,fruit,ore,soil,caps,bulbs,cakes;
     }
     [Serializable] public class Workshop {public Formula[] recipes;}
     public partial class Game
@@ -26,22 +26,28 @@ namespace Liminal
             return false;
         }
         void Climate(Body b,float dt,bool sheltered){
-            if(Court)return;
+            b.combat=Mathf.Max(0,b.combat-dt);
+            if(Court){b.exposure=0;return;}
             var t=Stats(b);
             bool fire=NearCamp(b.pos,"fire",6,out _);
             bool hut=NearCamp(b.pos,"shelter",4,out _)||NearCamp(b.pos,"gable",3.1f,out _);
             bool wet=b.pos.y<tide+1;
             float demand=b.input.fast&&b.drive>.5f&&b.grounded?1:0;
-            t.stamina=Mathf.Clamp(t.stamina+(demand>0&&!b.tired?-10:14*(t.water<20?.5f:1))*dt,0,100);
+            t.stamina=Mathf.Clamp(t.stamina+(demand>0&&!b.tired?-10:(t.fed>0?19:14)*(t.water<20?.6f:1))*dt,0,100);
             if(t.stamina<=0)b.tired=true;
             if(t.stamina>28)b.tired=false;
-            t.food=Mathf.Max(0,t.food-dt*(1+demand*.25f)/24*(t.Wears(2)?.6f:1));
-            t.water=Mathf.Max(0,t.water-dt*(1+demand*.38f)/16*(t.Wears(0)?.6f:1));
+            bool storm=Pressure(b.pos)>.55f||Tempest&&!sheltered;
+            t.Metabolize(dt,demand>0&&!b.tired,storm,hut&&demand==0);
             t.heat=Mathf.Clamp(t.heat+dt*(fire||hut||sheltered?4:t.Wears(1)?.15f:wet?-1.35f:daylight<.24f||b.pos.y>48?-.22f:.4f),0,100);
-            if(t.food<=0||t.water<=0||t.heat<=0){
+            bool starving=t.empty>=Traveller.Grace&&b.combat<=0&&!hut&&b.hp>20;
+            if(starving||t.heat<=0){
                 b.exposure+=dt;
-                if(b.exposure>=4){b.exposure=0;Damage(b,3,null,t.food<=0||t.water<=0?Harm.Hunger:Harm.Cold);}
-            }
+                if(b.exposure>=(t.heat<=0?4:9)){
+                    b.exposure=0;
+                    if(t.heat<=0)Damage(b,3,null,Harm.Cold);
+                    else Damage(b,Mathf.Min(3,b.hp-20),null,Harm.Hunger);
+                }
+            }else b.exposure=0;
             if(fire||hut)b.stable=Mathf.Min(100,b.stable+dt*20);
         }
         int lastRevision=-1;
@@ -78,26 +84,49 @@ namespace Liminal
                 }
             }
         }
+        bool UnderRoof(V at)=>NearCamp(at,"shelter",4,out _)||NearCamp(at,"gable",3.1f,out _);
+        static bool Ingredients(Traveller t,Formula r)=>t.caps>=r.caps&&t.bulbs>=r.bulbs&&t.cakes>=r.cakes;
+        static bool Stocked(Traveller t,Formula r)=>t.wood>=r.wood&&t.fruit>=r.fruit&&t.ore>=r.ore&&t.soil>=r.soil&&Ingredients(t,r);
+        string CampBlock(Body b,Formula r,Traveller t){
+            if(Area(b.pos)==-2||Area(b.pos)==-4)return "Leave the court to use this design.";
+            if(!Frozen&&b.wait>0)return "Finish your current action first.";
+            if((r.id=="stew"||r.id=="roast"||r.id=="parcel")&&!NearCamp(b.pos,"fire",6,out _))return "Move within six metres of your campfire.";
+            if(r.id=="parcel"&&!UnderRoof(b.pos))return "Stand by a tent or under a roof near the fire.";
+            if(r.id=="parcel"&&t.cakes>98)return "Make room in your pack for two cakes.";
+            if(r.id=="eat"&&t.food>=99||r.id=="bulb"&&t.food>=99&&t.water>=99||r.id=="roast"&&t.food>=99&&t.heat>=99||
+                r.id=="cake"&&t.food>=99&&t.heat>=99&&t.water>=99&&t.fed>0||
+                r.id=="stew"&&t.food>=99&&t.heat>=99&&b.hp==b.limit)return "Already full. Save it for the road.";
+            if(r.id=="water"&&b.pos.y>tide+1.6f&&!NearCamp(b.pos,"shelter",5,out _)&&b.pos.sqrMagnitude>13*13)
+                return "Visit the hearth, a tent or the tide.";
+            return null;
+        }
         void TrailAction(Body b,int choice){
-            if(Area(b.pos)==-2||Area(b.pos)==-4||b.wait>0||choice<0||choice>=recipes.recipes.Length)return;
+            if(choice<0||choice>=recipes.recipes.Length)return;
             Formula r=recipes.recipes[choice];var t=Stats(b);
             t.Discover();
             if(!t.Knows(Needs(r)))return;
-            if(t.wood<r.wood||t.fruit<r.fruit||t.ore<r.ore||t.soil<r.soil){Flash("Missing supplies");return;}
+            if(!Stocked(t,r)){if(b==me)Flash("Missing supplies");return;}
+            var reason=CampBlock(b,r,t);
+            if(reason!=null){if(b==me)Flash(reason);return;}
             switch(r.id){
                 case "forage":
                     var node=InReach(b);
                     if(node)Gather(b,node.key);else Flash("Approach a pine, ore stone or windfall");
                     return;
                 case "water":
-                    if(b.pos.y>tide+1.6f&&!NearCamp(b.pos,"shelter",5,out _)&&b.pos.sqrMagnitude>13*13){
-                        Flash("Visit the hearth, a tent or the tide");return;
-                    }
-                    t.water=100;break;
-                case "eat":t.food=Mathf.Min(100,t.food+18);break;
+                    t.Eat(0,100,0);break;
+                case "eat":
+                    t.Eat(18,0,0);break;
+                case "bulb":
+                    t.Eat(12,28,0);break;
+                case "roast":
+                    t.Eat(32,0,45);break;
+                case "parcel":
+                    t.cakes+=2;break;
+                case "cake":
+                    t.Eat(44,16,20);t.fed=180;break;
                 case "stew":
-                    if(!NearCamp(b.pos,"fire",6,out _)){Flash("Stand by a campfire");return;}
-                    t.food=100;t.heat=100;b.hp=Mathf.Min(b.limit,b.hp+38);break;
+                    t.Eat(100,0,100);b.hp=Mathf.Min(b.limit,b.hp+38);break;
                 case "crop":
                     if(!NearCamp(b.pos,"garden",4,out var plot)){Flash("Stand by your garden");return;}
                     if(plot.ready>clock){Flash("Growing • "+Mathf.CeilToInt(plot.ready-clock)+" seconds");return;}
@@ -105,8 +134,8 @@ namespace Liminal
                 case "shelter":case "fire":case "garden":
                     V target=b.pos+V.ProjectOnPlane(b.input.aim,U).normalized*4.5f;
                     if(!b.grounded||(Mathf.Abs(target.x)<22&&target.z<0&&target.z> -129)||target.sqrMagnitude<25*25||Area(target)>=0||
-                        !Physics.Raycast(target+U*3,-U,out var hit,7)||hit.collider.name!="Landscape"||
-                        hit.point.y<tide+1||hit.normal.y<.92f||Physics.CheckBox(hit.point+U*2.1f,new V(2,1.1f,2))){
+                        !Physics.Raycast(target+U*3,-U,out var hit,7,~0,QueryTriggerInteraction.Ignore)||hit.collider.name!="Landscape"||
+                        hit.point.y<tide+1||hit.normal.y<.92f||Physics.CheckBox(hit.point+U*2.1f,new V(2,1.1f,2),Quaternion.identity,~0,QueryTriggerInteraction.Ignore)){
                         Flash("Face clear, level wilderness four metres ahead");return;
                     }
                     foreach(var built in game.structures)if((hit.point-new V(built.x,built.y,built.z)).sqrMagnitude<20){Flash("Too close to another structure");return;}
@@ -114,8 +143,12 @@ namespace Liminal
                     CampModels();break;
                 default:return;
             }
-            t.wood-=r.wood;t.fruit-=r.fruit;t.ore-=r.ore;t.soil-=r.soil;b.wait=.45f;
-            Tone(510);Flash(r.name+" • complete");Save();
+            t.wood-=r.wood;t.fruit-=r.fruit;t.ore-=r.ore;t.soil-=r.soil;
+            t.caps-=r.caps;t.bulbs-=r.bulbs;t.cakes-=r.cakes;
+            // Offline guide actions are discrete clicks. A paused combat clock cannot expire here.
+            if(!Frozen)b.wait=Mathf.Max(b.wait,.45f);
+            if(b==me){Tone(510);Flash(r.id=="parcel"?"Two tide cakes wrapped   •   B to eat on the road":r.name+" • complete");}
+            t.Discover();Save();
         }
 
     }

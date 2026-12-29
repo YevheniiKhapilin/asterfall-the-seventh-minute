@@ -59,7 +59,7 @@ namespace Liminal
         void Scene(int where,bool resume=false)
         {
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
-            DropPreview();ClearReach();camps.Clear();
+            DropPreview();ClearWildlife();ClearReach();camps.Clear();
             if(stage){
                 foreach(var f in stage.GetComponentsInChildren<MeshFilter>(true))
                     if(f.sharedMesh&&f.sharedMesh.name=="Copse")Destroy(f.sharedMesh);
@@ -300,6 +300,7 @@ namespace Liminal
             if(building&&Input.GetKeyDown(KeyCode.Escape)){DropPreview();return;}
             if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
             if(panel=="pack"&&typingKit)return;
+            if(panel=="pack"&&page==0)CampKeys();
             if(Input.GetKeyDown(KeyCode.B)){if(panel=="pack")panel="";else OpenBook(0);return;}
             if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
             if(Input.GetKeyDown(KeyCode.K)){panel=panel=="guide"?"":"guide";return;}
@@ -323,7 +324,7 @@ namespace Liminal
             else if(Input.GetKey(KeyCode.LeftAlt))selected=(selected+wheel+8)%8;
             else zoomGoal=Mathf.Clamp(zoomGoal-Input.mouseScrollDelta.y*1.35f,2.4f,23);
             V aim=eye.transform.forward;
-            if(!first&&Physics.Raycast(eye.transform.position,aim,out var look,zoom+48)&&look.rigidbody!=me.rb){
+            if(!first&&Physics.Raycast(eye.transform.position,aim,out var look,zoom+48,~0,QueryTriggerInteraction.Ignore)&&look.rigidbody!=me.rb){
                 V toward=look.point-me.pos-me.up*.52f;
                 if(V.Dot(toward,aim)>.1f)aim=toward.normalized;
             }
@@ -365,7 +366,7 @@ namespace Liminal
                 if(b.guard)ShowToll(b);
                 if(b.kind==5)SpinDart(b);
             }
-            Hands();ShowPin();
+            Hands();ShowPin();DrawWildlife();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
 #endif

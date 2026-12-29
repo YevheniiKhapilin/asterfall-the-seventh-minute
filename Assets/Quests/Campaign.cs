@@ -138,13 +138,29 @@ namespace Liminal
             if(Count(blessings)>=6&&(blessings&65280)!=0)weapons|=1<<12;
         }
 
-        public const int Timber=1,Fruit=2,Ore=4,Soil=8;
-        public int discoveries;
+        public const int Timber=1,Fruit=2,Ore=4,Soil=8,Caps=16,Bulbs=32,Cakes=64;
+        public int discoveries,caps,bulbs,cakes;
+        public float fed,empty;
         public int Known=>discoveries|(wood>0||(weapons&62)!=0||windLoot!=0?Timber:0)|(fruit>0?Fruit:0)
-            |(ore>0||(weapons&62)!=0||ranks>0||caches!=0||windLoot!=0||hunts!=0||sold!=0||coffers!=0?Ore:0)|(soil>0?Soil:0);
+            |(ore>0||(weapons&62)!=0||ranks>0||caches!=0||windLoot!=0||hunts!=0||sold!=0||coffers!=0?Ore:0)|(soil>0?Soil:0)
+            |(caps>0?Caps:0)|(bulbs>0?Bulbs:0)|(cakes>0?Cakes:0);
         public bool Knows(int resources)=>(Known&resources)==resources;
         public void Discover()=>discoveries=Known;
         public float water=100,food=100,heat=100,stamina=100;
+        public const int Grace=90;
+        public void Metabolize(float dt,bool running,bool storm,bool resting){
+            float exertion=resting?.55f:running?1.38f:1;
+            float ration=storm&&!resting?1.18f:1;
+            float nourished=Math.Min(dt,fed);
+            food=Math.Max(0,food-(dt-nourished*.65f)*exertion*ration/21*(Wears(2)?.6f:1));
+            water=Math.Max(0,water-dt*exertion/19*(Wears(0)?.6f:1));
+            fed=Math.Max(0,fed-dt);
+            empty=food<=0||water<=0?Math.Min(Grace,empty+dt):0;
+        }
+        public void Eat(int energy,int drink,int warmth){
+            food=Math.Min(100,food+energy);water=Math.Min(100,water+drink);heat=Math.Min(100,heat+warmth);
+            if(food>0&&water>0)empty=0;
+        }
         public int soil, ore, ranks, coffers, blessings, hunts, sold;
         public bool Has(int index) => (blessings & (1 << index)) != 0;
         public int Count(int bits)
@@ -348,7 +364,8 @@ namespace Liminal
             && t.cargo>=0&&t.cargo<=3&&t.spinUntil>=0&&!float.IsInfinity(t.spinUntil)
             && (!t.hasVitals||t.vitality>=1&&t.vitality<=512&&Meter(t.stability)&&t.manaDelay>=0&&t.manaDelay<=3&&t.armorDelay>=0&&t.armorDelay<=6)
             && t.weapon>=0&&t.weapon<14&&t.SoundLoadout()&&(t.weapon==0||(t.weapons&(1<<t.weapon))!=0)
-            && t.discoveries>=0&&t.discoveries<=15 && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
+            && t.discoveries>=0&&t.discoveries<=127&&Stock(t.caps)&&Stock(t.bulbs)&&Stock(t.cakes)
+            && t.fed>=0&&t.fed<=180&&t.empty>=0&&t.empty<=Traveller.Grace && Stock(t.ore)&&Stock(t.wood)&&Stock(t.soil)&&Stock(t.fruit)&&t.ranks>=0&&t.ranks<=10
             && Meter(t.food)&&Meter(t.water)&&Meter(t.stamina)&&Meter(t.heat);
         static bool ValidChapter(Chapter c)=>c!=null&&c.seat>=0&&c.seat<5&&c.resolution>=0&&c.resolution<=2
             && c.bells>=0&&c.bells<=3&&(!c.windCache||c.bells==3)

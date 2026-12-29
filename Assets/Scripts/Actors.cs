@@ -47,7 +47,7 @@ namespace Liminal
         public TollDial dial;
         public int peal;
         public float nextToll;
-        public float exposure;
+        public float exposure,combat;
         public bool human=>kind==0;
         public bool foe=>kind>0&&kind<4;
         public bool live=>rb&&rb.gameObject.activeSelf;
@@ -200,8 +200,9 @@ namespace Liminal
             if(b.removed||b.kind>=4||b.protect>0)return;
             if(b.human){
                 var pack=Stats(b);
+                if(type!=Harm.Cold&&type!=Harm.Hunger)b.combat=12;
                 amount=pack.Reduce(amount,type);
-                int shield=Mathf.Min(amount,pack.Armor);
+                int shield=type==Harm.Hunger?0:Mathf.Min(amount,pack.Armor);
                 pack.broken+=shield;amount-=shield;
             }
             b.hp-=amount;

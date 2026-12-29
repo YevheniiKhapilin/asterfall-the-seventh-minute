@@ -85,6 +85,28 @@ namespace Liminal
                         Part(a,a+U*(.52f+sample()*.67f)+dir*(.21f+sample()*.48f),.15f,i<0?"395145":Moss,8);
                     }
                     if(j%3==0)Bush(a,Part,j);
+                    // Reserve unused grass slots. Keep every original resource and random draw stable.
+                    if(!absent&&j>=11&&j%7!=0&&j%3!=0&&j%4==1&&y> -3.85f){
+                        bool shore=y< -1.12f;
+                        V root=a+U*.32f;
+                        for(int i=0;i<3;i++){
+                            V dir=Quaternion.AngleAxis(j*56+i*120,U)*F;
+                            V foot=root+dir*.24f,top=foot+U*(.56f-.11f*i)+dir*.09f;
+                            Part(foot-U*.17f,top,.122f,Bone,6);
+                            if(shore){
+                                Part(foot,top+U*.35f+dir*.24f,.22f,Moss,8);
+                                Part(top-U*.25f,top+U*.21f,.31f,"69CBC4",1);
+                                Part(top+U*.1f,top+U*.29f,.139f,Bone,3);
+                            }else{
+                                Part(top-U*.07f,top+U*.04f,.46f,Bone,1);
+                                Part(top,top+U*.25f,.53f,Red,3);
+                                Part(top+U*.126f+dir*.1f,top+U*.2f+dir*.1f,.087f,Gold,1);
+                            }
+                        }
+                        var plant=Group(shore?"Tide bulb":"Embercap",root+U*.35f,tile.transform);
+                        var reach=plant.gameObject.AddComponent<SphereCollider>();reach.radius=.52f;reach.isTrigger=true;
+                        Source(reach,key,j,basePoint+root,shore?4:3);
+                    }
                     if(!absent&&j%7==0&&y> -3.2f){
                         V nest=a+U*.49f;
                         Part(nest-R*.6f,nest+R*.55f+F*.3f,.21f,Bark,6);
@@ -165,6 +187,7 @@ namespace Liminal
         }
         void ClearCopse(MeshFilter tile){
             foreach(Transform child in tile.transform){
+                if(child.TryGetComponent<Supply>(out var herb)&&herb.kind>=3)meadows.Remove(herb.key);
                 child.gameObject.SetActive(false);
                 var mf=child.GetComponent<MeshFilter>();
                 if(mf&&mf.sharedMesh&&mf.sharedMesh.name=="Copse")Destroy(mf.sharedMesh);

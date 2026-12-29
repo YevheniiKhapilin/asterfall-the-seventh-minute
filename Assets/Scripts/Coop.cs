@@ -17,7 +17,8 @@ namespace Liminal
 {
     [Serializable] class Pose
     {
-        public int id,kind,hp,max,species,morph,swing;
+        public int id,kind,hp,max,species,morph,swing,home;
+        public float food,water,heat,empty,fed,combat,stamina;
         public bool hostile;
         public float windup,reaction,reachTime,spent,broken,dry,armorDelay;
         public V p,u,recoil;
@@ -31,6 +32,7 @@ namespace Liminal
         public Campaign campaign;
         public Pose[] poses;
         public Toll[] tolls;
+        public Wild[] wildlife;
         public int location;
         public float[] bridges;
         public float clock, echo;
@@ -200,13 +202,17 @@ namespace Liminal
                 if(!bodies.TryGetValue(p.id,out var b))b=Spawn(p.kind,p.p,p.id,p.owner,p.species,p.morph);
                 if((b.pos-p.p).sqrMagnitude>400)b.rb.position=p.p;
                 if(b.human){
-                    Stats(b).spent=p.spent;Stats(b).broken=p.broken;
+                    var pack=Stats(b);
+                    pack.spent=p.spent;pack.broken=p.broken;
+                    pack.food=p.food;pack.water=p.water;pack.heat=p.heat;pack.stamina=p.stamina;
+                    pack.fed=p.fed;pack.empty=p.empty;b.combat=p.combat;
                     b.dry=p.dry;b.hitAt=Time.time-6+p.armorDelay;
                 }
-                b.swing=p.swing;b.recoil=p.recoil;b.enemyShot=p.hostile;
+                b.home=p.home;b.swing=p.swing;b.recoil=p.recoil;b.enemyShot=p.hostile;
                 b.anchored=p.anchored;b.reaction=p.reaction;b.reachTime=p.reachTime;b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
+            ObserveWild(s.wildlife);
             foreach(var body in bodies.Values)if(body.guard)body.toll=null;
             if(s.tolls!=null)foreach(var t in s.tolls)
                 if(bodies.TryGetValue(t.caster,out var guard)&&guard.guard)guard.toll=t;
@@ -231,8 +237,11 @@ namespace Liminal
             if((int)(clock*15)%45==0)needsSync=true;
             foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
             var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
+                wildlife=wild.Values.ToArray(),
                 tolls=bodies.Values.Where(b=>b.live&&b.toll!=null).Select(b=>b.toll).ToArray(),
-                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,
+                poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,home=b.home,
+                    food=b.human?Stats(b).food:0,water=b.human?Stats(b).water:0,heat=b.human?Stats(b).heat:0,
+                    stamina=b.human?Stats(b).stamina:0,empty=b.human?Stats(b).empty:0,fed=b.human?Stats(b).fed:0,combat=b.combat,
                     dry=Mathf.Max(b.dry,0),armorDelay=b.human?Mathf.Clamp(6-Time.time+b.hitAt,0,6):0,
                     spent=b.human?Stats(b).spent:0,broken=b.human?Stats(b).broken:0,swing=b.swing,recoil=b.recoil,hostile=b.enemyShot,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
                     max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,anchored=b.anchored,attack=b.attack,cast=b.cast}).ToArray()};

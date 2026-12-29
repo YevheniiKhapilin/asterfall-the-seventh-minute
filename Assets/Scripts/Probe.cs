@@ -332,6 +332,8 @@ namespace Liminal
             if(args.Contains("-aster-bench")){yield return Benchmark();yield break;}
             if(!args.Contains("-aster-probe"))yield break;
             probe=true;
+            if(args.Contains("-feel-test")){TestFeel();Application.Quit();yield break;}
+            if(args.Contains("-wild-test")){TestWild();Application.Quit();yield break;}
             if(args.Contains("-toll-test")){TestTolls();Application.Quit();yield break;}
             if(args.Contains("-audit-run")){yield return AuditRun();yield break;}
             if(args.Contains("-clock-test")){yield return LongClock();yield break;}
@@ -339,6 +341,7 @@ namespace Liminal
             folder=Path.Combine(Application.temporaryCachePath,"AsterfallTest");
             Directory.CreateDirectory(folder);
             Debug.Log("PROBE DIR "+folder);
+            if(args.Contains("-wild-art")){yield return WildArt();Application.Quit();yield break;}
             if(args.Contains("-crewHost")||args.Contains("-crewGuest")){
                 Connect(args.Contains("-crewGuest"),true);
                 float until=Time.realtimeSinceStartup+22;
@@ -364,6 +367,21 @@ namespace Liminal
                 until=Time.realtimeSinceStartup+9;
                 while(Dressed()<4&&Time.realtimeSinceStartup<until)yield return null;
                 Debug.Log("PROBE dressed "+Dressed()+" / "+local);
+                if(!guest){
+                    foreach(var b in party.Values){
+                        var t=Stats(b);t.bulbs=1;t.food=40;t.water=10;
+                    }
+                    Save();
+                }
+                until=Time.realtimeSinceStartup+6;
+                while((me==null||Stats(me).bulbs==0)&&Time.realtimeSinceStartup<until)yield return null;
+                if(guest){Send(new Order{action="camp",option=8});Send(new Order{action="camp",option=8});}
+                else TrailAction(me,8);
+                int Fed()=>party.Values.Count(b=>Stats(b).bulbs==0&&Stats(b).food>50&&Stats(b).food<=52&&Stats(b).water>36&&Stats(b).water<=38);
+                until=Time.realtimeSinceStartup+6;
+                while((Fed()!=4||wild.Count==0)&&Time.realtimeSinceStartup<until)yield return null;
+                Debug.Log("PROBE meals "+Fed()+" / "+wild.Count+" animals / "+string.Join(",",wild.Keys.OrderBy(id=>id)));
+                yield return new WaitForSecondsRealtime(.52f);
                 if(!guest && party.Count>1){
                     int j=0;
                     foreach(var b in party.Values){
