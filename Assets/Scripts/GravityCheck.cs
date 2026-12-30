@@ -375,6 +375,19 @@ namespace Liminal
                 }
             }
         }
+        Rect ferryCueRect;
+        int ferryCueFrame=-1;
+        void CheckCue(string view,bool visibleBody){
+            var box=ferryCueRect;
+            Check(ferryCueFrame==Time.frameCount&&box.xMin>=0&&box.xMax<=w&&box.yMin>93&&box.yMax<h-79&&
+                !box.Overlaps(new Rect(cx-16,cy-16,32,32)),view+" cue visible outside HUD and reticle");
+            if(visibleBody){
+                var head=eye.WorldToScreenPoint(me.rb.transform.position+me.up*1.04f);
+                var boots=eye.WorldToScreenPoint(me.rb.transform.position-me.up);
+                float above=h-Mathf.Max(head.y,boots.y)/uiScale-box.yMax;
+                Check(!first&&!closeView&&above>16,view+" cue above traveller by "+above);
+            }else Check((first||closeView)&&box.yMin>cy,view+" unobstructed near-view prompt");
+        }
         IEnumerator OccludedTurn(){
             party.Clear();game=new Campaign{seed=71407};clock=6;Scene(-1);panel="";
             first=false;axis=U;heading=-R;pitch=-16;zoom=zoomGoal=4;expires=0;
@@ -384,6 +397,7 @@ namespace Liminal
             Physics.SyncTransforms();
             watchingCamera=true;eyeFrames=blockedFrames=coveredFrames=0;
             yield return Capture("scale-close");
+            CheckCue("compressed",false);
             // PNG encoding runs at end of frame. Let Update consume its cost
             // while standing still, before timing the G to R reversal.
             yield return null;
@@ -412,6 +426,7 @@ namespace Liminal
             Check(V.Dot(eye.transform.forward,R)>.98f,"near vertical reverse look");
             pitch=20;heading=F;
             yield return Capture("scale-side");
+            CheckCue("wall",true);
             TraceView("scale-side");
             Act(me,4,0);
             yield return new WaitForSecondsRealtime(.77f);
@@ -471,6 +486,7 @@ namespace Liminal
             first=false;axis=U;heading=(-R+F*.35f).normalized;pitch=-6;zoom=zoomGoal=5.7f;expires=0;
             me.rb.position=new V(-1.35f,1.08f,16.75f);
             Physics.SyncTransforms();yield return Capture("scale-road");
+            CheckCue("approach",true);
             first=true;axis=U;heading=-R;pitch=-16;expires=0;
             me.rb.position=new V(-1.35f,1.08f,17.1f);
             Physics.SyncTransforms();yield return Capture("scale");
@@ -485,6 +501,7 @@ namespace Liminal
             near=Nearest(me);Interact();ChooseField(1,0,false);
             axis=R;heading=F;pitch=22;expires=0;
             yield return Capture("rail");
+            CheckCue("socket",false);
             Check(SurfaceHit(me,out var hit)&&(hit.point-RailSocket).magnitude<.84f,"window sight on socket "+hit.point);
             Act(me,8,1);
             Check(game.ferry==3,"window seats weight");

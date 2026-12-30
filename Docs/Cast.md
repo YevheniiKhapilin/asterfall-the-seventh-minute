@@ -31,7 +31,7 @@ The player rendered the same seed 71407, quay location, starting weapon and ligh
 
 One skinned renderer carries each body. The knife uses the remaining 15 renderers. Renderer counts alone do not measure draw calls or GPU time. During development, swapping several different coat meshes within one diagnostic frame triggered a Unity skinning warning and missing bodies. The study now advances a player frame between changes. All four coat views were present and the capture tool fails on a rendering stop.
 
-The two new road runs used 30, 60 and 120 frame caps in both motion modes. Contact remained at tick 26, with the same 13 stability and 0.85 s recovery. The obstructed route recorded 662 frames and no blocked near-plane corners. The ordinary camera still hides the rig in close view. The prompt can cross the player’s upper body at the scale.
+The two new road runs used 30, 60 and 120 frame caps in both motion modes. Contact remained at tick 26, with the same 13 stability and 0.85 s recovery. The obstructed route recorded 662 frames and no blocked near-plane corners. The ordinary camera still hides the rig in close view. The original instruction crossed the upper body on the wall. The revised third-person cue sits under the compass. In compressed and first-person views the prompt stays below the reticle.
 
 ## Timing and memory
 

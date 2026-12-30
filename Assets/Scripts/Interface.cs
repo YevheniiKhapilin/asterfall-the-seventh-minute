@@ -207,7 +207,11 @@ namespace Liminal
             if(near==null&&BedReach(me,out int bed))prompt="E    Wayfarer bed    /    "+(Shelter(me,bed)??"Sheltered");
             else if(near==null&&WardReach(me,out int ward))prompt=WardPrompt(ward);
             bool hint=prompt==null;
-            if(hint&&!detail&&!Court&&me.combat<=0)prompt=FerryHint();
+            bool ferryCue=near?.action=="ferry";
+            if(hint&&!detail&&!Court&&me.combat<=0){
+                prompt=FerryHint();
+                ferryCue=prompt!=null;
+            }
             if(prompt!=null&&hint&&me.anchored)hint=false;
             if(hint&&prompt==null&&!detail&&!me.anchored&&!Aloft&&!Court&&me.combat<=0){
                 bool covered=UnderRoof(me.pos);
@@ -221,7 +225,15 @@ namespace Liminal
             }
             if(prompt!=null&&(!bell||BellSurface(me,region)<0||quest.bells==3)){
                 float top=hint&&!(turnLine!=null&&turnLine.visible)?h-79:cy+81;
+                // Keep the salt trail, traveller and projected landing in one clear view.
+                if(ferryCue&&!first&&!closeView)top=108;
                 float half=prompt.Length>43?300:194;
+#if ASTER_QA || UNITY_EDITOR
+                if(probe&&ferryCue&&Event.current.type==EventType.Repaint){
+                    ferryCueFrame=Time.frameCount;
+                    ferryCueRect=new Rect(cx-half,top,half*2,37);
+                }
+#endif
                 Fill(cx-half,top,half*2,37,Deep,.9f);
                 Text(cx-half+3,top,half*2-6,37,prompt,17,Gold,true,true);
             }

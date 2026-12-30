@@ -104,3 +104,20 @@ Each cell gives mean FPS / 1% low FPS. These were three separate 1920×1080 medi
 Peak sampled process RSS ranged from 487.3 to 488.5 MiB. These short runs do not establish sustained performance on populated routes. The allocation counter alone cannot establish zero allocations.
 
 The ordinary Mac build started and stayed open for eight seconds without a logged exception. The gameplay and camera tests used the instrumented Mac player. Human play, readability for new players, internet relay, Windows, Linux and full campaign duration remain unverified.
+
+## Prompt clearance after the character update
+
+The new coat made it easy to see the centre banner crossing the traveller on the wall. Third-person ferry guidance now sits below the compass. First-person and compressed views keep the lower cue. The [wall view](art/cast/scale-side.png) and [road approach](art/scale-road.png) show the revised position.
+
+The follow-up run checked the last drawn prompt rectangle in four views at each size. Both third-person views required more than 16 scaled UI units between the cue and the projected capsule. The other views required the cue below the reticle. All 24 views passed. The ordinary and reduced-motion columns report measured FPS for each requested cap. The last three columns count frames and compressed views on the obstructed route, then give the smaller of the two measured third-person gaps.
+
+| Size | 30 | 60 | 120 | Reduced 30 | Reduced 60 | Reduced 120 | Frames | Compressed | Gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1280×720 | 29.97 | 59.54 | 119.05 | 29.73 | 59.06 | 118.04 | 330 | 192 | 247.3 |
+| 1920×1080 | 29.99 | 59.52 | 119.04 | 29.52 | 59.02 | 118.07 | 330 | 191 | 247.3 |
+| 1280×800 | 29.79 | 59.46 | 118.55 | 29.95 | 59.52 | 118.07 | 330 | 191 | 253.1 |
+| 2560×1440 | 29.98 | 59.53 | 119.53 | 29.97 | 59.47 | 117.60 | 330 | 189 | 247.3 |
+| 3840×2160 | 29.70 | 58.76 | 108.00 | 29.51 | 59.49 | 108.43 | 333 | 192 | 247.3 |
+| 2560×1080 | 29.97 | 59.01 | 119.03 | 29.66 | 59.03 | 118.07 | 331 | 191 | 247.3 |
+
+There were zero blocked corners. All 36 timed turns reached the wall on tick 26, with 13 stability charged and 0.85 s recovery. The 65 headless gravity checks also passed. The earlier full suite and the character checkpoint are separate runs.

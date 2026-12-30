@@ -6,7 +6,7 @@ The public [playtest-1 release](https://github.com/YevheniiKhapilin/asterfall-th
 
 The camera and ferry checkpoint is `f4697ee`. The [character study](Docs/Cast.md) records the first three original bodies, the Mac measurements and the diagnostic commands. Keep the Wayfarer under the player’s visual transform. Use the existing gameplay hits, cast prices and movement. Keep the two special creature rigs limited to ordinary Wick Mothers and Toll Hounds, leaving the wardens on their existing encounter rigs.
 
-The next visual review should check the longest weapons at full extension, small silhouette readability, boot and paw contact on slopes and the position of the ferry prompt over the chest. Follow with Meral, Sena and Cor, then the wickhare and heron. Keep the captured comparison frames separate from the QA scratch directory.
+The first three bodies are in `e30407f`. The next visual review should check the longest weapons at full extension, small silhouette readability and boot and paw contact on slopes. Follow with Meral, Sena and Cor, then the wickhare and heron. Keep the captured comparison frames separate from the QA scratch directory.
 
 ## Gravity and camera on the north road
 
