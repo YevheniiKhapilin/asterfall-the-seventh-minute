@@ -12,7 +12,7 @@ namespace Liminal
         void CastWell(V centre,bool still){
             var field=new Gravity.Volume{centre=centre,radius=still?5:9,Priority=30,
                 shape=still?Gravity.Geometry.Still:Gravity.Geometry.Planet,strength=19};
-            fields.fields.Add(field);eddies.Add((field,clock+(still?2.4f:1.6f)));
+            fields.fields.Add(field);eddies.Add((field,clock+(still?2.4f:PullDuration)));
         }
         static readonly string[] powers={"Repel","Singularity","Suspend","Crush","Orbit","Tether","Lens","Horizon"};
         bool Storm=>city||district||region==-2;
@@ -43,7 +43,8 @@ namespace Liminal
                     continue;
                 }
                 context=b.human?Area(b.pos):b.home;
-                fields.Apply(b);
+                if(b==ferryRider&&InCatch(b))b.SetGravity(-U*23);
+                else fields.Apply(b);
                 WindField(b,dt);WeatherForce(b);
                 if(b.human){Recharge(b,dt);Contact(b);Walk(b,dt);}
                 else if(b.kind==5){
@@ -225,14 +226,24 @@ namespace Liminal
             ball.seeking=seeker;ball.shooter=b;
             ball.rb.linearVelocity=dir*(city?15:11);
         }
+        static V AimOrigin(Body b)=>b.pos+b.up*.52f;
+        readonly RaycastHit[] castHits=new RaycastHit[32];
         bool Aim(Body b,float range,out RaycastHit hit,float radius=.18f)
         {
-            V from=b.pos+b.up*.52f;
-            foreach(var h in Physics.SphereCastAll(from,radius,b.input.aim,range,~0,QueryTriggerInteraction.Ignore).OrderBy(h=>h.distance)){
-                if(h.rigidbody==b.rb)continue;
-                hit=h;return true;
+            var buffer=castHits;
+            var origin=AimOrigin(b);
+            var n=Physics.SphereCastNonAlloc(origin,radius,b.input.aim,buffer,range,~0,QueryTriggerInteraction.Ignore);
+            if(n==buffer.Length){
+                buffer=Physics.SphereCastAll(origin,radius,b.input.aim,range,~0,QueryTriggerInteraction.Ignore);
+                n=buffer.Length;
             }
-            hit=default;return false;
+            hit=default;
+            for(int i=0;i<n;i++){
+                var h=buffer[i];
+                if(h.rigidbody==b.rb||hit.collider&&h.distance>=hit.distance)continue;
+                hit=h;
+            }
+            return hit.collider;
         }
         static bool CanLaunch(Body b)=>b.stun<=0&&V.Dot(b.rb.linearVelocity,b.up)>=-3;
         void Jump(Body b,Traveller p){
@@ -242,7 +253,21 @@ namespace Liminal
         }
         void Act(Body b,int key,int option)
         {
+            if(key==0||guest||!b.live||b.hp<=0||key==8&&b==me&&panel!="")return;
+            if((b.input.building||b==me&&building)&&ToolConflict(key)){
+                Feedback(b,"N   Leave construction to use gravity");return;
+            }
+            if(key==4){
+                TurnFloor(b,U,false);
+                return;
+            }
+            if(key==3){GravityPin(b);return;}
             var p=Stats(b);V dir=b.input.aim.normalized;
+            if(key==8){
+                if(option<0||option>=powers.Length||!(dir.sqrMagnitude>.95f)){Feedback(b,"Select a field and aim");return;}
+                if(b.cast>0){Feedback(b,"Field recovering   /   "+b.cast.ToString("0.00")+" s");return;}
+                if(b.stable<=FieldCost(p,option)){Feedback(b,"Need over "+FieldCost(p,option)+" stability");return;}
+            }
             if(key==13){Technique(b,option);return;}
             if(key==12&&Area(b.pos)!=-2&&Area(b.pos)!=-4){
                 b.checkpoint=U*1.35f+R*(b.id%4)*1.25f;
@@ -251,7 +276,6 @@ namespace Liminal
                 Restore(b);b.hp=life;b.stable=stable;b.protect=protection;return;
             }
             if(dir.sqrMagnitude<.5f)return;
-            if(key==3){GravityPin(b);return;}
             if(key==10||key==11){Dig(b,key==11);return;}
             float range=game.ending==5?50:34;
             bool found=Aim(b,range,out var hit);
@@ -275,7 +299,6 @@ namespace Liminal
                 b.rb.linearVelocity=dir*20+b.up*4;b.drift=.38f;
                 Beam(b.pos,focus,Mint);
             }
-            if(key==4){b.anchored=false;b.up=U;b.coyote=0;b.grounded=false;b.drift=.18f;}
             if(key==5 && b.wait<=0){
                 b.rb.linearVelocity=(b.grounded?V.ProjectOnPlane(dir,b.up).normalized:-b.up)*23;
                 b.wait=.68f;b.drift=.32f;b.protect=.32f;
@@ -297,10 +320,9 @@ namespace Liminal
                 }
                 if(!melee||p.weapon<6)Tone(melee?180:490);
             }
-            if(key!=8||b.cast>0||option<0||option>=powers.Length)return;
-            float cost=p.Charge(option==7?45:13);
-            if(b.stable<=cost)return;
-            b.reachTime=.45f;b.cast=(option==7?6:.85f)*(game.ending==8?.55f:1)*(p.Wears(14)?.75f:1);b.stable-=cost;b.mode=option;b.boost=3;
+            if(key!=8)return;
+            b.reachTime=.45f;b.cast=FieldDelay(p,option);b.stable-=FieldCost(p,option);b.mode=option;b.boost=3;
+            if(option==1)PullWeight(b,hit);
             Ritual(b,option);SealFlash(focus-dir*.12f,dir,option);
             if(option==1||option==2)CastWell(focus,option==2);
             float amp=1+.22f*p.Bonus(3);

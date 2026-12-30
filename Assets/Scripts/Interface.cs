@@ -35,10 +35,10 @@ namespace Liminal
         bool Button(float x,float y,float width,string label,bool primary=false,float height=45)
         {
             Rect r=new Rect(x,y,width,height);
-            bool hover=r.Contains(Event.current.mousePosition);
+            bool hover=!probe&&r.Contains(Event.current.mousePosition);
             Fill(x,y,width,height,hover?Light:primary?Gold:Blue,.98f);
             Text(x+8,y,width-16,height,label,17,hover||primary?Deep:Pale,true,true);
-            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+            return !probe&&GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
         void Bar(float x,float y,float width,float ratio,string color)
         {
@@ -138,7 +138,7 @@ namespace Liminal
         {
             var p=Stats(me);
             bool bell=district&&InsideBell(me)==region;
-            bool detail=Input.GetKey(KeyCode.LeftAlt);
+            bool detail=FieldDetail;
             if(me.reaction>0){
                 float a=.65f*me.reaction/.22f;
                 float right=V.Dot(me.recoil,eye.transform.right);
@@ -185,16 +185,10 @@ namespace Liminal
                 if(b.windup>0)Bar(x-46,y+8,92,b.windup/.62f,Gold);
                 Bar(x-46,y,92,b.hp/(float)b.limit,b.human?Mint:Red);
             }
-            Fill(w-247,h-108,223,84,Deep,.86f);
-            Text(w-244,h-106,217,27,designs.arms[p.weapon].name,17,Pale,true,true);
-            int charge=p.Charge(selected==7?45:13);
-            bool depleted=me.stable<=charge;
-            string use=me.cast>0?me.cast.ToString("0.0")+" s":depleted?"Low":charge.ToString();
-            Text(w-244,h-82,217,31,"Q    "+powers[selected]+"    "+use,18,depleted?"FF987F":Gold,true,true);
-            Text(w-244,h-53,217,23,"B   Crafting      Tab   Help",15,Dim,true,true);
+            FieldCard(p,detail);
             if(game.lessons!=0){
                 if((game.lessons&(1<<lesson))==0)lesson=FirstSchool();
-                if(detail)Text(w-282,h-148,256,33,"Y   "+schools[lesson]+"     U   Switch",16,Mint,true,true);
+                if(detail)Text(w-282,h-170,256,33,"Y   "+schools[lesson]+"     U   Switch",16,Mint,true,true);
             }
             if(detail){
                 Fill(cx-273,h-80,546,51,Deep,.87f);
@@ -213,7 +207,9 @@ namespace Liminal
             if(near==null&&BedReach(me,out int bed))prompt="E    Wayfarer bed    /    "+(Shelter(me,bed)??"Sheltered");
             else if(near==null&&WardReach(me,out int ward))prompt=WardPrompt(ward);
             bool hint=prompt==null;
-            if(hint&&!detail&&!me.anchored&&!Aloft&&!Court&&me.combat<=0){
+            if(hint&&!detail&&!Court&&me.combat<=0)prompt=FerryHint();
+            if(prompt!=null&&hint&&me.anchored)hint=false;
+            if(hint&&prompt==null&&!detail&&!me.anchored&&!Aloft&&!Court&&me.combat<=0){
                 bool covered=UnderRoof(me.pos);
                 if(covered&&NearCamp(me.pos,"fire",6,out _))prompt="Sheltered fire    /    B    Camp kitchen";
                 else if(covered)prompt="Sheltered    /    Rest to conserve food";
@@ -224,7 +220,7 @@ namespace Liminal
                 else prompt=FieldHint(p);
             }
             if(prompt!=null&&(!bell||BellSurface(me,region)<0||quest.bells==3)){
-                float top=hint?h-79:cy+81;
+                float top=hint&&!(turnLine!=null&&turnLine.visible)?h-79:cy+81;
                 float half=prompt.Length>43?300:194;
                 Fill(cx-half,top,half*2,37,Deep,.9f);
                 Text(cx-half+3,top,half*2-6,37,prompt,17,Gold,true,true);
@@ -266,6 +262,7 @@ namespace Liminal
             return hint;
         }
         string Prompt(Point m){
+            if(m.action=="ferry")return FerryPrompt(m.index);
             if(m.action=="plot")return "E    /    "+BuildingLabel(m.area,m.index);
             if(m.action!="seal"&&m.action!="hub")return "E    /    "+m.label;
             if(game.ending>=0)return fate.name;
@@ -324,7 +321,7 @@ namespace Liminal
             }
             if(panel=="intro"||panel=="help"){
                 Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Read the sign on the amber tree. The north road runs past it. Press M to chart a different course.":"B opens crafting. N opens construction. E gathers up close. Hold Alt for bearings. K lists creatures. M opens the chart. H recalls you. Z digs soil and X raises earth. T restores a bridge. G turns gravity toward a surface. R releases.",21,Light);
-                string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Primary       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
+                string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Aim for a new floor      R    World down","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Primary       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";
                 if(panel=="help"&&Button(x+416,y+573,278,"Weapons and relics"))OpenBook(1,Stats(me).weapon);

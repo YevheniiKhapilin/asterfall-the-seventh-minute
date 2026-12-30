@@ -8,9 +8,10 @@ import time
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument('--baseline',action='store_true')
+parser.add_argument('--report',type=Path,help='Save a separate sample without replacing the standing comparison.')
 args=parser.parse_args()
 label='baseline' if args.baseline else 'current'
-report=root/'Docs'/('baseline.md' if args.baseline else 'perf.md')
+report=args.report or root/'Docs'/('baseline.md' if args.baseline else 'perf.md')
 exe=root/'Builds/QA/Asterfall.app/Contents/MacOS/Asterfall'
 log=root/'Logs'/('bench-'+label+'.log')
 log.parent.mkdir(exist_ok=True)

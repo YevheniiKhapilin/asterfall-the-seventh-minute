@@ -8,7 +8,7 @@ namespace Liminal
 {
     [Serializable] public class Order
     {
-        public V aim, move;
+        public V aim, move, bearing;
         public bool fast, glide,building;
         public V view;
         public int key,option,angle,revision;
@@ -42,7 +42,7 @@ namespace Liminal
         public string owner;
         public Order input=new Order();
         public V pos=>rb.position;
-        public V up=V.up, checkpoint, force, nextPos;
+        public V up=V.up, checkpoint, force, nextPos, hostVelocity;
         public float takeoff,coyote,buffer,wait,cast,boost,stun,attack,stable=100,protect,drift,drive,hook,hitAt,respawn,mark;
         public bool grounded,tired,guard,allyLift,incline;
         public Toll toll;

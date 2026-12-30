@@ -2,6 +2,14 @@
 
 The public [playtest-1 release](https://github.com/YevheniiKhapilin/asterfall-the-seventh-minute/releases/tag/playtest-1) points to a7654f3. The distribution contains the original code license, art and story reservations, and dependency notices. Keep future releases on separate tags.
 
+## Gravity and camera on the north road
+
+The parent checkpoint is `47a73ea`. See [Meral’s missing weight](Docs/Gravity.md) for the controls, save states, reproduction commands and captures. The active branch is `playtest/warden-tolls`. Use matching builds for the new bearing and velocity fields. Use `Tools/build.sh LocalMac` for the local non-QA player and keep `Builds/macOS` and the public tag untouched. Run a single editor import or build at a time. Preserve the QA save isolation in `Game.Save` and the frozen input in `Tools/Migration`.
+
+Next, capture the Wayfarer, Wick Mother and Toll Hound from matched angles and redesign their silhouettes and motion. Preserve the gameplay capsule, gravity frame, hitboxes, attack timing, equipment and close-view hiding. Check the results on the road and wall, in combat and in the local crew. Compare frame times and memory on the same Mac before expanding the cast.
+
+Harvest contact timing follows the character work. Keep the existing yields and reach. Capture a target key and actor sequence on acceptance, revalidate that same target on the authored contact tick, consume the pending event once, and grant supplies only on the final host-confirmed blow. Cover interruption, tile recreation, guest replication, contested final blows and the normal save path. Do not mix it into the camera checkpoint.
+
 ## Living world, safe homes and rest
 
 Continue from the local tip of `playtest/warden-tolls`. See [the play route, findings and commands](Docs/SafeHomes.md) and [the agreement register](AGREEMENTS.md). The original toll work and the changes present at the start of this pass are included. Keep `HomeCheck.cs.meta` at GUID `172755c463eb486d98268282de59cb1c`. Keep the Mac Unity editor at 6000.3.31f1 and run one import or build at a time. Use disposable probe worlds for testing. Run `Tools/playtest.py` from the repo so the Mac QA player can find the frozen v3 fixture under `Tools/Migration`.

@@ -1,5 +1,9 @@
 # Asterfall playtest progress
 
+## Meral’s missing weight
+
+The optional north-road scale teaches wall walking, gathering, Singularity and the return to world down. A correct pull opens the gangway and a shared supply locker. The receipt connects to Meral’s missing pier. See [the route and camera evidence](Docs/Gravity.md).
+
 ## Safe homes
 
 The Lantern Ash connects the hearth to gathering, camp cooking and the construction guide. A supported ward steers patrols away. Each sheltered bed can advance the shared world to dawn or dusk with everyone’s consent. The fixed-seed control route builds and provisions a cabin from an empty pack, reloads it and walks outside. See [the milestone record](Docs/SafeHomes.md) for what was exercised and the remaining production gates.

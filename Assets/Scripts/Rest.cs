@@ -102,7 +102,7 @@ namespace Liminal
         }
         bool CrewPresent(){
             if(!online)return true;
-            if(!net||net.ConnectedClientsIds.Count!=party.Count)return false;
+            if(!net||closingPeers.Count!=0||net.ConnectedClientsIds.Count!=party.Count)return false;
             foreach(var id in net.ConnectedClientsIds)if(!party.ContainsKey((int)id))return false;
             return true;
         }

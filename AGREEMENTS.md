@@ -22,10 +22,10 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 
 | Agreement | Status | Evidence or gap |
 |---|---|---|
-| First and third person, zoom and opaque collision | In progress | Replaced wall fading with a near-plane sweep. Ten camera checks passed including sideways gravity. More geometry and transition comfort testing needed. |
+| First and third person, zoom and opaque collision | In progress | The camera sweeps from the body and shoulder, keeps a clear pin, and hides the character in close quarters. See [camera checks](Docs/Gravity.md). Human comfort and crowded geometry need further review. |
 | Sprint, slide, jump, mantle, glide, grapple, slam, wall gravity, swim, coyote time, input buffering | In progress | Implemented, edge cases unverified. Separate dodge and deeper climbing pending. |
 | Eight original fields, stability, combat, thrown objects, projectiles, launching and catching teammates without friendly damage | In progress | Fields implemented, full multiplayer interaction matrix outstanding |
-| Learn gravity through lore and practice, directional fields, field priority and blending | In progress | Four archive lessons, six axes, zero gravity, streams, cylinder and planet sampling. Rotating rooms, body coverage, previews, charge and mastery incomplete. |
+| Learn gravity through lore and practice, directional fields, field priority and blending | In progress | Four archive lessons, six axes, zero gravity, streams, cylinder and planet sampling. Meral’s ferry teaches a directional wall walk with predicted contact, a paid pull and release. Further regional puzzles, rotating rooms and mastery remain open. |
 | Echoes restore bridges for twelve seconds and reverse fire | Done | Runtime bridge and gameplay implementation |
 | Continuous open 6 × 6 km wilderness and 16 distinct districts, sky and Undercity, multiple routes and frequent discoveries | In progress | Tile streaming and sky vaults work. Most authored places cluster within 400 m. Undercity and full density outstanding. |
 | Exactly one player teleport, hearth recall only. Walk to all bosses and minibosses. | Done | H returns to the hearth. The physical vault stairs and southern causeway replace transfers. Tested walking to the guardian and position continuity on entry. Death recovery remains separate. |
@@ -62,7 +62,7 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Detailed animated players and NPCs, readable silhouettes, occupational objects, portraits | In progress | Joint animation, linked legs, interview camera and gestures. Slope extremes, clipping and animation reviews outstanding. |
 | Detailed enemy and boss textures, spell trails, effects, hit-stop, previews and sound feedback | In progress | Carved family rigs and etched shells, wing and halo motion, beams, rings and particle trails. Full effects outstanding. |
 | Journal, choice tree, bestiary, inventory, crafting, recipe pinning, build menu, map, tutorial, co-op lobby | In progress | B opens crafting, material shortfalls, gear search and comparisons. N opens construction. K lists creatures. Further inventory and onboarding work pending. |
-| Readable typography and no unwanted AI branding | In progress | Spectral and Alegreya Sans installed with licenses. No marker text found in game source. Check all release assets. |
+| Readable typography and original in-game branding | In progress | Source Sans 3 body text and Alegreya headings with fallbacks and packaged notices. Check all release assets. |
 | Controller, full rebinding, localization, subtitles, reduced motion and color accessibility | In progress | Keyboard and mouse, reduced motion switch and camp keyboard navigation. Remaining input, vision and language options still open. |
 | Graphics, display, FOV, view distance, motion, audio, difficulty and input settings | In progress | Volume, sensitivity, save slots, reduced motion and camera zoom. |
 | Original soundtrack, spatial audio, footsteps, district ambience and dynamic music | In progress | Wind, attack and feedback sounds, seeded wickhare thumps and ink heron calls. Music and a positional mix still open. |

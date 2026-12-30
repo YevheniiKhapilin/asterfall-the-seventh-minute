@@ -8,6 +8,16 @@ Open **B** for the public crafting and building guide. **N** goes directly to Co
 
 Watch the uplands for pairs of wickhares nosing through red embercaps. Ink herons wade near blue tide bulbs. A startled animal will flee. Check the spot it left and use **E** at the glint. The patch can feed one traveller once. Hunt monsters for combat rewards.
 
+### Meral’s missing weight
+
+North of the hearth, leave the Lantern Ash on your right. Brass grooves lead up a scale on the left. Aim at the planks and press **G**. The pin chooses down. Boot marks estimate first contact if you stop steering. The gold path shows the return toward world down. A fast fall, wind or an active field can change a landing.
+
+Walk up beside the falling salt. Use **E** on the blue bulb. Pick **2** or **Alt + wheel** for Singularity. Aim past the weight into the diamond, then press **Q** once. If it jams, return to the catch and press **E**. **R** releases the wall even while looking into open sky. Walk up the lowered gangway for the receipt. The road stays open throughout.
+
+All eight fields are available from the start. Leave one stability after paying the shown cost. Hold **Alt** to check recovery. In construction **Q** only rotates. **U / Y** select and use a learned archive technique. **T** calls an echo. **H** is the restricted hearth recall.
+
+### At the campfire
+
 Bring ten timber, one fruit, a bulb and a cap. On dry ground outside town, face a clear spot about four metres ahead. Use **B → Camp** to light a fire, then pitch a tent five metres from it. Step inside, within six metres of the fire. A gabled roof also works. **Pack a pair of meals** gives you two tide cakes. Use **Up / Down**, **Enter** and **P** to select, make and pin a recipe.
 
 Each cake restores 44 food, 16 water and 20 heat. For three minutes, stamina returns faster and food lasts longer. Eating another refreshes that time. A raw bulb is useful on dry stretches. Roast a cap at the fire to warm up quickly.

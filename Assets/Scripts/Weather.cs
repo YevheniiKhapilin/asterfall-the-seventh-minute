@@ -57,6 +57,9 @@ namespace Liminal
             for(int i=0;i<streamers.Length;i++){
                 float a=i*2.39f+clock*.91f;
                 streamers[i].localPosition=across*(Mathf.Repeat(i*9.3f+clock*5,130)-65)+normalOfFront*Mathf.Sin(a)*7+U*(9+6*Mathf.Cos(a*.76f));
+                // Do not run decorative storm threads through the player's sightline in the sheltered hearth.
+                bool hidden=streamers[i].position.sqrMagnitude<29*29;
+                if(streamers[i].gameObject.activeSelf==hidden)streamers[i].gameObject.SetActive(!hidden);
                 streamers[i].localRotation=Quaternion.AngleAxis(-35+Mathf.Sin(a)*25,normalOfFront);
             }
         }
@@ -68,19 +71,22 @@ namespace Liminal
             pin=default;
             V aim=b.input.aim.normalized;
             if(aim.sqrMagnitude<.95f)return false;
-            V origin=b.pos+b.up*.49f;
-            return Physics.Raycast(origin,aim,out pin,game.ending==5?50:34,~0,QueryTriggerInteraction.Ignore)
+            float range=game.ending==5?50:34;
+            // Keep the exact plane normal at the centre of the pin, but require
+            // the same visible surface as the full-width field cast.
+            return Physics.Raycast(AimOrigin(b),aim,out pin,range,~0,QueryTriggerInteraction.Ignore)
                 &&!pin.rigidbody&&!pin.collider.GetComponentInParent<CollisionRelay>()
-                &&pin.collider.GetComponentInParent<ResidentMarker>()==null;
+                &&pin.collider.GetComponentInParent<ResidentMarker>()==null
+                &&Aim(b,range,out var cast)&&cast.collider==pin.collider
+                &&V.Dot(cast.normal,pin.normal)>.9f;
         }
         void GravityPin(Body b){
             if(!SurfaceHit(b,out var hit)){
-                if(b==me)Flash("Aim at solid ground, a wall or a ceiling");
+                Feedback(b,"G   Aim at a solid surface within "+(game.ending==5?50:34)+" m");
                 return;
             }
             ReturnToll(b,hit);
-            b.up=hit.normal.normalized;b.anchored=true;b.grounded=false;b.coyote=b.buffer=0;
-            b.drift=.24f;b.reachTime=.45f;b.takeoff=.08f;
+            TurnFloor(b,hit.normal.normalized,true);
             Beam(b.pos+hit.normal*.2f,hit.point,Mint);Spark(hit.point+hit.normal*.12f,Mint,9);Tone(440);
         }
         void ShowPin(){
@@ -90,6 +96,7 @@ namespace Liminal
             if(aimed&&!show&&Aloft&&quest.balanced&&!quest.warden){
                 foreach(var b in bodies.Values)if(b.live&&AimedAtMark(me,b.toll,hit)){show=true;break;}
             }
+            FallPreview(show,hit);
             if(!show){if(reticle)reticle.gameObject.SetActive(false);return;}
             if(!reticle){
                 reticle=Group("Fall target",O);
@@ -104,11 +111,12 @@ namespace Liminal
             reticle.rotation=Quaternion.FromToRotation(F,hit.normal)*Quaternion.AngleAxis(reducedMotion?0:clock*24,F);
         }
         void WeatherHud(){
-            if(me.anchored&&!Input.GetKey(KeyCode.LeftAlt)){
+            if(me.anchored&&!FieldDetail){
                 V g=-me.up;
                 string dir=Mathf.Abs(g.y)>.82f?(g.y>0?"Ceiling":"Floor"):Mathf.Abs(g.x)>.82f?(g.x>0?"East wall":"West wall"):Mathf.Abs(g.z)>.82f?(g.z>0?"North wall":"South wall"):"Slope";
-                Fill(cx-145,h-73,290,31,Deep,.9f);
-                Text(cx-144,h-73,288,31,"G   "+dir+"    /    R   Release",16,Mint,true,true);
+                LandingLabel(dir+"    /    R   Return",returnLine);
+            }else if(!FieldDetail&&turnLine!=null&&turnLine.visible&&near==null){
+                LandingLabel("G   Turn floor",turnLine);
             }
             if(Court||Aloft||UnderRoof(me.pos))return;
             float front=Front(me.pos);

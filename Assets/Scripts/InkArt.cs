@@ -94,7 +94,8 @@ namespace Liminal
             Carve(t,U*9.29f+R*.09f,new V(1.59f,.61f,.1f),Red,3);
         }
         readonly RaycastHit[] viewHits=new RaycastHit[32];
-        float zoom=7.4f,zoomGoal=7.4f,armLength=24;
+        float zoom=7.4f,zoomGoal=7.4f,armLength=24,shoulderRoom=.65f;
+        const float ArmRail=.4f, ExtraRoom=.65f;
         bool closeView;
 
         // Sweep from inside the hero capsule, including the offset to the shoulder.
@@ -117,7 +118,12 @@ namespace Liminal
                     var relay=h.rigidbody.GetComponent<CollisionRelay>();
                     if(relay&&relay.body!=null&&relay.body.kind!=4)continue;
                 }
-                length=Mathf.Min(length,Mathf.Max(0,h.distance-.04f));
+                float safe=Mathf.Max(0,h.distance-.04f);
+                if(safe>=length)continue;
+                length=safe;
+#if ASTER_QA || UNITY_EDITOR
+                if(traceCamera)cameraBlock=h.collider;
+#endif
             }
             return source+dir*length;
         }
@@ -132,14 +138,20 @@ namespace Liminal
             V anchor=CameraStop(body,body+axis*.56f);
             V view=anchor;
             if(!first){
-                var desired=anchor+facing*new V(.4f,.55f,-zoom);
-                // Sweep the direct line too. At a corner an L-shaped route could peek past a wall.
-                var stop=CameraStop(body,CameraStop(anchor,desired));
+                // Keep the boom inside the hero's shoulder width. An open shoulder
+                // can move sideways, never reach farther around a corner.
+                var rail=anchor+facing*new V(ArmRail,.55f,-zoom);
+                var core=CameraStop(body,CameraStop(anchor,rail));
+                var right=facing*R;
+                float fraction=Mathf.Clamp01(V.Dot(anchor-core,facing*F)/zoom);
+                var side=CameraStop(core,core+right*(ExtraRoom*fraction));
+                shoulderRoom=Mathf.Min((side-core).magnitude,shoulderRoom+Time.unscaledDeltaTime*4);
+                var target=core+right*shoulderRoom;
+                var stop=CameraStop(body,CameraStop(anchor,target));
                 var offset=stop-body;
                 armLength=Mathf.Min(offset.magnitude,armLength+Time.unscaledDeltaTime*13);
-                view=body+offset.normalized*armLength;
-                view=CameraStop(anchor,view);
-                view=CameraStop(body,view);
+                // The interpolated view must still pass both direct sweeps.
+                view=CameraStop(body,CameraStop(anchor,body+offset.normalized*armLength));
             }
             // Forward depth determines how much of the reticle the hat covers.
             // Keep a small release band to avoid toggling the rig against uneven stone.

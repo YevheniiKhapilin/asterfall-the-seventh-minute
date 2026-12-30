@@ -9,10 +9,10 @@ python3 Tools/bestiary.py --check
 if [ "$#" = 0 ]; then set -- Mac Windows Linux; fi
 for platform in "$@"; do
   case "$platform" in
-    Mac|QA) target=OSXUniversal ;;
+    Mac|LocalMac|QA) target=OSXUniversal ;;
     Windows) target=Win64 ;;
     Linux) target=Linux64 ;;
-    *) echo "Use QA, Mac, Windows or Linux"; exit 1 ;;
+    *) echo "Use QA, LocalMac, Mac, Windows or Linux"; exit 1 ;;
   esac
   "$editor" -batchmode -nographics -quit -projectPath "$PWD" -buildTarget "$target" -executeMethod "Release.$platform" -logFile "$PWD/Logs/Build-$platform.log"
 done

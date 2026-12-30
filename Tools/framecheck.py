@@ -4,10 +4,12 @@ import re
 import shutil
 import subprocess
 import struct
+import sys
 
 root=Path(__file__).resolve().parents[1]
 exe=root/"Builds/QA/Asterfall.app/Contents/MacOS/Asterfall"
 runs={"frame-test":("FRAME CHECK COMPLETE",("toll","return")),
+      "gravity-art":("GRAVITY ART COMPLETE",("scale-close","scale-side","scale-road","scale","rail","gangway")),
       "home-art":("HOME ART COMPLETE",("lantern-ash","ward-house","ward-return","bed-guide","ward-quilt","rest")),
       "wild-art":("WILD ART COMPLETE",("hare","heron","camp-guide","campfire","sheltered","kitchen"))}
 
@@ -31,6 +33,12 @@ def capture(width,height,probe):
             raise SystemExit(f"Missing timing samples in {log}")
         for row in rows:
             print(size,row)
+    if probe=="gravity-art":
+        rows=re.findall(r"^TURN cap .+$",text,re.M)
+        if len(rows)!=6 or len({r.split(" / tick 15 ")[1] for r in rows})!=1:
+            raise SystemExit(f"Gravity changed between caps in {log}")
+        for row in rows:
+            print(size,row)
     for label in labels:
         photo=Path(output.group(1).strip())/(label+".png")
         with photo.open("rb") as f:
@@ -41,6 +49,10 @@ def capture(width,height,probe):
     print(size,probe,len(labels),"screenshots")
 
 if __name__=="__main__":
-    for w,h in [(1280,800),(1920,1080)]:
+    sizes=[(1280,800),(1920,1080)]
+    if "--matrix" in sys.argv:
+        sizes.extend([(1280,720),(2560,1440),(3840,2160),(2560,1080)])
+    for w,h in sizes:
         for name in runs:
-            capture(w,h,name)
+            if (w,h) in sizes[:2] or name in ("gravity-art","home-art"):
+                capture(w,h,name)

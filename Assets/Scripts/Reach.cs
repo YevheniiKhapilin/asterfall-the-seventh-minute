@@ -133,7 +133,7 @@ namespace Liminal
             Tree(new V(8,0,6),1.2f);Tree(new V(-9,0,-5),.9f);
             Tower(new V(-5,0,13),12,true);
             Shape(stage,new V(-5,6,11.67f),new V(1.7f,5,.13f),Red);
-            LanternAsh();
+            LanternAsh();BuildFerry();
             for(int i=0;i<CountSites;i++){
                 hue=book.tales[i].color;
                 Tower(Centre(i)+F*12+R*(i%2==0?5:-5),18+i%4*3,true);
@@ -188,7 +188,7 @@ namespace Liminal
             span.localRotation=Quaternion.LookRotation(top-start);span.gameObject.SetActive(false);
             Island(top,8,7,false);
             Mark("forge",id,top,"Sky forge",Gold);
-            for(int j=0;j<3;j++)Hoop(stage,start+U*(2+j*3),2+j*.25f,Mint);
+            ForgeVanes(start);
             if(id>=8)Inheritance(id);
             RaiseVault(id);SurveyPosts(id);Belfry(id);
             stage=world;context=99;hue=old;

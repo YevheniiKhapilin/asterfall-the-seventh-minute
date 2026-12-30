@@ -15,6 +15,7 @@ namespace Liminal
         public bool Active(Game g)
         {
             var c=g.game;
+            if(action=="ferry")return index==0?c.ferry<3:c.ferry==3;
             if(action=="hub")return c.ending<0;
             if(action=="plot"){
                 var house=c.chapters[area];

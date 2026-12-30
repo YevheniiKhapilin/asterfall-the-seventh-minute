@@ -134,12 +134,16 @@ namespace Liminal
         }
         void Garden(Transform parent,int districtId){
             var rng=new System.Random(8926+districtId*171);
+            bool besideScale=false;
             float roll()=>(float)rng.NextDouble();
             void Dot(V p,V scale,Quaternion rot,string pigment,int model){
                 if(!strokes.TryGetValue(pigment,out var brush))strokes[pigment]=brush=new List<CombineInstance>();
                 brush.Add(new CombineInstance{mesh=Cut(model),transform=Matrix4x4.TRS(p,rot,scale)});
             }
             void Part(V a,V b,float width,string pigment,int model){
+                // Keep drawing the same random sequence outside the timber apron.
+                // A wall walk puts the shoulder camera down among the sedges.
+                if(besideScale)return;
                 V line=b-a;
                 Dot((a+b)*.5f,new V(width,line.magnitude,width),Quaternion.FromToRotation(U,line),pigment,model);
             }
@@ -157,6 +161,7 @@ namespace Liminal
                 V centre=Quaternion.AngleAxis(a,U)*F*(6+roll()*(districtId<0?12:29));
                 if(Mathf.Abs(centre.x)<3||districtId>=0&&(Mathf.Abs(Mathf.Abs(centre.x)-17)<5&&centre.z< -22))continue;
                 if((centre-new V(8,0,8)).sqrMagnitude<17)continue;
+                besideScale=districtId<0&&centre.z>11.5f&&centre.x> -9&&centre.x< -1;
                 if(j%4==0)Bush(centre-U*.18f,Part,j+districtId);
                 for(int i=0;i<7;i++){
                     var d=Quaternion.AngleAxis(roll()*360,U)*R;

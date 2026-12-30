@@ -336,6 +336,7 @@ namespace Liminal
             probe=true;
             if(args.Contains("-feel-test")){TestFeel();Application.Quit();yield break;}
             if(args.Contains("-ward-test")){yield return WardSoak();Application.Quit();yield break;}
+            if(args.Contains("-gravity-test")){TestGravity();Application.Quit();yield break;}
             if(args.Contains("-home-test")){TestHome();Application.Quit();yield break;}
             if(args.Contains("-wild-test")){TestWild();Application.Quit();yield break;}
             if(args.Contains("-toll-test")){TestTolls();Application.Quit();yield break;}
@@ -346,9 +347,15 @@ namespace Liminal
             Directory.CreateDirectory(folder);
             Debug.Log("PROBE DIR "+folder);
             capturingFrames=args.Contains("-frame-test")||args.Contains("-wild-art")||args.Contains("-home-art");
+            if(args.Contains("-gravity-art")){capturingFrames=true;yield return GravityArt();Application.Quit();yield break;}
             if(args.Contains("-home-art")){yield return HomeArt();Application.Quit();yield break;}
             if(args.Contains("-frame-test")){yield return FrameRoute();Application.Quit();yield break;}
             if(args.Contains("-wild-art")){yield return WildArt();Application.Quit();yield break;}
+            if(args.Contains("-ferry-crew")){
+                int cut=Array.IndexOf(args,"-cut");
+                yield return FerryCrew(args.Contains("-crewGuest"),args.Contains("-rejoin"),cut<0?"normal":args[cut+1]);
+                Application.Quit();yield break;
+            }
             int sleepTest=Array.IndexOf(args,"-sleep-crew");
             if(sleepTest>=0){
                 yield return TestCrewRest(args.Contains("-crewGuest"),int.Parse(args[sleepTest+1]));

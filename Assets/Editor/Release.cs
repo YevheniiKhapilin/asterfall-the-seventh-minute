@@ -25,6 +25,7 @@ public static class Release
         AssetDatabase.SaveAssets();
     }
     public static void QA()=>Build(BuildTarget.StandaloneOSX,"QA/Asterfall.app",true);
+    public static void LocalMac()=>Build(BuildTarget.StandaloneOSX,"LocalMac/Asterfall.app");
     public static void Mac()=>Build(BuildTarget.StandaloneOSX,"macOS/Asterfall.app");
     public static void Windows()=>Build(BuildTarget.StandaloneWindows64,"Windows/Asterfall.exe");
     public static void Linux()=>Build(BuildTarget.StandaloneLinux64,"Linux/Asterfall.x86_64");

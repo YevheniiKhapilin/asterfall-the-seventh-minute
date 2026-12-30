@@ -198,7 +198,10 @@ namespace Liminal
         void Use(Body b,string verb,int index,int expectedStage=0)
         {
             var m=Nearest(b);
-            if(m==null || index!=m.index || (verb!=m.action&&!(m.action=="talk"&&(verb=="give"||verb=="sell"||verb=="kill"))))return;
+            if(m==null || index!=m.index || (verb!=m.action&&!(m.action=="talk"&&(verb=="give"||verb=="sell"||verb=="kill")))){
+                if(verb=="ferry")Feedback(b,game.ferry==4?"Locker already claimed":"Step closer to the scale");
+                return;
+            }
             if(m.action=="plot"&&b!=me&&expectedStage!=m.area*4+game.chapters[m.area].house)return;
             int old=context;context=m.area;
             try{ApplyUse(b,m,verb,index);}finally{context=old;}
@@ -208,6 +211,7 @@ namespace Liminal
             switch(verb){
                 case "trace":case "cache":case "dial":case "balance":case "relic":case "stairs":
                     VaultAct(b,verb,index);break;
+                case "ferry":FerryUse(b,index);break;
                 case "ash":
                     if(!game.journal.Contains(AshNote)){game.Note(AshNote);Save();}
                     break;
@@ -250,7 +254,7 @@ namespace Liminal
         {
             if(guest){
                 int phase=action=="plot"&&near!=null?near.area*4+game.chapters[near.area].house:0;
-                Send(new Order{action=action,option=id,key=phase});
+                Send(new Order{action=action,option=id,key=phase,building=building});
             }else Use(me,action,id);
         }
         void Interact()
@@ -302,9 +306,12 @@ namespace Liminal
             if(guest)Send(me.input);
             if(panel=="")panel="pause";
         }
+        // A probe supplies orders through the usual movement and action handlers.
+        // Never mix a desktop mouse delta, wheel or held key into that replay.
+        bool Pressed(KeyCode key)=>!probe&&Input.GetKeyDown(key);
         void Update()
         {
-            bool free=panel!=""||me==null;
+            bool free=probe||panel!=""||me==null;
             Cursor.lockState=free?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=free;
             Time.timeScale=playing&&Frozen?0:1;
             AudioListener.pause=playing&&Frozen;
@@ -326,7 +333,7 @@ namespace Liminal
             }
             NetworkTick();
             breeze.volume=Mathf.MoveTowards(breeze.volume,Tempest?.79f:.22f,Time.deltaTime);
-            Track();FieldArt();WeatherArt();
+            Track();FieldArt();WeatherArt();FerryArt();
             Shader.SetGlobalFloat("_SkyLight",daylight);
             sky.SetColor("_Zenith",Color.Lerp(Dye("211B32"),Dye("535059"),daylight));
             var mist=Color.Lerp(Dye("49415D"),Dye("CEBB90"),daylight);
@@ -335,57 +342,58 @@ namespace Liminal
             near=Nearest(me);FindSupplies();
             if(unfocused&&!probe)return;
             if(panel=="rest"){
-                if(Input.GetKeyDown(KeyCode.Escape))LeaveBed();
-                else if(Input.GetKeyDown(KeyCode.Alpha1))RequestRest(1);
-                else if(Input.GetKeyDown(KeyCode.Alpha2))RequestRest(2);
+                if(Pressed(KeyCode.Escape))LeaveBed();
+                else if(Pressed(KeyCode.Alpha1))RequestRest(1);
+                else if(Pressed(KeyCode.Alpha2))RequestRest(2);
                 return;
             }
             if(building&&(panel!=""||Court))DropPreview();
-            if(panel==""&&!Court&&Input.GetKeyDown(KeyCode.N)){
+            if(panel==""&&!Court&&Pressed(KeyCode.N)){
                 if(building)DropPreview();else OpenBook(2,part);
                 return;
             }
-            if(building&&Input.GetKeyDown(KeyCode.Escape)){DropPreview();return;}
-            if(Input.GetKeyDown(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
+            if(building&&Pressed(KeyCode.Escape)){DropPreview();return;}
+            if(Pressed(KeyCode.Escape)){panel=panel==""?"pause":"";return;}
             if(panel=="pack"&&typingKit)return;
-            if(panel=="pack"&&page==0)CampKeys();
-            if(Input.GetKeyDown(KeyCode.B)){if(panel=="pack")panel="";else OpenBook(0,CampSuggestion());return;}
-            if(!Court&&Input.GetKeyDown(KeyCode.M)){panel=panel=="map"?"":"map";return;}
-            if(Input.GetKeyDown(KeyCode.K)){panel=panel=="guide"?"":"guide";return;}
-            if(Input.GetKeyDown(KeyCode.J)){panel=panel=="journal"?"":"journal";return;}
+            if(!probe&&panel=="pack"&&page==0)CampKeys();
+            if(Pressed(KeyCode.B)){if(panel=="pack")panel="";else OpenBook(0,CampSuggestion());return;}
+            if(!Court&&Pressed(KeyCode.M)){panel=panel=="map"?"":"map";return;}
+            if(Pressed(KeyCode.K)){panel=panel=="guide"?"":"guide";return;}
+            if(Pressed(KeyCode.J)){panel=panel=="journal"?"":"journal";return;}
             if(panel!=""){
                 if(!guest)me.input=new Order{aim=eye.transform.forward};
                 return;
             }
             V nextUp=RotateView(axis,me.up,heading,(reducedMotion?3.2f:4.6f)*Time.deltaTime);
-            heading=Quaternion.FromToRotation(axis,nextUp)*heading;
+            heading=V.ProjectOnPlane(FloorTurn(axis,nextUp,heading)*heading,nextUp).normalized;
             axis=nextUp;
-            heading=Quaternion.AngleAxis(Input.GetAxisRaw("Mouse X")*sens,axis)*heading;
-            pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-83,83);
-            if(Input.GetKeyDown(KeyCode.U))CycleLesson();
-            if(Input.GetKeyDown(KeyCode.V))first=!first;
-            if(Input.GetKeyDown(KeyCode.E)){Interact();return;}
-            if(Input.GetKeyDown(KeyCode.Tab)){panel="help";return;}
-            for(int i=0;i<8;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))selected=i;
-            int wheel=Math.Sign(Input.mouseScrollDelta.y);
-            if(building)part=(part+wheel+parts.Length)%parts.Length;
-            else if(Input.GetKey(KeyCode.LeftAlt))selected=(selected+wheel+8)%8;
-            else zoomGoal=Mathf.Clamp(zoomGoal-Input.mouseScrollDelta.y*1.35f,2.4f,23);
-            V aim=eye.transform.forward;
-            if(!first&&Physics.Raycast(eye.transform.position,aim,out var look,zoom+48,~0,QueryTriggerInteraction.Ignore)&&look.rigidbody!=me.rb){
-                V toward=look.point-me.pos-me.up*.52f;
-                if(V.Dot(toward,aim)>.1f)aim=toward.normalized;
+            if(!probe){
+                heading=Quaternion.AngleAxis(Input.GetAxisRaw("Mouse X")*sens,axis)*heading;
+                pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-83,83);
             }
-            var o=new Order{aim=aim,building=building,view=eye.transform.forward,move=heading*Input.GetAxisRaw("Vertical")+V.Cross(axis,heading)*Input.GetAxisRaw("Horizontal"),
-                glide=Input.GetKey(KeyCode.Space),fast=Input.GetKey(KeyCode.LeftShift),option=selected};
-            o.key=Input.GetKeyDown(KeyCode.Y)?13:Input.GetKeyDown(KeyCode.Z)?10:Input.GetKeyDown(KeyCode.X)?11:Input.GetKeyDown(KeyCode.H)?12:Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
-                Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.LeftControl)||Input.GetKeyDown(KeyCode.C)?5:
-                Input.GetKeyDown(KeyCode.Q)?8:Input.GetMouseButton(0)?6:Input.GetMouseButton(1)?7:0;
-            if(building){
+            if(!building&&Pressed(KeyCode.U))CycleLesson();
+            if(Pressed(KeyCode.V))first=!first;
+            if(Pressed(KeyCode.E)){Interact();return;}
+            if(Pressed(KeyCode.Tab)){panel="help";return;}
+            int number=-1;
+            if(!building)for(int i=0;i<powers.Length;i++)
+                if(Pressed((KeyCode)((int)KeyCode.Alpha1+i)))number=i;
+            if(!probe)ChooseField(number,Input.mouseScrollDelta.y,FieldDetail);
+            V aim=SightLine(eye.transform.position,eye.transform.forward,me,first);
+            V move=probe?O:FloorMove(axis,heading,me.up,Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical"));
+            var o=new Order{aim=aim,building=building,view=eye.transform.forward,move=move,bearing=FloorMove(axis,heading,me.up,0,1),
+                glide=!probe&&Input.GetKey(KeyCode.Space),fast=!probe&&Input.GetKey(KeyCode.LeftShift),option=selected};
+            o.key=Pressed(KeyCode.Y)?13:Pressed(KeyCode.Z)?10:Pressed(KeyCode.X)?11:Pressed(KeyCode.H)?12:Pressed(KeyCode.T)?9:Pressed(KeyCode.Space)?1:Pressed(KeyCode.F)?2:Pressed(KeyCode.G)?3:
+                Pressed(KeyCode.R)?4:Pressed(KeyCode.LeftControl)||Pressed(KeyCode.C)?5:
+                Pressed(KeyCode.Q)?8:!probe&&Input.GetMouseButton(0)?6:!probe&&Input.GetMouseButton(1)?7:0;
+            if(building&&!probe){
                 Blueprint(o);
-                if(o.key==6||o.key==7||o.key==8)o.key=0;
+                if(ToolConflict(o.key))o.key=0;
             }
             if(o.key==13)o.option=lesson;
+#if ASTER_QA || UNITY_EDITOR
+            if(probe&&guest&&crewWalk!=O)o.move=crewWalk;
+#endif
             me.input=o;
             if(guest){elapsed+=Time.deltaTime;if(elapsed>.033f||o.key!=0){Send(o);elapsed=0;}}
             else if(o.key!=0)Act(me,o.key,o.option);
@@ -406,6 +414,9 @@ namespace Liminal
             if(me==null)return;
             LookAlive();
             if(!Conversation())Follow();
+#if ASTER_QA || UNITY_EDITOR
+            if(probe)ObserveEye();
+#endif
             foreach(var b in bodies.Values){
                 if(b.removed)continue;
                 if(b.human)b.weapon=Stats(b).weapon;

@@ -220,7 +220,7 @@ namespace Liminal
             string fixture=Path.Combine(Application.isEditor?Application.dataPath+"/..":Environment.CurrentDirectory+"/../..","Tools/Migration/60a5acb.json");
             File.Copy(Path.GetFullPath(fixture),path);
             var prior=saves.Load(path);
-            Check(prior.Valid()&&prior.time==1199.5f&&prior.chapters[2].hunted&&prior.Player("Keeper").cakes==1&&
+            Check(prior.Valid()&&prior.ferry==0&&prior.ferryAt==0&&prior.time==1199.5f&&prior.chapters[2].hunted&&prior.Player("Keeper").cakes==1&&
                 prior.Player("Guest-OldCrew").food==48&&prior.structures[1].support==1&&prior.nextHunter==0,"load frozen pre-ward v3 slot");
             ExtendLegacy(prior,path);
             path=Path.Combine(root,"roundtrip.json");
@@ -304,18 +304,26 @@ namespace Liminal
             party.Clear();var floor=Cabin();
             panel="";first=false;expires=0;
             me.rb.position=floor-F*5-R*2+U*1.1f;
-            heading=F;pitch=2;zoomGoal=zoom=4;
+            me.rb.linearVelocity=O;me.input=new Order{aim=F,view=F,bearing=F};
+            axis=U;heading=F;pitch=2;zoomGoal=zoom=4;
+            Physics.SyncTransforms();
             yield return Capture("ward-house");
+            Check(heading==F&&axis==U&&pitch==2&&zoom==4&&me.input.move==O,"scripted view and movement remain neutral");
+            ReplayOffsetView();
+            Check(TraceView("outcrop"),"inner rail actually hits glacial erratic under 2.08 m");
             Check(closeView,"outcrop hides the rig in a compressed camera view");
             me.rb.position=floor-F*5+U*1.1f;me.rb.linearVelocity=O;
             zoomGoal=zoom=2.4f;pitch=-23; // Legal zoom and 2.18 m forward depth.
             yield return new WaitForSecondsRealtime(.42f);
+            Check(Mathf.Abs(ForwardDepth-2.18f)<.015f,"outward depth "+ForwardDepth);
             Check(closeView,"rig stays hidden inside the camera release band");
             zoomGoal=zoom=4;pitch=2;
             yield return Capture("ward-return");
+            TraceView("release");
             Check(!closeView,"rig visible when camera clears the stone");
             zoomGoal=zoom=2.4f;pitch=-23; // Legal zoom and 2.18 m forward depth.
             yield return new WaitForSecondsRealtime(.42f);
+            Check(Mathf.Abs(ForwardDepth-2.18f)<.015f,"inward depth "+ForwardDepth);
             Check(!closeView,"rig stays visible approaching the same distance");
             OpenBook(2,8);yield return Capture("bed-guide");
             panel="";ByQuilt(me,floor);heading=(F-R*.84f).normalized;pitch=34;first=true;expires=0;

@@ -288,6 +288,9 @@ namespace Liminal
         public float time,pulseUntil,nextHunter;
         public bool battle;
         public int lessons,practice,buildRevision;
+        // Site 1, Meral's ferry. Old saves start with an untouched catch.
+        public int ferry;
+        public float ferryAt;
         public int seed=71407;
         public List<EarthEdit> earth=new List<EarthEdit>();
         public int version=3, age=-1, ending=-1, mission=-1, seals;
@@ -418,7 +421,7 @@ namespace Liminal
             }
             return true;
         }
-        public bool Valid() => version==3 && nextHunter>=0&&!float.IsInfinity(nextHunter)&&pulseUntil>=0&&!float.IsInfinity(pulseUntil) && time>=0&&!float.IsInfinity(time)&&ValidBuilds() && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
+        public bool Valid() => version==3 && ferry>=0 && ferry<=4 && ferryAt>=0 && ferryAt<=time && nextHunter>=0&&!float.IsInfinity(nextHunter)&&pulseUntil>=0&&!float.IsInfinity(pulseUntil) && time>=0&&!float.IsInfinity(time)&&ValidBuilds() && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
             && (age<0 || firstAct?.Length==8&&firstAct.All(ValidChapter))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
             && seals>=0&&seals<=7&&(mission>=0?age>=0:seals==0)&&(seals!=7||ending>=0)

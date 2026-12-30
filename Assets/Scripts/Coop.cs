@@ -21,7 +21,7 @@ namespace Liminal
         public float food,water,heat,empty,fed,combat,stamina;
         public bool hostile;
         public float windup,reaction,reachTime,spent,broken,dry,armorDelay;
-        public V p,u,recoil;
+        public V p,u,recoil,velocity;
         public Quaternion q;
         public string owner;
         public float stable,drive,attack,cast;
@@ -60,7 +60,7 @@ namespace Liminal
         }
         async void Connect(bool join,bool loop=false)
         {
-            if(busy||online)return;
+            if(busy||online||net)return;
             busy=true;error="";
             try{
                 var go=new GameObject("Crew");
@@ -70,6 +70,9 @@ namespace Liminal
                 string id=Guid.NewGuid().ToString("N");
                 string pass="";
                 invite="";
+#if ASTER_QA || UNITY_EDITOR
+                if(loop&&join&&probePeer!=null)id=probePeer;
+#endif
                 if(loop)transport.SetConnectionData("127.0.0.1",7977);
                 else if((join&&code.Contains("/"))||(!join&&string.IsNullOrEmpty(Application.cloudProjectId))){
                     string ip;
@@ -117,6 +120,7 @@ namespace Liminal
                 if(!(join?net.StartClient():net.StartHost()))throw new Exception("Could not start the transport.");
                 net.CustomMessagingManager.RegisterNamedMessageHandler("order",Receive);
                 net.CustomMessagingManager.RegisterNamedMessageHandler("world",Observe);
+                if(join)net.CustomMessagingManager.RegisterNamedMessageHandler("notice",ReadNotice);
                 if(join){
                     playing=true;panel="waiting";local=-1;
                 }else{Play();if(!playing)StopNet();}
@@ -129,17 +133,49 @@ namespace Liminal
             if(id==0)return;
             needsSync=true;
         }
+        // Netcode drains queued messages before the disconnect callback. Once a
+        // close is requested, a queued interaction can no longer change this campaign.
+        readonly System.Collections.Generic.HashSet<ulong> closingPeers=new System.Collections.Generic.HashSet<ulong>();
+        void ClosePeer(ulong id){
+            if(closingPeers.Add(id))net.DisconnectClient(id);
+        }
         void Left(ulong id)
         {
             if(!online)return;
+            if(probe)Debug.Log("PROBE left "+id+" / guest "+guest+" / party "+party.Count);
             if(guest){lost=true;return;}
+            closingPeers.Remove(id);names.Remove(id);
             ResetRest("A traveller disconnected");
             if(party.TryGetValue((int)id,out var b)){Remember(b);Vanish(b);party.Remove((int)id);bodies.Remove((int)id);Destroy(b.rb.gameObject);Rescale();Save();}
         }
         void StopNet()
         {
             online=false;guest=false;lost=false;
-            if(net){net.Shutdown();Destroy(net.gameObject);net=null;}
+            if(!net)return;
+            var closing=net;
+            closing.OnClientConnectedCallback-=Joined;
+            closing.OnClientDisconnectCallback-=Left;
+            // Shutdown queues a transport close for the next network update. Destroying
+            // the driver this frame leaves the host with a ghost character until timeout.
+            closing.Shutdown();
+            StartCoroutine(FinishClose(closing));
+        }
+        System.Collections.IEnumerator FinishClose(NetworkManager closing){
+            while(closing&&closing.ShutdownInProgress)yield return null;
+            if(closing)Destroy(closing.gameObject);
+            if(net==closing){net=null;names.Clear();closingPeers.Clear();}
+        }
+        void Feedback(Body actor,string text){
+            if(actor==me){Flash(text);return;}
+            if(guest||!online||!net||!net.IsServer||closingPeers.Contains((ulong)actor.id)||!net.ConnectedClients.ContainsKey((ulong)actor.id))return;
+            using var writer=new FastBufferWriter(512,Allocator.Temp);
+            writer.WriteValueSafe(text);
+            net.CustomMessagingManager.SendNamedMessage("notice",(ulong)actor.id,writer,NetworkDelivery.ReliableSequenced);
+        }
+        void ReadNotice(ulong sender,FastBufferReader reader){
+            if(!guest||sender!=0||reader.Length>512)return;
+            reader.ReadValueSafe(out string text);
+            Flash(text);
         }
         void Send(Order o)
         {
@@ -150,7 +186,7 @@ namespace Liminal
         }
         void Receive(ulong sender,FastBufferReader r)
         {
-            if(guest||!playing||sender==0||r.Length>1024)return;
+            if(!online||guest||!playing||sender==0||r.Length>1024||closingPeers.Contains(sender)||!net.ConnectedClients.ContainsKey(sender))return;
             r.ReadValueSafe(out string json,true);
             var o=JsonUtility.FromJson<Order>(json);
             if(o==null)return;
@@ -158,11 +194,14 @@ namespace Liminal
                 if(o.action!="join"||party.Count>=4)return;
                 string tag=net.ConnectedClients[sender].ClientId.ToString();
                 if(names.TryGetValue(sender,out var name))tag=name;
-                if(party.Values.Any(x=>x.owner==tag)){net.DisconnectClient(sender);return;}
+                if(party.Values.Any(x=>x.owner==tag)){ClosePeer(sender);return;}
                 AddPlayer((int)sender,tag);Save();return;
             }
             if(!string.IsNullOrEmpty(o.action)){
                 if(o.action=="build"||o.action=="remove"){BuildCommand(b,o);return;}
+                // An interaction and the preceding movement packet can arrive out of order.
+                // Read mode on the reliable interaction itself.
+                if(o.action=="ferry"&&o.building){Feedback(b,"N   Leave construction to use the scale");return;}
                 if(o.action=="rest"){Vote(b,o);return;}
                 if(o.action=="ward"){ToggleWard(b,o);return;}
                 if(o.action=="ring"){StrikeBell(b,o.option);return;}
@@ -173,7 +212,8 @@ namespace Liminal
                 if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option,o.key);
                 return;
             }
-            if(!(o.view.sqrMagnitude<=1.1f&&o.aim.sqrMagnitude<=1.1f&&o.move.sqrMagnitude<=2.1f))return;
+            if(!(o.view.sqrMagnitude<=1.1f&&o.move.sqrMagnitude<=2.1f&&o.bearing.sqrMagnitude<=1.1f))return;
+            if(!(o.aim.sqrMagnitude<=1.1f)){if(o.key!=4)return;o.aim=O;}
             b.input=o;b.mark=Time.unscaledTime;
             Act(b,o.key,o.option);
         }
@@ -218,7 +258,7 @@ namespace Liminal
                     pack.fed=p.fed;pack.empty=p.empty;b.combat=p.combat;
                     b.dry=p.dry;b.RestoreHit(Time.time,p.armorDelay);
                 }
-                b.home=p.home;b.swing=p.swing;b.recoil=p.recoil;b.enemyShot=p.hostile;
+                b.hostVelocity=p.velocity;b.home=p.home;b.swing=p.swing;b.recoil=p.recoil;b.enemyShot=p.hostile;
                 b.anchored=p.anchored;b.reaction=p.reaction;b.reachTime=p.reachTime;b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
                 b.rb.rotation=p.q;b.drive=p.drive;b.grounded=p.ground;b.attack=p.attack;b.cast=p.cast;
             }
@@ -258,11 +298,11 @@ namespace Liminal
                     stamina=b.human?Stats(b).stamina:0,empty=b.human?Stats(b).empty:0,fed=b.human?Stats(b).fed:0,combat=b.combat,
                     dry=Mathf.Max(b.dry,0),armorDelay=b.human?b.ArmorDelay(Time.time):0,
                     spent=b.human?Stats(b).spent:0,broken=b.human?Stats(b).broken:0,swing=b.swing,recoil=b.recoil,hostile=b.enemyShot,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
-                    max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,anchored=b.anchored,attack=b.attack,cast=b.cast}).ToArray()};
+                    max=b.limit,owner=b.owner,velocity=b.human?b.rb.linearVelocity:O,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,anchored=b.anchored,attack=b.attack,cast=b.cast}).ToArray()};
             var data=JsonUtility.ToJson(s);
             using var w=new FastBufferWriter(data.Length*2+16,Allocator.Temp);
             w.WriteValueSafe(data);
-            foreach(var id in net.ConnectedClientsIds)if(id!=0)net.CustomMessagingManager.SendNamedMessage("world",id,w,NetworkDelivery.ReliableFragmentedSequenced);
+            foreach(var id in net.ConnectedClientsIds)if(id!=0&&!closingPeers.Contains(id))net.CustomMessagingManager.SendNamedMessage("world",id,w,NetworkDelivery.ReliableFragmentedSequenced);
             needsSync=false;
         }
     }
