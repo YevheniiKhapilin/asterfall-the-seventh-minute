@@ -69,13 +69,15 @@ namespace Liminal
                     +R*(.038f*swing)+recoil*(.15f*hit)+F*(extension*.24f);
                 root.localRotation=Quaternion.Euler(lean*6+landing*13+hit*recoil.z*19,8*swing+twist,-3*swing-6*lean*travel.x-hit*recoil.x*22);
                 mask.localRotation=Quaternion.Euler(1.7f*Mathf.Sin(Time.time*2)-lean*4+hit*12,-6*swing,1.8f*Mathf.Cos(Time.time*1.4f));
+                legs.localRotation=Quaternion.Euler(0,-11*swing-twist*.42f,swing*2);
+                arms.localRotation=Quaternion.Euler(-2*lean,swing*4,2*swing);
                 for(int i=0;i<2;i++){
                     int sign=i==0?1:-1;
                     float t=Mathf.Repeat(gait+.5f*i,1);
                     float flight=Mathf.Clamp01((t-contact)/(1-contact));
                     float slide=t<contact?contact*.5f-t:contact*(Mathf.SmoothStep(0,1,flight)-.5f);
                     float lift=Mathf.Sin(flight*Mathf.PI)*weight*(.16f+.15f*lean);
-                    V foot=carrier.TransformPoint(R*sign*.17f+travel*(slide*stride*weight));
+                    V foot=carrier.TransformPoint(R*sign*.135f+travel*(slide*stride*weight));
                     V normal=up;
                     V sole=foot-up*.855f;
                     if(touching&&Physics.Raycast(foot,-up,out var floor,1.38f,~0,QueryTriggerInteraction.Ignore)
@@ -86,15 +88,20 @@ namespace Liminal
                     Bend(i,V.Lerp(sole+up*lift,tucked,air),V.Slerp(normal,up,air));
                     float arm=sign*swing*31-9;
                     float side=sign*(6+air*56);
-                    if(i==0){arm+=attack.x;side+=attack.z;}
+                    if(i==0){arm+=attack.x-74*extension;side+=attack.z;}
                     else arm-=gestureWeight*76+hit*49;
                     limbs[i+2].localRotation=Quaternion.Euler(arm-air*20-hit*18,i==0?attack.y:hit*12,side);
                     if(i==0){
-                        limbs[2].localPosition=R*.39f-U*.02f+F*extension;
+                        // Let the shoulder roll forward without separating the sleeve from the chest.
+                        limbs[2].localPosition=R*.249f+F*(.19f*extension);
                         haft.localRotation=Quaternion.Euler(-arm*.73f-9,0,0);
                     }
                 }
-                scarf.localRotation=Quaternion.Euler(9+lean*32+air*24+5*Mathf.Sin(Time.time*7),swing*7,0);
+                scarf.localRotation=Quaternion.Euler(4+lean*20+air*16+2*Mathf.Sin(Time.time*7),swing*7,0);
+                elbows[0].localRotation=Quaternion.Euler(-12+Mathf.Abs(swing)*7,0,0);
+                elbows[1].localRotation=Quaternion.Euler(-16-lean*24-gestureWeight*8,0,0);
+                for(int i=0;i<2;i++)tails[i].localRotation=Quaternion.Euler(
+                    4+lean*17+air*25+(i==0?1:-1)*swing*13,swing*4,(i==0?1:-1)*lean*5);
             }
         }
         void PulseQuest(Body b,Point m){

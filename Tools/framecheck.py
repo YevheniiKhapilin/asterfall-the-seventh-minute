@@ -25,7 +25,7 @@ def capture(width,height,probe):
     text=log.read_text(errors="replace")
     finish,labels=runs[probe]
     output=re.search(r"^PROBE DIR (.+)$",text,re.M)
-    if result.returncode or not output or f"{finish} {size}" not in text or re.search(r"Exception:|Shader error|FAILED |only with the built-in renderer",text):
+    if result.returncode or not output or f"{finish} {size}" not in text or re.search(r"Exception:|Shader error|Rendering stopped|FAILED |only with the built-in renderer",text):
         raise SystemExit(f"Inspect {log}")
     if probe=="frame-test":
         rows=re.findall(r"^FRAME cap .+$",text,re.M)

@@ -48,6 +48,7 @@ namespace Liminal
                 int n=frames.Count;
                 double low=1/frames.Skip(n-(int)Math.Ceiling(n*.01)).Average();
                 Debug.Log(FormattableString.Invariant($"BENCH RESULT {area} {n} {n/(last-start):F2} {low:F2} {1000*(last-start)/n:F2} {construct:F2} {alloc/n}"));
+                Debug.Log(FormattableString.Invariant($"BENCH P95 {area} {1000*frames[(int)Math.Ceiling(n*.95)-1]:F2} ms"));
             }
             Debug.Log("BENCH DONE");
             Application.Quit();

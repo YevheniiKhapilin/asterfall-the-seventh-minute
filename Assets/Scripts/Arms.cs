@@ -54,7 +54,7 @@ namespace Liminal
                 if(style==equipped)return;
                 equipped=style;
                 if(haft){haft.gameObject.SetActive(false);Object.Destroy(haft.gameObject);}
-                haft=world.Group("Grip",-U*.61f,limbs[2]);
+                haft=world.Group("Grip",-U*.295f+F*.024f,elbows[0]);
                 bowArt=world.WeaponArt(haft,style);
             }
         }

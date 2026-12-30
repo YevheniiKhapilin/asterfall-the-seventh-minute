@@ -46,6 +46,9 @@ namespace Liminal
         }
         void Mould(Body b){
             var t=b.art;var f=guide.species[b.species];int family=f.family;
+            if(b.kind==1&&(f.id=="foe.moth.0"||f.id=="foe.hound.0")){
+                b.render=new BeastRig(this,b,f.id=="foe.moth.0");return;
+            }
             string accent=trims[f.pattern];
             string shell=b.morph==1?Bark:b.morph==2?Thatch:f.color;
             Caste(t,f.pattern,b.morph,accent);
@@ -128,6 +131,7 @@ namespace Liminal
             float wave=Mathf.Sin(Time.time*(wing?11:4)+b.id);
             float charge=b.toll!=null?Mathf.Clamp01(1-(b.toll.end-clock)/b.toll.duration):b.windup>0?1-b.windup/(b.kind==1?.46f:.62f):0;
             b.flare=Mathf.Lerp(b.flare,charge,1-Mathf.Exp(-Time.deltaTime*23));
+            if(b.render is BeastRig rig){rig.Animate(b,false);return;}
             float release=Mathf.Clamp01(b.attack/.32f);
             float flinch=Mathf.Clamp01(b.reaction/.22f);
             float fold=(wing?29:9)*wave*(1-b.flare)+b.flare*44-release*29;

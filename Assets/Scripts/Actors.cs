@@ -82,6 +82,7 @@ namespace Liminal
             {
                 root=g.Group("Wayfarer",O,parent);
                 legs=g.Group("Step",O,root);arms=g.Group("Guard",U*.38f,root);
+                if(identity<0){Wayfarer(g,cloak);return;}
                 g.Shape(root,U*.14f,new V(.58f,.73f,.37f),Ink);
                 mask=g.Group("Face",U*.69f,root);
                 g.Carve(mask,O,new V(.96f,.99f,.94f),Soot,1);
@@ -91,20 +92,12 @@ namespace Liminal
                     g.Carve(eye,O,new V(.174f,.22f,.13f),Soot,1);
                     g.Carve(eye,U*.038f+F*.062f-R*.02f,new V(.057f,.085f,.057f),Light,1,true);
                 }
-                if(identity<0){
-                    g.Carve(mask,U*.35f,new V(1.34f,.13f,1.21f),Soot,6).Rotate(0,0,-12);
-                    g.Carve(mask,U*.56f+R*.064f,new V(.83f,.72f,.79f),Soot,2).Rotate(0,0,-17);
-                    g.Carve(mask,U*.44f,new V(.87f,.11f,.86f),cloak,6).Rotate(0,0,-12);
-                    g.Stroke(mask,U*.62f+R*.17f,U*1.1f+R*.58f,.068f,Bone,2);
-                }
                 g.Carve(root,U*.37f,new V(.97f,.28f,.79f),Gold,2);
                 g.Carve(root,-U*.1f,new V(.84f,.72f,.68f),Ink,2);
                 for(int sign=-1;sign<=1;sign+=2){
                     g.Carve(root,R*.396f*sign+U*.72f,new V(.11f,.47f,.14f),Gold,0).Rotate(0,0,-sign*21);
                     g.Carve(root,R*.394f*sign+U*.32f,new V(.36f,.32f,.64f),Rock,1);
                 }
-                
-                
                 g.Shape(root,U*.37f,new V(.76f,.19f,.54f),cloak);
                 g.Shape(root,U*-.13f,new V(.63f,.12f,.45f),Gold);
                 g.Gem(root,U*.17f-F*.22f,.13f,Mint);
@@ -121,8 +114,6 @@ namespace Liminal
                     g.Shape(limb,-U*.63f+F*.045f,new V(.23f,.22f,.32f),arm?Gold:"503743");
                 }
                 Tailor(g,cloak,identity);
-                if(identity>=0)return;
-                world=g;Equip(0);
             }
             public void Animate(Body b,bool hide){
                 root.gameObject.SetActive(!hide);

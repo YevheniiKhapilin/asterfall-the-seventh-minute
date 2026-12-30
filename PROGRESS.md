@@ -1,5 +1,9 @@
 # Asterfall playtest progress
 
+## Wayfarer, Wick Mother and Toll Hound
+
+The player’s split coat leaves the legs visible on the road and on walls. A folded wing fan and a lowered rush now have distinct windups. See the [matched silhouettes and performance checks](Docs/Cast.md).
+
 ## Meral’s missing weight
 
 The optional north-road scale teaches wall walking, gathering, Singularity and the return to world down. A correct pull opens the gangway and a shared supply locker. The receipt connects to Meral’s missing pier. See [the route and camera evidence](Docs/Gravity.md).

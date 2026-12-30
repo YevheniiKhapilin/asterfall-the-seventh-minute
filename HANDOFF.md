@@ -2,11 +2,15 @@
 
 The public [playtest-1 release](https://github.com/YevheniiKhapilin/asterfall-the-seventh-minute/releases/tag/playtest-1) points to a7654f3. The distribution contains the original code license, art and story reservations, and dependency notices. Keep future releases on separate tags.
 
+## The travelling cast
+
+The camera and ferry checkpoint is `f4697ee`. The [character study](Docs/Cast.md) records the first three original bodies, the Mac measurements and the diagnostic commands. Keep the Wayfarer under the player’s visual transform. Use the existing gameplay hits, cast prices and movement. Keep the two special creature rigs limited to ordinary Wick Mothers and Toll Hounds, leaving the wardens on their existing encounter rigs.
+
+The next visual review should check the longest weapons at full extension, small silhouette readability, boot and paw contact on slopes and the position of the ferry prompt over the chest. Follow with Meral, Sena and Cor, then the wickhare and heron. Keep the captured comparison frames separate from the QA scratch directory.
+
 ## Gravity and camera on the north road
 
 The parent checkpoint is `47a73ea`. See [Meral’s missing weight](Docs/Gravity.md) for the controls, save states, reproduction commands and captures. The active branch is `playtest/warden-tolls`. Use matching builds for the new bearing and velocity fields. Use `Tools/build.sh LocalMac` for the local non-QA player and keep `Builds/macOS` and the public tag untouched. Run a single editor import or build at a time. Preserve the QA save isolation in `Game.Save` and the frozen input in `Tools/Migration`.
-
-Next, capture the Wayfarer, Wick Mother and Toll Hound from matched angles and redesign their silhouettes and motion. Preserve the gameplay capsule, gravity frame, hitboxes, attack timing, equipment and close-view hiding. Check the results on the road and wall, in combat and in the local crew. Compare frame times and memory on the same Mac before expanding the cast.
 
 Harvest contact timing follows the character work. Keep the existing yields and reach. Capture a target key and actor sequence on acceptance, revalidate that same target on the authored contact tick, consume the pending event once, and grant supplies only on the final host-confirmed blow. Cover interruption, tile recreation, guest replication, contested final blows and the normal save path. Do not mix it into the camera checkpoint.
 

@@ -485,6 +485,8 @@ namespace Liminal
                     Flutter(foeTest);variants.Add(guide.species[i].attacks);
                     string geometry=string.Join("|",foeTest.art.GetComponentsInChildren<MeshFilter>().Select(f=>
                         f.sharedMesh.vertexCount+" "+f.transform.localPosition.ToString("F3")+" "+f.transform.localScale.ToString("F3")));
+                    foreach(var skin in foeTest.art.GetComponentsInChildren<SkinnedMeshRenderer>())
+                        geometry+="|"+skin.sharedMesh.vertexCount+" "+skin.sharedMesh.GetIndexCount(0);
                     shapes.Add(geometry);
                     if(m==0){
                         int a1=Volley(foeTest,me,me.pos-foeTest.pos);

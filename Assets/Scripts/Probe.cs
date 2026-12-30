@@ -347,6 +347,8 @@ namespace Liminal
             Directory.CreateDirectory(folder);
             Debug.Log("PROBE DIR "+folder);
             capturingFrames=args.Contains("-frame-test")||args.Contains("-wild-art")||args.Contains("-home-art");
+            if(args.Contains("-cast-run")){capturingFrames=true;yield return CastRun();Application.Quit();yield break;}
+            if(args.Contains("-cast-art")){capturingFrames=true;yield return CastStudy();Application.Quit();yield break;}
             if(args.Contains("-gravity-art")){capturingFrames=true;yield return GravityArt();Application.Quit();yield break;}
             if(args.Contains("-home-art")){yield return HomeArt();Application.Quit();yield break;}
             if(args.Contains("-frame-test")){yield return FrameRoute();Application.Quit();yield break;}

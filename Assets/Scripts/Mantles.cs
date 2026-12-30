@@ -7,40 +7,11 @@ namespace Liminal
     {
         partial class Rig
         {
-            int wearing;
-            Transform yoke,lining;
+            int wearing=-1;
             void DressMantle(int style){
                 if(wearing==style)return;
                 wearing=style;
-                if(yoke){yoke.gameObject.SetActive(false);Object.Destroy(yoke.gameObject);}
-                if(lining){lining.gameObject.SetActive(false);Object.Destroy(lining.gameObject);}
-                if(style==0)return;
-                yoke=world.Group("Mantle",O,root);
-                lining=world.Group("Embroidery",-F*.13f,scarf);
-                string cloth=style==1?"47867A":style==2?"964B32":"34415C";
-                string trim=style==1?Bone:style==2?Gold:Mint;
-                int folds=style==1?1:style==2?2:3;
-                for(int sign=-1;sign<=1;sign+=2){
-                    V side=R*sign;
-                    for(int i=0;i<folds;i++){
-                        V seat=side*(.425f+i*.052f)+U*(.386f-i*.099f);
-                        V size=new V(.466f-i*.074f,.245f,.65f-i*.063f);
-                        world.Carve(yoke,seat-U*.038f,size*1.04f,style==3?Gold:trim,1).Rotate(0,0,-13*sign);
-                        world.Carve(yoke,seat,size,cloth,1).Rotate(0,0,-13*sign);
-                        world.Gem(yoke,seat-F*size.z*.49f,.07f,Gold);
-                    }
-                    if(style==3){
-                        world.Stroke(yoke,side*.54f+U*.42f,side*.78f+U*.66f,.129f,Gold,2);
-                        world.Gem(yoke,side*.54f+U*.46f,.106f,Mint);
-                    }
-                    V corner=side*.256f-U*.42f;
-                    world.Stroke(lining,-U*.08f,corner,.056f,trim);
-                    world.Stroke(lining,corner,-U*.72f,.052f,trim);
-                    if(style==1)world.Stroke(lining,corner,side*.44f-U*.86f,.163f,cloth,2);
-                }
-                world.Carve(lining,-U*.4f,new V(.36f,.42f,.078f),cloth,1);
-                for(int j=0;j<folds;j++)
-                    world.Gem(lining,-U*(.4f+(j-(folds-1)*.5f)*.104f)-F*.06f,.085f,trim);
+                CutCoat(style);
             }
         }
         void Outfit(Body b,int n){

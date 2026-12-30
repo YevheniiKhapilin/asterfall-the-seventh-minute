@@ -417,14 +417,20 @@ namespace Liminal
 #if ASTER_QA || UNITY_EDITOR
             if(probe)ObserveEye();
 #endif
+#if ASTER_QA || UNITY_EDITOR
+            if(timingCast)BeginRenderSample();
+#endif
             foreach(var b in bodies.Values){
                 if(b.removed)continue;
                 if(b.human)b.weapon=Stats(b).weapon;
-                b.render?.Animate(b,(first||closeView||panel=="talk")&&me==b);
+                if(b.human)b.render?.Animate(b,(first||closeView||panel=="talk")&&me==b);
                 if(b.foe)Flutter(b);
                 if(b.guard)ShowToll(b);
                 if(b.kind==5)SpinDart(b);
             }
+#if ASTER_QA || UNITY_EDITOR
+            if(timingCast)EndRenderSample();
+#endif
             Hands();ShowPin();DrawWildlife();CampLight();
 #if ASTER_QA || UNITY_EDITOR
             Fly();
