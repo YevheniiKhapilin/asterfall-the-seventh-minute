@@ -6,9 +6,9 @@ namespace Liminal
     sealed class SitePiece:MonoBehaviour { public int slot; }
     public partial class Game
     {
-        static readonly string[] parts={"plinth","board","partition","arch","steps","gable","rail"};
-        static readonly string[] captions={"Foundation","Floor","Timber wall","Doorway","Staircase","Gabled roof","Railing"};
-        static readonly int[] price={3,2,2,2,3,3,1};
+        static readonly string[] parts={"plinth","board","partition","arch","steps","gable","rail","ward","bed"};
+        static readonly string[] captions={"Foundation","Floor","Timber wall","Doorway","Staircase","Gabled roof","Railing","Hearth Ward","Wayfarer bed"};
+        static readonly int[] price={3,2,2,2,3,3,1,6,4};
         int part,turn,underCursor,bearing;
         bool building;
         string fault;
@@ -36,6 +36,8 @@ namespace Liminal
                     for(int s=-1;s<=1;s+=2)BeamAt(a+U*(y+.085f)+F*s*1.78f,new V(.049f,.024f,.049f),Soot,false);
                 }
             }
+            if(kind==8){BedModel(parent,solid);return;}
+            if(kind==7){WardModel(parent,false,true);return;}
             if(kind<=1){
                 Planks(-.08f);
                 if(solid){
@@ -104,6 +106,24 @@ namespace Liminal
                 }
             }
         }
+        // The posts allow up to 1.3 m of clearance. Tuck the top lip just into the deck.
+        // Only a doorway on a ground foundation owns this approach, never an upstairs arch.
+        void DoorSill(Transform arch){
+            var top=F*1.96f+U*.025f;
+            var span=F*1.78f-U*1.33f;
+            var ramp=Group("Door sill",top+span*.5f,arch);
+            ramp.localRotation=Quaternion.LookRotation(span);
+            var col=ramp.gameObject.AddComponent<BoxCollider>();
+            col.center=-U*.06f;col.size=new V(1.82f,.12f,span.magnitude);
+            for(int j=0;j<7;j++){
+                var foot=top+span*((j+.5f)/7);
+                Shape(arch,foot-U*.061f,new V(1.81f,.15f,.265f),j%2==0?Bark:"875848");
+            }
+            foreach(int s in new[]{-1,1}){
+                V start=top+R*(s*.87f)-U*.13f;
+                Stroke(arch,start,start+span,.14f,Soot);
+            }
+        }
         bool ProtectedSite(V p){
             if(Mathf.Abs(p.x)>2992||Mathf.Abs(p.z)>2992||p.y>23||p.y< -4||p.sqrMagnitude<29*29||
                Mathf.Abs(p.x)<25&&p.z<0&&p.z> -146)return true;
@@ -114,6 +134,10 @@ namespace Liminal
             var p=Position(next);
             if(ProtectedSite(p))return "Build in open wilderness outside town";
             if(game.structures.Count>=360)return "Camp limit reached";
+            if(kind==7){
+                var reason=WardPlan(b,next);
+                if(reason!=null)return reason;
+            }
             if(kind==0){
                 for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2){
                     var foot=p+new V(x*1.78f,1.8f,z*1.78f);
@@ -138,6 +162,8 @@ namespace Liminal
                 if(Deck(c.id)&&Deck(next.id)&&Mathf.Abs(d.x)<3.94f&&Mathf.Abs(d.z)<3.94f)return "Tile already occupied";
                 if(Border(next.id)&&Border(c.id)&&(d+2*(Edge(c.turn)-Edge(next.turn))).sqrMagnitude<.1f)return "Edge occupied";
                 if(Mathf.Abs(d.x)>=3.94f||Mathf.Abs(d.z)>=3.94f)continue;
+                if((c.id=="ward"||c.id=="bed")&&kind==4||kind>=7&&c.id=="steps")return "Keep the stairs clear";
+                if((next.id=="bed"&&c.id=="arch"||next.id=="arch"&&c.id=="bed")&&next.turn==c.turn)return "Rotate the bed away from the door";
                 if(c.id==next.id&&!Border(c.id)||c.id=="steps"&&kind==5||c.id=="gable"&&kind==4)return "Piece already occupies this space";
                 if(kind==4&&Border(c.id)&&next.turn%2==c.turn%2||c.id=="steps"&&Border(next.id)&&next.turn%2==c.turn%2)
                     return "Keep both ends of stairs clear";
@@ -147,6 +173,8 @@ namespace Liminal
             V box=Border(next.id)?new V(1.87f,kind==6?.5f:1.45f,.13f):
                 kind==4?new V(1.79f,1.44f,1.95f):new V(1.94f,kind==5?.84f:.18f,1.94f);
             V centre=p+(Border(next.id)?face*1.88f+U*box.y:kind==4?U*1.52f:kind==5?U*3.7f:-U*.1f);
+            if(kind==8){box=new V(1.05f,.28f,.42f);centre=Pillow(next);}
+            if(kind==7){box=new V(.32f,.92f,.32f);centre=p+U*.96f;}
             foreach(var h in Physics.OverlapBox(centre,box,Quaternion.LookRotation(face),~0,QueryTriggerInteraction.Ignore)){
                 if(h.GetComponentInParent<SitePiece>()||kind==0&&h.name=="Landscape")continue;
                 return h.attachedRigidbody?"Clear people and objects first":"Blocked by terrain or scenery";
@@ -172,7 +200,7 @@ namespace Liminal
                 var c=game.structures[slot];p=Position(c);
                 if(kind==1)p+=c.id=="board"?Edge(angle)*4:U*3+(c.id=="steps"?Edge(c.turn)*4:O);
             }
-            next=new Structure{id=parts[kind],x=p.x,y=p.y,z=p.z,turn=angle,support=kind==0?0:slot+1};
+            next=new Structure{id=parts[kind],x=p.x,y=p.y,z=p.z,turn=angle,support=kind==0?0:slot+1,owner=kind==7?b.owner:null};
             return SiteCheck(b,next,kind);
         }
         void BuildCommand(Body b,Order o){
@@ -181,9 +209,15 @@ namespace Liminal
             var pack=Stats(b);
             if(o.action=="remove"){
                 if(slot<0||slot>=game.structures.Count)return;
-                int index=System.Array.IndexOf(parts,game.structures[slot].id);
+                var removing=game.structures[slot];
+                if(removing.id=="ward"&&removing.owner!=b.owner){if(b==me)Flash("Only the ward keeper can dismantle it");return;}
+                int index=System.Array.IndexOf(parts,removing.id);
                 if(index<0)return;
                 var keep=Timberwork.Unseat(game.structures,slot,out var falling);
+                if(falling.Exists(c=>c.id=="ward"&&c.owner!=b.owner)){
+                    if(b==me)Flash("This would dislodge another keeper’s ward");
+                    return;
+                }
                 if(falling.Count>0&&!o.fast){Flash("Remove supported pieces first");return;}
                 bool Occupied(Structure c){
                     if(!Deck(c.id)&&c.id!="steps")return false;
@@ -209,6 +243,7 @@ namespace Liminal
             }
             game.buildRevision++;
             CampModels();Save();Tone(280);
+            if(o.option==7&&o.action=="build"&&b==me)Flash("Hearth Ward active   /   "+ecology.wardRadius+" m");
         }
         void Blueprint(Order input){
             if(!building)return;

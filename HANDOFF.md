@@ -2,6 +2,12 @@
 
 The public [playtest-1 release](https://github.com/YevheniiKhapilin/asterfall-the-seventh-minute/releases/tag/playtest-1) points to a7654f3. The distribution contains the original code license, art and story reservations, and dependency notices. Keep future releases on separate tags.
 
+## Living world, safe homes and rest
+
+Continue from the local tip of `playtest/warden-tolls`. See [the play route, findings and commands](Docs/SafeHomes.md) and [the agreement register](AGREEMENTS.md). The original toll work and the changes present at the start of this pass are included. Keep `HomeCheck.cs.meta` at GUID `172755c463eb486d98268282de59cb1c`. Keep the Mac Unity editor at 6000.3.31f1 and run one import or build at a time. Use disposable probe worlds for testing. Run `Tools/playtest.py` from the repo so the Mac QA player can find the frozen v3 fixture under `Tools/Migration`.
+
+Use identical builds on every peer. `Sync.full` distinguishes campaign snapshots from motion updates. Retain the host-side ward and vote checks, the explicit ordinary flag on natural spawns, and the per-character food and inventory rules. Old v3 campaigns load forward. Avoid opening a ward or bed world with an older binary.
+
 ## Local development on playtest/warden-tolls
 
 Continue from the local branch tip. The weight-driven warden encounter is preserved at `8b30561`. The first integrated wildlife, food and movement checkpoint is `072ee19`. Later changes refine stairs, camera, shelter and cooking. See [the local verification notes](Docs/LivingWorld.md) for reproduction steps and limitations. The public tag and distribution remain unchanged.

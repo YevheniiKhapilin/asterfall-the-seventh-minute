@@ -37,6 +37,8 @@ namespace Liminal
             Application.targetFrameRate=90;
             QualitySettings.shadowDistance=66;QualitySettings.shadows=ShadowQuality.All;
             QualitySettings.antiAliasing=4;
+            ecology=JsonUtility.FromJson<HabitatSettings>(Resources.Load<TextAsset>("Habitats").text);
+            ecology.Validate();
             guide=JsonUtility.FromJson<Bestiary>(Resources.Load<TextAsset>("Bestiary").text);
             designs=JsonUtility.FromJson<Armory>(Resources.Load<TextAsset>("Armory").text);
             ruins=JsonUtility.FromJson<Ruins>(Resources.Load<TextAsset>("Ruins").text);
@@ -64,7 +66,8 @@ namespace Liminal
         void Scene(int where,bool resume=false)
         {
             var members=party.Values.Select(p=>(id:p.id,name:p.owner)).ToList();
-            DropPreview();ClearWildlife();ClearReach();camps.Clear();fires.Clear();embers=null;EnableCampLight(false);
+            if(!guest)ResetRest("");
+            DropPreview();ClearWildlife();ClearReach();camps.Clear();indexWorld=null;fires.Clear();embers=null;EnableCampLight(false);
             if(stage){
                 foreach(var f in stage.GetComponentsInChildren<MeshFilter>(true))
                     if(f.sharedMesh&&f.sharedMesh.name=="Copse")Destroy(f.sharedMesh);
@@ -92,6 +95,7 @@ namespace Liminal
         }
         void AddPlayer(int id,string player,bool resume=true)
         {
+            ResetRest("The crew changed");
             var p=game.Player(player);
             for(int j=0;j<16;j++)game.Reward(p,j);
             var start=Centre(region)+U*1.35f+R*(party.Count*1.25f);
@@ -99,7 +103,7 @@ namespace Liminal
             var actor=Spawn(0,start,id,player);
             if(resume&&p.hasVitals){
                 actor.hp=Math.Min(actor.limit,p.vitality);actor.stable=p.stability;
-                actor.dry=p.manaDelay;actor.hitAt=Time.time-(6-p.armorDelay);
+                actor.dry=p.manaDelay;actor.RestoreHit(Time.time,p.armorDelay);
             }
             Rescale();
             if(!chunks.ContainsKey(Tile(start)))LandTile(Tile(start));
@@ -131,12 +135,26 @@ namespace Liminal
             if(guest||!playing)return;
             needsSync=true;
             foreach(var p in game.players)p.Discover();
-            if(probe)return;
+            string path;
+            if(probe){
+#if ASTER_QA || UNITY_EDITOR
+                if(probeDestination==null)return;
+                path=probeDestination;
+#else
+                return;
+#endif
+            }else path=SaveFile;
+            SnapshotWorld();
+            try{
+                saves.Commit(path,game);
+#if ASTER_QA || UNITY_EDITOR
+                if(probe)probeCommits++;
+#endif
+            }catch(Exception ex){Flash("Save error: "+ex.Message);Debug.LogError(ex);}
+        }
+        void SnapshotWorld(){
             game.time=clock;
             if(pending==99)foreach(var b in party.Values)Remember(b);
-            try{
-                saves.Commit(SaveFile,game);
-            }catch(Exception ex){Flash("Save error: "+ex.Message);Debug.LogError(ex);}
         }
         void Remember(Body b){
             var p=Stats(b);var a=b.grounded&&V.Dot(b.up,U)>.98f?b.pos:b.checkpoint;
@@ -144,7 +162,7 @@ namespace Liminal
             p.placed=true;p.x=a.x;p.y=a.y;p.z=a.z;
             p.hasVitals=true;p.vitality=Math.Clamp(b.hp,1,b.limit);
             p.stability=Mathf.Clamp(b.stable,0,100);p.manaDelay=Mathf.Clamp(b.dry,0,3);
-            p.armorDelay=Mathf.Clamp(6-(Time.time-b.hitAt),0,6);
+            p.armorDelay=b.ArmorDelay(Time.time);
         }
         void OnApplicationQuit(){Save();}
         void Home()
@@ -190,6 +208,9 @@ namespace Liminal
             switch(verb){
                 case "trace":case "cache":case "dial":case "balance":case "relic":case "stairs":
                     VaultAct(b,verb,index);break;
+                case "ash":
+                    if(!game.journal.Contains(AshNote)){game.Note(AshNote);Save();}
+                    break;
                 case "plaque":Flash(chimes[index].clue);break;
                 case "bellchest":
                     if(quest.bells!=3){Flash("Solve the three bells first");break;}
@@ -234,6 +255,14 @@ namespace Liminal
         }
         void Interact()
         {
+            if(near==null&&BedReach(me,out int bed)){
+                OpenRest(bed);return;
+            }
+            if(near==null&&WardReach(me,out int ward)){
+                var command=new Order{action="ward",option=ward,revision=game.buildRevision};
+                if(guest)Send(command);else ToggleWard(me,command);
+                return;
+            }
             int room=InsideBell(me);
             if(room>=0&&game.chapters[room].bells<3&&BellSurface(me,room)>=0){
                 if(guest)Send(new Order{action="ring",option=room});else StrikeBell(me,room);
@@ -247,6 +276,9 @@ namespace Liminal
                 return;
             }
             int id=near.index;
+            if(near.action=="ash"){
+                SendUse("ash",id);OpenBook(0,10);return;
+            }
             if(near.action=="plot"){OpenBook(3,Math.Min(2,game.chapters[near.area].house));return;}
             if(near.action=="forge"){OpenBook(1,designs.arms.Length);return;}
             if(near.action=="talk"){dialog=id;panel="talk";SendUse("talk",id);}
@@ -265,6 +297,7 @@ namespace Liminal
             if(!playing||me==null)return;
             unfocused=!focus;
             if(focus)return;
+            if(panel=="rest")LeaveBed();
             me.input=new Order{aim=eye.transform.forward};
             if(guest)Send(me.input);
             if(panel=="")panel="pause";
@@ -301,6 +334,12 @@ namespace Liminal
             if(me==null)return;
             near=Nearest(me);FindSupplies();
             if(unfocused&&!probe)return;
+            if(panel=="rest"){
+                if(Input.GetKeyDown(KeyCode.Escape))LeaveBed();
+                else if(Input.GetKeyDown(KeyCode.Alpha1))RequestRest(1);
+                else if(Input.GetKeyDown(KeyCode.Alpha2))RequestRest(2);
+                return;
+            }
             if(building&&(panel!=""||Court))DropPreview();
             if(panel==""&&!Court&&Input.GetKeyDown(KeyCode.N)){
                 if(building)DropPreview();else OpenBook(2,part);
@@ -337,7 +376,7 @@ namespace Liminal
                 V toward=look.point-me.pos-me.up*.52f;
                 if(V.Dot(toward,aim)>.1f)aim=toward.normalized;
             }
-            var o=new Order{aim=aim,move=heading*Input.GetAxisRaw("Vertical")+V.Cross(axis,heading)*Input.GetAxisRaw("Horizontal"),
+            var o=new Order{aim=aim,building=building,view=eye.transform.forward,move=heading*Input.GetAxisRaw("Vertical")+V.Cross(axis,heading)*Input.GetAxisRaw("Horizontal"),
                 glide=Input.GetKey(KeyCode.Space),fast=Input.GetKey(KeyCode.LeftShift),option=selected};
             o.key=Input.GetKeyDown(KeyCode.Y)?13:Input.GetKeyDown(KeyCode.Z)?10:Input.GetKeyDown(KeyCode.X)?11:Input.GetKeyDown(KeyCode.H)?12:Input.GetKeyDown(KeyCode.T)?9:Input.GetKeyDown(KeyCode.Space)?1:Input.GetKeyDown(KeyCode.F)?2:Input.GetKeyDown(KeyCode.G)?3:
                 Input.GetKeyDown(KeyCode.R)?4:Input.GetKeyDown(KeyCode.LeftControl)||Input.GetKeyDown(KeyCode.C)?5:

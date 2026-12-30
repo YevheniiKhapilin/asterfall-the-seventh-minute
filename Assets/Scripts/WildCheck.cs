@@ -13,6 +13,7 @@ namespace Liminal
         void ForageWorld(){
             playing=true;game=new Campaign{seed=71407};clock=0;party.Clear();
             Scene(-1);panel="";Physics.SyncTransforms();
+            eye.transform.SetPositionAndRotation(me.pos,Quaternion.LookRotation(F));
             for(int i=0;i<30;i++){AdvanceClock(.1f);WildStep(.1f);}
         }
         void TestWild(){

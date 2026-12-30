@@ -105,7 +105,7 @@ namespace Liminal
                 V d=Centre(i)-me.pos;
                 if(Button(x+573,y+122+30*i,423,(i+1)+"    "+book.tales[i].place+"    /    "+(int)d.magnitude+" m"+(game.chapters[i].anchor?"   •":" "),i==waypoint,27))waypoint=i;
             }
-            Text(x+573,y+610,438,37,"H   Recall to hearth        M   Close chart",15,Dim);
+            Text(x+573,y+610,438,37,"H   Hearth at Lantern Ash      M   Close chart",15,Dim);
         }
         void Bearing(){
             if(Court)return;
@@ -113,7 +113,7 @@ namespace Liminal
             V d=Centre(waypoint)-me.pos;
             if(d.magnitude<11)return;
             float a=V.SignedAngle(V.ProjectOnPlane(heading,U),V.ProjectOnPlane(d,U),U);
-            string name=waypoint<0?"Hearth":book.tales[waypoint].place;
+            string name=waypoint<0?"Lantern Ash":book.tales[waypoint].place;
             Fill(cx-148,23,296,36,Deep,.82f);
             Text(cx-144,23,288,36,(a< -12?"<   ":"")+name+"   "+(int)d.magnitude+" m"+(a>12?"   >":""),16,Gold,true,true);
             Fill(cx-3+Mathf.Clamp(a,-90,90)*1.5f,56,6,6,Mint);
@@ -210,6 +210,8 @@ namespace Liminal
             }
             string prompt=near!=null?Prompt(near):closeSupply?"E    "+harvestNames[closeSupply.kind]+
                 (closeSupply.kind>=2?"":"     "+closeSupply.blows+" / "+blows[closeSupply.kind]):null;
+            if(near==null&&BedReach(me,out int bed))prompt="E    Wayfarer bed    /    "+(Shelter(me,bed)??"Sheltered");
+            else if(near==null&&WardReach(me,out int ward))prompt=WardPrompt(ward);
             bool hint=prompt==null;
             if(hint&&!detail&&!me.anchored&&!Aloft&&!Court&&me.combat<=0){
                 bool covered=UnderRoof(me.pos);
@@ -223,8 +225,9 @@ namespace Liminal
             }
             if(prompt!=null&&(!bell||BellSurface(me,region)<0||quest.bells==3)){
                 float top=hint?h-79:cy+81;
-                Fill(cx-194,top,388,37,Deep,.9f);
-                Text(cx-191,top,382,37,prompt,17,Gold,true,true);
+                float half=prompt.Length>43?300:194;
+                Fill(cx-half,top,half*2,37,Deep,.9f);
+                Text(cx-half+3,top,half*2-6,37,prompt,17,Gold,true,true);
             }
             if(Time.unscaledTime<expires&&message!=Place){
                 Fill(cx-287,h-165,574,56,Deep,.88f);
@@ -285,6 +288,7 @@ namespace Liminal
         }
         void Window()
         {
+            if(panel=="rest"){RestWindow();return;}
             if(panel=="talk"&&district&&!quest.dead){Interview();return;}
             Fill(0,0,w,h,Deep,.55f);
             float x=cx-510,y=cy-322;
@@ -319,7 +323,7 @@ namespace Liminal
                 return;
             }
             if(panel=="intro"||panel=="help"){
-                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Follow the road north or swim the channel. Press M to chart a different course.":"B opens crafting. N opens construction. E gathers up close. Hold Alt for bearings. K lists creatures. M opens the chart. H recalls you. Z digs soil and X raises earth. T restores a bridge. G turns gravity toward a surface. R releases.",21,Light);
+                Text(x,y+91,1005,105,panel=="intro"?"On the morning the capital fell, every clock above it began to run fast. Seven centuries later, the same bell is still ringing below. A surveyor on Saltwind Quay says her daughter is ringing it. Read the sign on the amber tree. The north road runs past it. Press M to chart a different course.":"B opens crafting. N opens construction. E gathers up close. Hold Alt for bearings. K lists creatures. M opens the chart. H recalls you. Z digs soil and X raises earth. T restores a bridge. G turns gravity toward a surface. R releases.",21,Light);
                 string[] lines={"WASD    Move       Shift    Sprint","Space    Jump / hold to glide","F    Grapple dash      C    Slide / slam","G    Set gravity to a surface      R    Reset","V    View      Wheel    Zoom","E    Interact      J    Journal      Esc    Menu","Left click    Primary       Right click    Rifle","1–8 / Alt + wheel    Select field      Q    Cast","Repel, pull, suspend or crush your target.","Orbit debris or tether a teammate toward you.","Lens reflects shots. Horizon collapses a field.","Storms drain stability. Stand beside beacons."};
                 for(int j=0;j<lines.Length;j++)Text(x+515*(j/6),y+232+j%6*49,506,46,lines[j],18,j%2==0?Mint:Pale);
                 if(Button(x,y+573,390,panel=="intro"?"Step onto the islands":"Continue",true))panel="";

@@ -141,7 +141,10 @@ namespace Liminal
                 view=CameraStop(anchor,view);
                 view=CameraStop(body,view);
             }
-            closeView=(view-body).sqrMagnitude<1.38f;
+            // Forward depth determines how much of the reticle the hat covers.
+            // Keep a small release band to avoid toggling the rig against uneven stone.
+            float depth=V.Dot(body-view,facing*F);
+            closeView=depth<(closeView?2.28f:2.08f);
             eye.transform.SetPositionAndRotation(view,facing);
         }
     }

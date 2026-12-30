@@ -16,7 +16,7 @@ namespace Liminal
         Workshop recipes;
         readonly List<Transform> camps=new List<Transform>();
         int pinned=-1;
-        float sunTime=>Mathf.Repeat(clock/1200f,1);
+        float sunTime=>Mathf.Repeat(clock/Solar.Day,1);
         float daylight=>Mathf.Clamp01(.54f+.77f*Mathf.Cos((sunTime-.17f)*Mathf.PI*2));
         bool NearCamp(V p,string id,float range,out Structure found){
             found=null;
@@ -63,7 +63,12 @@ namespace Liminal
                 if(Modular(c)){
                     t.rotation=Quaternion.LookRotation(Edge(c.turn));
                     t.gameObject.AddComponent<SitePiece>().slot=camps.Count-1;
-                    Joinery(t,Array.IndexOf(parts,c.id),true);
+                    if(c.id=="ward"){
+                        WardModel(t,true,ActiveWard(camps.Count-1));
+                    }else {
+                        Joinery(t,Array.IndexOf(parts,c.id),true);
+                        if(c.id=="arch"&&c.support>0&&game.structures[c.support-1].id=="plinth")DoorSill(t);
+                    }
                 }else if(c.id=="fire"){
                     SetKettle(t);
                 }else if(c.id=="shelter"){
@@ -105,8 +110,8 @@ namespace Liminal
             if(r.id=="eat"&&t.food>=99||r.id=="bulb"&&t.food>=99&&t.water>=99||r.id=="roast"&&t.food>=99&&t.heat>=99||
                 r.id=="cake"&&t.food>=99&&t.heat>=99&&t.water>=99&&t.fed>0||
                 r.id=="stew"&&t.food>=99&&t.heat>=99&&b.hp==b.limit)return "Already full. Save it for the road.";
-            if(r.id=="water"&&b.pos.y>tide+1.6f&&!NearCamp(b.pos,"shelter",5,out _)&&b.pos.sqrMagnitude>13*13)
-                return "Visit the hearth, a tent or the tide.";
+            if(r.id=="water"&&b.pos.y>tide+1.6f&&!NearCamp(b.pos,"shelter",5,out _)&&!UnderRoof(b.pos)&&b.pos.sqrMagnitude>13*13)
+                return "Visit the hearth, shelter or tide.";
             return null;
         }
         void TrailAction(Body b,int choice){

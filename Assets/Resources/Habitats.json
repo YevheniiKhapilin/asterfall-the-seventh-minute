@@ -1,0 +1,8 @@
+{
+  "safeDistance":25, "wardRadius":15, "spacing":30, "maxWards":12, "wildLimit":16,
+  "profiles":[
+    {"id":"wickhare","biome":"upland","supply":3,"low":-1.6,"high":10,"normal":0.65,"limit":4,"restBelow":0.24,"restAbove":1.1,"shelterWind":6,"startle":4.7},
+    {"id":"inkHeron","biome":"tidal","supply":4,"low":-4.1,"high":-0.8,"normal":0.65,"limit":2,"restBelow":-1,"restAbove":0.9,"shelterWind":6,"startle":6.6},
+    {"id":"quayHunter","biome":"Saltwind hinterland","supply":3,"low":-2.7,"high":9,"normal":0.75,"limit":2,"restBelow":-1,"restAbove":0.52,"shelterWind":17,"startle":13}
+  ]
+}

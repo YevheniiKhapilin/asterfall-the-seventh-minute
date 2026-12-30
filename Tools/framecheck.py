@@ -8,6 +8,7 @@ import struct
 root=Path(__file__).resolve().parents[1]
 exe=root/"Builds/QA/Asterfall.app/Contents/MacOS/Asterfall"
 runs={"frame-test":("FRAME CHECK COMPLETE",("toll","return")),
+      "home-art":("HOME ART COMPLETE",("lantern-ash","ward-house","ward-return","bed-guide","ward-quilt","rest")),
       "wild-art":("WILD ART COMPLETE",("hare","heron","camp-guide","campfire","sheltered","kitchen"))}
 
 def capture(width,height,probe):

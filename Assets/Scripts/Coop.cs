@@ -29,11 +29,15 @@ namespace Liminal
     }
     [Serializable] class Sync
     {
+        // JsonUtility can materialize a default inline Campaign for a null field.
+        // Never replace an actual world with that object on pose-only updates.
+        public bool full;
         public Campaign campaign;
         public Pose[] poses;
         public Toll[] tolls;
         public Wild[] wildlife;
-        public int location;
+        public int location,sleepEpoch,destination,ready;
+        public string sleepNotice;
         public float[] bridges;
         public float clock, echo;
     }
@@ -129,6 +133,7 @@ namespace Liminal
         {
             if(!online)return;
             if(guest){lost=true;return;}
+            ResetRest("A traveller disconnected");
             if(party.TryGetValue((int)id,out var b)){Remember(b);Vanish(b);party.Remove((int)id);bodies.Remove((int)id);Destroy(b.rb.gameObject);Rescale();Save();}
         }
         void StopNet()
@@ -158,6 +163,8 @@ namespace Liminal
             }
             if(!string.IsNullOrEmpty(o.action)){
                 if(o.action=="build"||o.action=="remove"){BuildCommand(b,o);return;}
+                if(o.action=="rest"){Vote(b,o);return;}
+                if(o.action=="ward"){ToggleWard(b,o);return;}
                 if(o.action=="ring"){StrikeBell(b,o.option);return;}
                 if(o.action=="gather"){Gather(b,o.option);return;}
                 if(o.action=="coat"){Outfit(b,o.option);return;}
@@ -166,8 +173,8 @@ namespace Liminal
                 if(o.action=="camp"){if(o.aim.sqrMagnitude<=1.1f)b.input.aim=o.aim;TrailAction(b,o.option);}else if(o.action!="join")Use(b,o.action,o.option,o.key);
                 return;
             }
-            if(!(o.aim.sqrMagnitude<=1.1f&&o.move.sqrMagnitude<=2.1f))return;
-            b.input=o;b.mark=clock;
+            if(!(o.view.sqrMagnitude<=1.1f&&o.aim.sqrMagnitude<=1.1f&&o.move.sqrMagnitude<=2.1f))return;
+            b.input=o;b.mark=Time.unscaledTime;
             Act(b,o.key,o.option);
         }
         readonly System.Collections.Generic.Dictionary<ulong,string> names=new System.Collections.Generic.Dictionary<ulong,string>();
@@ -177,6 +184,7 @@ namespace Liminal
             local=(int)net.LocalClientId;
             r.ReadValueSafe(out string json);
             var s=JsonUtility.FromJson<Sync>(json);
+            if(!s.full)s.campaign=null;
             int old=game.age,previous=game.ending;
 
             int localPlace=game.location;
@@ -194,6 +202,8 @@ namespace Liminal
                 announce=old<0&&game.age>=0; Scene(s.location);
             }
             if(previous<0&&game.ending>=0)panel="ending";
+            if(s.sleepEpoch!=sleepEpoch&&panel=="rest"){panel="";Flash(s.sleepNotice??"Rest cancelled");}
+            sleepEpoch=s.sleepEpoch;destination=s.destination;ready=s.ready;
             clock=s.clock;if(s.bridges!=null)echoes=s.bridges;
             foreach(var b in bodies.Values.ToArray()){
                 if(!s.poses.Any(p=>p.id==b.id)){bodies.Remove(b.id);party.Remove(b.id);Destroy(b.rb.gameObject);}
@@ -206,7 +216,7 @@ namespace Liminal
                     pack.spent=p.spent;pack.broken=p.broken;
                     pack.food=p.food;pack.water=p.water;pack.heat=p.heat;pack.stamina=p.stamina;
                     pack.fed=p.fed;pack.empty=p.empty;b.combat=p.combat;
-                    b.dry=p.dry;b.hitAt=Time.time-6+p.armorDelay;
+                    b.dry=p.dry;b.RestoreHit(Time.time,p.armorDelay);
                 }
                 b.home=p.home;b.swing=p.swing;b.recoil=p.recoil;b.enemyShot=p.hostile;
                 b.anchored=p.anchored;b.reaction=p.reaction;b.reachTime=p.reachTime;b.windup=p.windup;b.guard=p.guard;b.nextPos=p.p;b.up=p.u;b.hp=p.hp;b.limit=p.max;b.stable=p.stable;
@@ -222,6 +232,10 @@ namespace Liminal
                 if(game.journal.Count>0 && !rebuild)Flash(game.journal.Last());
             }
         }
+        static void ExpireInput(Body b,float now){
+            if(now-b.mark<=.22f)return;
+            b.input.move=O;b.input.fast=b.input.glide=false;b.input.key=0;
+        }
         void NetworkTick()
         {
             if(!online||!net)return;
@@ -235,14 +249,14 @@ namespace Liminal
             if(heartbeat<.067f||party.Count<2)return;
             heartbeat=0;
             if((int)(clock*15)%45==0)needsSync=true;
-            foreach(var b in party.Values)if(b.id!=0&&clock-b.mark>.22f)b.input=new Order();
-            var s=new Sync{campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
+            foreach(var b in party.Values)if(b.id!=0)ExpireInput(b,Time.unscaledTime);
+            var s=new Sync{full=needsSync,sleepEpoch=sleepEpoch,destination=destination,ready=ready,sleepNotice=sleepNotice,campaign=needsSync?game:null,clock=clock,echo=echoUntil,location=region,bridges=echoes,
                 wildlife=wild.Values.ToArray(),
                 tolls=bodies.Values.Where(b=>b.live&&b.toll!=null).Select(b=>b.toll).ToArray(),
                 poses=bodies.Values.Where(b=>b.live).Select(b=>new Pose{id=b.id,home=b.home,
                     food=b.human?Stats(b).food:0,water=b.human?Stats(b).water:0,heat=b.human?Stats(b).heat:0,
                     stamina=b.human?Stats(b).stamina:0,empty=b.human?Stats(b).empty:0,fed=b.human?Stats(b).fed:0,combat=b.combat,
-                    dry=Mathf.Max(b.dry,0),armorDelay=b.human?Mathf.Clamp(6-Time.time+b.hitAt,0,6):0,
+                    dry=Mathf.Max(b.dry,0),armorDelay=b.human?b.ArmorDelay(Time.time):0,
                     spent=b.human?Stats(b).spent:0,broken=b.human?Stats(b).broken:0,swing=b.swing,recoil=b.recoil,hostile=b.enemyShot,species=b.species,morph=b.morph,windup=b.windup,reachTime=b.reachTime,reaction=b.reaction,p=b.pos,q=b.rb.rotation,u=b.up,hp=b.hp,kind=b.kind,
                     max=b.limit,owner=b.owner,stable=b.stable,drive=b.drive,ground=b.grounded,guard=b.guard,anchored=b.anchored,attack=b.attack,cast=b.cast}).ToArray()};
             var data=JsonUtility.ToJson(s);

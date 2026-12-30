@@ -14,6 +14,15 @@ Each cake restores 44 food, 16 water and 20 heat. For three minutes, stamina ret
 
 Hold **Alt** to inspect supplies. Check them before leaving on a long hunt. If food or water runs out, the dial gives 90 seconds of warning. Hunger damage stops at 20 vitality and pauses during a fight or under cover. Cold and enemy hits remain dangerous.
 
+## A safe home on the north road
+
+Read the sign on the amber Lantern Ash by the hearth. **E** opens the tide cake recipe and records the forager’s route in the journal. Six pines give 30 timber. Save 24 for the cabin, three for a fire and one to wrap a pair of cakes.
+
+1. Open **N** after finding timber. Choose a foundation outside town. Aim at the deck and turn each wall with **Q**. Add three walls and a doorway. Aim at a wall for the gabled roof.
+2. Aim at the deck for the bed. Turn it toward a wall. Place the Hearth Ward on the foundation. The keeper can switch it with **E**. A switched-off ward still reserves its space. Stay 30 metres from other wards and keep clear of encounter grounds.
+3. The 15-metre ward deters ordinary patrols. An enemy already fighting you can follow you inside. Enter through the door, face out and light a fire from the Camp guide. Stay under the gable within six metres of the fire to wrap meals. Refill water under the roof.
+4. Stand near the quilt and press **E**. Compare food and water before choosing **1** for dawn or **2** for dusk. Keep ten of each in reserve. In co-op everyone needs a different bed and the same destination. **Esc** withdraws consent.
+
 ## Read the dial
 
 Red measures vitality. Gold shows remaining plates and total capacity. Plates reduce incoming hits, then absorb the damage before it reaches your health. Plates repair at five points per second after six seconds without a hit. Watch the fine lines below the armor and mana displays for the delay before each starts recovering. Unarmored travellers start with empty plates. The violet dial measures gravitational stability. The three stones along its rim show occupied relic sockets.

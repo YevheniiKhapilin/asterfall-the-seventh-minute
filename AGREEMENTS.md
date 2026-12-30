@@ -34,15 +34,16 @@ Living register. The pre-audit snapshot is preserved in commit 3a93d7e. Done mea
 | Seeded editable terrain, 48 m tiles, Jobs/Burst, dig, fill, tunnels and protected areas | In progress | Editable surface, soil, deep ore and protection. Layered geology and compaction unfinished. |
 | Streaming states, LODs, impostors, Addressables, budgets, precision tests before floating origin | In progress | Tile loading and unloading around each host player. Other optimizations outstanding. |
 | Health, stamina, hunger, thirst, warmth, stability, weather, tides, storms, day/night | In progress | One food meter, weather and sprint costs, 90 s grace and sheltered rest. Verified recovery and four local clients. Human pacing and network soak remain. |
-| Drift sickness, injuries and cures, spoilage, fishing, death packs, beds | Not started | Respawn and cooked meals exist. No sleep system. |
+| Wayfarer beds, protected camps, dawn and dusk | Done | The [safe homes pass](Docs/SafeHomes.md) covers supported beds, owner checks, ward physics, food costs, host consent and wake in place. Limited to the enclosed gabled room design. |
+| Drift sickness, injuries and cures, spoilage, fishing, death packs | Not started | Respawn and cooked meals exist. Spoilage was excluded from the current survival slice. |
 | Harvest, farming, cooking and shelter | In progress | Trees, stone, windfalls, gardens, embercaps, bulbs, stews, roasting and tide cakes. Tents and gables block walking storms. Resource regrowth and more cooking still open. |
-| Full construction, support, collapse, refunds, preview, storage, stations, pylons and traps | In progress | Seven modular pieces, load transfer, span limits, previews, salvage, separate cottages and camp utilities work. Storage, pylons, traps and more stations outstanding. |
+| Full construction, support, collapse, refunds, preview, storage, stations, pylons and traps | In progress | Nine modular pieces, load transfer, span limits, previews, salvage, separate cottages and camp utilities work. Storage, pylons, traps and more stations outstanding. |
 
 ## Wildlife and movement polish
 
 | Agreement | Status | Evidence or gap |
 |---|---|---|
-| Wildlife with distinct silhouettes, activity by habitat, time and storms, host authority and no duplicate loot | In progress | Wickhare pairs and ink herons forage, rest, startle and respond to fields. Two species on the surface only. |
+| Wildlife with distinct silhouettes, activity by habitat, time and storms, host authority and no duplicate loot | In progress | Wickhare pairs and ink herons forage, rest, startle and respond to fields. Two friendly surface species and a night patrol near Saltwind. Wider food chains, hunting pressure in other districts and wall habitats remain open. |
 | Gravity-relative traversal, camera readability, buffered landing and slope contact | In progress | Controlled floor, wall, ceiling and built stairs checks. More natural terrain, crowded fights and assistive settings need human testing. |
 | Crafting by discovery with clear food and shelter feedback | In progress | Camp has inventory totals, reasons for unavailable recipes, pinning and a suggested action. Controller and localization still open. |
 

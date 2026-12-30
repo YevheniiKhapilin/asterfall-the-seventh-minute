@@ -26,7 +26,7 @@ namespace Liminal
         readonly List<int> leaving=new List<int>(WildLimit);
         float wildTime,census;
         void ClearWildlife(){
-            wild.Clear();meadows.Clear();illustrations.Clear();wildTime=census=0;
+            foragers.Clear();wild.Clear();meadows.Clear();illustrations.Clear();wildTime=census=0;patrol.Clear();
         }
         // Query actual excavated ground, not the pre-edit procedural height.
         bool Footing(V at,out RaycastHit floor){
@@ -34,16 +34,19 @@ namespace Liminal
                 &&floor.collider is MeshCollider&&floor.normal.y>.65f&&floor.point.y>tide+.12f;
         }
         void PopulateWild(V player,bool bird){
+            var profile=bird?ecology.heron:ecology.hare;
             int count=0;
             foreach(var a in wild.Values)
                 if(a.bird==bird&&(a.p-player).sqrMagnitude<68*68)count++;
-            if(count>=(bird?2:4)||wild.Count+(bird?1:2)>WildLimit)return;
+            if(count>=profile.limit||wild.Count+(bird?1:2)>ecology.wildLimit)return;
             Supply best=null;float score=62*62;
             foreach(var n in meadows.Values){
-                if(n.kind!=(bird?4:3)||wild.ContainsKey(n.key*2)||wild.ContainsKey(n.key*2+1))continue;
+                if(n.kind!=profile.supply||n.foot.y<profile.low||n.foot.y>profile.high||wild.ContainsKey(n.key*2)||wild.ContainsKey(n.key*2+1))continue;
                 float d=(n.foot-player).sqrMagnitude;
                 if(d>score||d==score&&best&&n.key>=best.key)continue;
-                if(!Footing(n.foot+Quaternion.AngleAxis(n.key%360,U)*F*1.3f,out _))continue;
+                V candidate=n.foot+Quaternion.AngleAxis(n.key%360,U)*F*1.3f;
+                if(!Footing(candidate,out var soil)||soil.normal.y<profile.normal||
+                    !Birth(candidate,false,out _))continue;
                 bool crowded=false;
                 foreach(var a in wild.Values)if((a.home-n.foot).sqrMagnitude<100){crowded=true;break;}
                 if(crowded)continue;
@@ -53,30 +56,40 @@ namespace Liminal
             for(int i=0;i<(bird?1:2);i++){
                 int id=best.key*2+i;
                 V dir=Quaternion.AngleAxis(best.key%360+170*i,U)*F;
-                if(!Footing(best.foot+dir*(1.3f+i*.54f),out var hit))break;
-                wild[id]=new Wild{id=id,p=hit.point,up=hit.normal,forward=-dir,bird=bird,home=best.foot};
+                V point=best.foot+dir*(1.3f+i*.54f);
+                if(count+i>=profile.limit||!Footing(point,out var hit)||hit.normal.y<profile.normal||
+                    !Birth(point,false,out var site)||site.y<profile.low||site.y>profile.high)break;
+                wild[id]=new Wild{id=id,p=site,up=hit.normal,forward=-dir,bird=bird,home=best.foot};
             }
         }
         void WildStep(float dt){
             wildTime+=dt;
             if(wildTime<.09999f)return;
             wildTime-=.1f;
-            if(clock>=census){
-                census=clock+.8f;
-                leaving.Clear();
-                foreach(var a in wild.Values){
-                    bool stay=false;
-                    foreach(var b in party.Values)if((b.pos-a.p).sqrMagnitude<84*84){stay=true;break;}
-                    if(!stay)leaving.Add(a.id);
-                }
-                foreach(int id in leaving)wild.Remove(id);
-                foreach(var b in party.Values){PopulateWild(b.pos,false);PopulateWild(b.pos,true);}
-            }
+            if(clock>=census)WildCensus();
             foreach(var a in wild.Values)WildMove(a);
+        }
+        readonly List<Body> foragers=new List<Body>(4);
+        void WildCensus(){
+            census=clock+.8f;
+            leaving.Clear();
+            foreach(var a in wild.Values){
+                bool stay=false;
+                foreach(var b in party.Values)if((b.pos-a.p).sqrMagnitude<84*84){stay=true;break;}
+                if(!stay)leaving.Add(a.id);
+            }
+            foreach(int id in leaving)wild.Remove(id);
+            RetryDenizens();SaltwindPatrol();
+            // Nearby families share a cap. Resolve competing candidate patches in stable actor order.
+            foragers.Clear();
+            foreach(var b in party.Values)foragers.Add(b);
+            foragers.Sort((a,b)=>a.id.CompareTo(b.id));
+            foreach(var b in foragers){PopulateWild(b.pos,false);PopulateWild(b.pos,true);}
         }
         void WildMove(Wild a){
             float phase=clock+a.id%173;
-            float radius=a.bird?6.6f:4.7f;
+            var profile=a.bird?ecology.heron:ecology.hare;
+            float radius=profile.startle;
             float nearest=radius*radius;
             a.alarm-=.1f;
             foreach(var b in bodies.Values){
@@ -90,12 +103,12 @@ namespace Liminal
                 a.alarm=lead.alarm;a.escape=lead.escape;
             }
             V pull=fields.Sample(a.p+U*.52f),gust=Gust(a.p);
-            bool storm=gust.sqrMagnitude>36;
+            bool storm=gust.sqrMagnitude>profile.shelterWind*profile.shelterWind;
             bool lift=pull.y> -4;
             V offset=a.home-a.p,plan=O;
             float range=offset.magnitude;
             float cycle=Mathf.Repeat(phase,12);
-            bool rest=a.bird?daylight>.9f:daylight<.24f;
+            bool rest=daylight>profile.restAbove||daylight<profile.restBelow;
             bool food=meadows.ContainsKey((a.id&~1)/2);
             if(lift)a.state=Habit.Lift;
             else if(a.alarm>0&&range<12){

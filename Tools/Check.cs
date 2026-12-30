@@ -29,6 +29,42 @@ class Check
         meal.food=meal.water=0;meal.empty=90;meal.Eat(44,0,0);
         Expect(meal.empty==90&&meal.water==0);
         meal.Eat(80,16,20);Expect(meal.food==100&&meal.empty==0&&meal.water==16);
+        foreach(double start in new[]{0,503.99,504,1103.99,1104,1199.99,1200.01,1234567.89}){
+            for(int choice=1;choice<=2;choice++){
+                var target=Solar.Next(start,choice);
+                Expect(target>start&&target-start<=1200&&target%1200==(choice==1?1104:504));
+                Expect(Solar.Next(target,choice)==target+1200);
+            }
+        }
+        foreach(int duration in new[]{1,17,180,330,600,1200}){
+            var nap=new Traveller{fed=125};
+            var step=new Traveller{fed=125};
+            nap.RestCost(duration,out var food,out var drink);
+            nap.Rest(duration);
+            for(int i=0;i<duration;i++)step.Rest(1);
+            Expect(nap.food==100-food&&nap.water==100-drink&&nap.empty==0);
+            Expect(Math.Abs(nap.water-step.water)<.01&&Math.Abs(nap.food-step.food)<.01&&nap.fed==step.fed);
+        }
+        var thin=new Traveller{food=10,water=10};
+        Expect(!thin.CanRest(1)&&!thin.CanRest(0)&&!thin.CanRest(1201));
+        foreach(var feed in new[]{0,20,60}){
+            var late=new Traveller{food=2,water=100,fed=feed};
+            var small=new Traveller{food=2,water=100,fed=feed};
+            late.Metabolize(90,false,false,false);
+            for(int i=0;i<90;i++)small.Metabolize(1,false,false,false);
+            Expect(Math.Abs(late.empty-small.empty)<.01&&late.empty<49);
+        }
+        var cabin=new Campaign();
+        cabin.structures.Add(new Structure{id="plinth"});
+        cabin.structures.Add(new Structure{id="bed",support=1});
+        cabin.structures.Add(new Structure{id="ward",support=1,disabled=true,owner="Guest"});
+        Expect(cabin.Valid()&&Timberwork.Strength(cabin.structures,cabin.structures[2])==92);
+        var left=Timberwork.Unseat(cabin.structures,1,out var lost);
+        Expect(left.Count==2&&left[1].owner=="Guest"&&left[1].disabled&&lost.Count==0);
+        left=Timberwork.Unseat(cabin.structures,0,out lost);
+        Expect(left.Count==0&&lost.Count==2&&lost.Exists(c=>c.id=="ward"&&c.owner=="Guest"));
+        cabin.structures[2].owner=null;Expect(!cabin.Valid());
+        cabin.structures[2].owner="Guest";cabin.structures[2].support=2;Expect(!cabin.Valid());
         var bad=new Campaign();var stock=bad.Player("Walker");
         stock.caps=-1;Expect(!bad.Valid());stock.caps=0;
         stock.fed=float.NaN;Expect(!bad.Valid());stock.fed=0;

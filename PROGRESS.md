@@ -1,5 +1,9 @@
 # Asterfall playtest progress
 
+## Safe homes
+
+The Lantern Ash connects the hearth to gathering, camp cooking and the construction guide. A supported ward steers patrols away. Each sheltered bed can advance the shared world to dawn or dusk with everyone’s consent. The fixed-seed control route builds and provisions a cabin from an empty pack, reloads it and walks outside. See [the milestone record](Docs/SafeHomes.md) for what was exercised and the remaining production gates.
+
 ## Local survival and movement pass
 
 The trail from the hearth now supports tracking animals to plants, gathering, building a sheltered kitchen and taking meals on the road. The guide suggests a relevant recipe and supports keyboard use. Wardens replay weight puzzles through gravity attacks. New regressions exercise jump buffering, low steps on built stairs, shared harvesting, survival and the cooking loop. See [the verification record](Docs/LivingWorld.md). The duration goal remains 50 hours before the guardian and 20 afterward. The current content does not establish that duration.

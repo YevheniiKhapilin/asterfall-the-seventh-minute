@@ -252,9 +252,10 @@ namespace Liminal
             game.chapters[3].hunted=true;game.Reward(hunter,3);
             Check(hunter.Knows(Traveller.Ore)&&hunter.ore==3,"miniboss ore discovery");
         }
-        bool TrialHouse(bool report){
-            game=new Campaign();clock=1;Scene(-1);Physics.SyncTransforms();
-            var pack=Stats(me);pack.wood=30;
+        bool TrialHouse(bool report,bool extend=false){
+            if(!extend){game=new Campaign();clock=1;Scene(-1);}
+            Physics.SyncTransforms();
+            var pack=Stats(me);if(!extend)pack.wood=30;
             Order command=null;
             Vector3 spot=O;
             for(int z=32;z<80&&command==null;z+=4)for(int x=-40;x<=40;x+=4){
@@ -266,7 +267,7 @@ namespace Liminal
                 if(PlanPiece(me,aim,0,0,out var foundation,out _)!=null)continue;
                 spot=Position(foundation);
                 if(Physics.CheckBox(spot+U*2.35f,new Vector3(2.1f,2.34f,2.1f)))continue;
-                command=new Order{action="build",aim=aim};break;
+                command=new Order{action="build",aim=aim,revision=game.buildRevision};break;
             }
             if(command==null)return false;
             BuildCommand(me,command);BuildCommand(me,command);
@@ -334,6 +335,8 @@ namespace Liminal
             if(!args.Contains("-aster-probe"))yield break;
             probe=true;
             if(args.Contains("-feel-test")){TestFeel();Application.Quit();yield break;}
+            if(args.Contains("-ward-test")){yield return WardSoak();Application.Quit();yield break;}
+            if(args.Contains("-home-test")){TestHome();Application.Quit();yield break;}
             if(args.Contains("-wild-test")){TestWild();Application.Quit();yield break;}
             if(args.Contains("-toll-test")){TestTolls();Application.Quit();yield break;}
             if(args.Contains("-audit-run")){yield return AuditRun();yield break;}
@@ -342,9 +345,15 @@ namespace Liminal
             folder=Path.Combine(Application.temporaryCachePath,"AsterfallTest");
             Directory.CreateDirectory(folder);
             Debug.Log("PROBE DIR "+folder);
-            capturingFrames=args.Contains("-frame-test")||args.Contains("-wild-art");
+            capturingFrames=args.Contains("-frame-test")||args.Contains("-wild-art")||args.Contains("-home-art");
+            if(args.Contains("-home-art")){yield return HomeArt();Application.Quit();yield break;}
             if(args.Contains("-frame-test")){yield return FrameRoute();Application.Quit();yield break;}
             if(args.Contains("-wild-art")){yield return WildArt();Application.Quit();yield break;}
+            int sleepTest=Array.IndexOf(args,"-sleep-crew");
+            if(sleepTest>=0){
+                yield return TestCrewRest(args.Contains("-crewGuest"),int.Parse(args[sleepTest+1]));
+                Application.Quit();yield break;
+            }
             if(args.Contains("-crewHost")||args.Contains("-crewGuest")){
                 Connect(args.Contains("-crewGuest"),true);
                 float until=Time.realtimeSinceStartup+22;

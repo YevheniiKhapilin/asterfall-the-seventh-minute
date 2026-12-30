@@ -50,6 +50,9 @@ namespace Liminal
                 }
             }
             var p=me.pos;
+            bool outside=!UnderRoof(p);
+            if(stormCurtain.gameObject.activeSelf!=outside)stormCurtain.gameObject.SetActive(outside);
+            if(!outside)return;
             stormCurtain.position=p-normalOfFront*Front(p)-U*p.y;
             for(int i=0;i<streamers.Length;i++){
                 float a=i*2.39f+clock*.91f;
@@ -107,7 +110,7 @@ namespace Liminal
                 Fill(cx-145,h-73,290,31,Deep,.9f);
                 Text(cx-144,h-73,288,31,"G   "+dir+"    /    R   Release",16,Mint,true,true);
             }
-            if(Court||Aloft)return;
+            if(Court||Aloft||UnderRoof(me.pos))return;
             float front=Front(me.pos);
             if(Pressure(me.pos)>.02f||front>23&&front<44){
                 Fill(w-247,68,223,56,Deep,.9f);

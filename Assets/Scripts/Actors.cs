@@ -9,8 +9,10 @@ namespace Liminal
     [Serializable] public class Order
     {
         public V aim, move;
-        public bool fast, glide;
+        public bool fast, glide,building;
+        public V view;
         public int key,option,angle,revision;
+        public long boundary;
         public string action;
     }
     class Body : Gravity.IGravityBody
@@ -48,6 +50,12 @@ namespace Liminal
         public int peal;
         public float nextToll;
         public float exposure,combat;
+        // A hit reconstructed at startup can predate the current process.
+        public void RestoreHit(float now,float remaining)=>hitAt=now-(6-remaining);
+        public float ArmorDelay(float now)=>Mathf.Clamp(6-(now-hitAt),0,6);
+        public bool roaming,ordinary;
+        public int quarry=-1;
+        public V patrolPoint;
         public bool human=>kind==0;
         public bool foe=>kind>0&&kind<4;
         public bool live=>rb&&rb.gameObject.activeSelf;
@@ -136,7 +144,7 @@ namespace Liminal
         {
             if(id<0)id=serial++;
             var t=Group("Body "+id,pos);
-            var b=new Body{home=region,id=id,kind=kind,owner=owner,checkpoint=pos,nextPos=pos};
+            var b=new Body{hitAt=-6,home=region,id=id,kind=kind,owner=owner,checkpoint=pos,nextPos=pos};
             bodies.Add(id,b);
             var rb=b.rb=t.gameObject.AddComponent<Rigidbody>();
             rb.useGravity=false;rb.freezeRotation=true;rb.isKinematic=guest;
@@ -205,6 +213,7 @@ namespace Liminal
                 int shield=type==Harm.Hunger?0:Mathf.Min(amount,pack.Armor);
                 pack.broken+=shield;amount-=shield;
             }
+            if(b.foe)b.combat=12;
             b.hp-=amount;
             b.hitAt=Time.time;b.reaction=.22f;
             b.recoil=from.HasValue?V.ProjectOnPlane(b.pos-from.Value,b.up).normalized:-b.art.forward;
@@ -212,6 +221,7 @@ namespace Liminal
             if(b.hp>0)return;
             if(b.human){Restore(b);return;}
             if(b.kind==1){
+                if(b.roaming)game.nextHunter=clock+300;
                 foreach(var hero in party.Values)if((hero.pos-b.pos).sqrMagnitude<46*46){
                     var pack=Stats(hero);int prior=pack.Level;
                     pack.fieldXp=Mathf.Min(720,pack.fieldXp+4);

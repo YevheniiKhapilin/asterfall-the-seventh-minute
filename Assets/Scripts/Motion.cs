@@ -21,6 +21,7 @@ namespace Liminal
         void Simulate(float dt)
         {
             AdvanceClock(dt);
+            if(ready>0&&!guest)CheckConsent();
             WildStep(dt);
             for(int i=eddies.Count-1;i>=0;i--){
                 if(clock<eddies[i].end)continue;
@@ -72,6 +73,11 @@ namespace Liminal
             bool supported=b.grounded;
             RaycastHit ground=default;
             b.grounded=b.takeoff<=0&&Physics.SphereCast(b.pos,.34f,-up,out ground,.76f,~0,QueryTriggerInteraction.Ignore)&&V.Dot(ground.normal,up)>.46f;
+            // A bed edge can be the first hit of the boot sweep while the sole is on the deck.
+            if(!b.grounded&&b.takeoff<=0&&ground.collider&&
+                Physics.Raycast(b.pos,-up,out var sole,1.025f,~0,QueryTriggerInteraction.Ignore)&&V.Dot(sole.normal,up)>.62f){
+                ground=sole;b.grounded=true;
+            }
             V horizontal=V.ProjectOnPlane(o.move,up).normalized;
             if(horizontal.sqrMagnitude<.1f)horizontal=O;
             b.drive=horizontal.magnitude;
@@ -147,13 +153,39 @@ namespace Liminal
         }
         void Think(Body b,float dt)
         {
-            var target=party.Values.OrderBy(p=>(b.pos-p.pos).sqrMagnitude).FirstOrDefault();
-            if(target==null)return;
+            bool ordinary=b.ordinary;
+            b.combat=Mathf.Max(0,b.combat-dt);
+            Body target=null;float nearest=float.MaxValue;
+            foreach(var p in party.Values){
+                float distance=(b.pos-p.pos).sqrMagnitude;
+                if(distance>=nearest||!p.live)continue;
+                if(ordinary&&WardAt(p.pos,out _)&&(b.combat<=0||b.quarry>=0&&b.quarry!=p.id))continue;
+                nearest=distance;target=p;
+            }
+            if(ordinary&&b.combat<=0&&WardAt(b.pos,out var hearth,SteerMargin)){
+                V away=V.ProjectOnPlane(b.pos-hearth,b.up).normalized;
+                if(away.sqrMagnitude<.01f)away=V.ProjectOnPlane(Mathf.Abs(b.up.z)>.9f?R:F,b.up).normalized;
+                b.windup=0;
+                // Arrest only inward patrol motion. Knockback, combat and scripted pursuit still use physics.
+                V velocity=b.rb.linearVelocity;
+                float inward=V.Dot(velocity,away);
+                if(inward<0)velocity-=away*inward;
+                b.rb.linearVelocity=V.MoveTowards(velocity,away*4,dt*22);
+                if(away!=O)b.rb.MoveRotation(Quaternion.RotateTowards(b.rb.rotation,Quaternion.LookRotation(away,b.up),230*dt));
+                return;
+            }
+            if(target==null){
+                b.windup=0;
+                b.rb.linearVelocity=V.MoveTowards(b.rb.linearVelocity,V.ClampMagnitude(b.checkpoint-b.pos,3),dt*16);
+                return;
+            }
             V delta=target.pos-b.pos; float d=delta.magnitude;
-            float radius=b.kind==3?46:b.kind==2?13:14;
+            float radius=b.kind==3?46:b.kind==2?13:b.roaming?ecology.hunter.startle:14;
             bool awake=d<radius&&(b.pos-b.checkpoint).sqrMagnitude<radius*radius*2.25f&&!Blocked(b,target);
             float range=b.kind==1?guide.species[b.species].reach:b.kind==3?8:b.mode==1?7:2;
-            V destination=awake?target.pos-delta.normalized*range:b.checkpoint;
+            if(b.roaming&&b.combat<=0&&daylight>ecology.hunter.restAbove)awake=false;
+            if(awake){b.combat=12;b.quarry=target.id;}
+            V destination=awake?target.pos-delta.normalized*range:b.roaming?b.patrolPoint:b.checkpoint;
             float speed=b.kind==1?guide.species[b.species].speed:city?5.7f:4;
             if(b.mode==2)speed=8;
             V desired=V.ClampMagnitude((destination-b.pos)*2,speed);

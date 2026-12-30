@@ -21,16 +21,28 @@ namespace Liminal
             int roll=unchecked(game.seed+district*37+slot*193+day*971);
             return family*6+new System.Random(roll).Next(6);
         }
+        readonly System.Collections.Generic.List<(int district,V point,int slot)> unplaced=new System.Collections.Generic.List<(int,V,int)>();
         void Denizen(V p,int slot){
+            if(!PlaceDenizen(p,slot))unplaced.Add((region,p,slot));
+        }
+        // Retry only never-filled slots. Slain residents cannot be recreated by a camera turn.
+        void RetryDenizens(){
+            int prior=context;
+            for(int i=unplaced.Count-1;i>=0;i--){
+                var site=unplaced[i];context=site.district;
+                if(!residents[site.district]||PlaceDenizen(site.point,site.slot))unplaced.RemoveAt(i);
+            }
+            context=prior;
+        }
+        bool PlaceDenizen(V p,int slot){
             int species=Habitat(region,slot,(int)(clock/1200)+habitatRoll);
             var rng=new System.Random(unchecked(game.seed+region*715+slot*37+species));
             for(int j=0;j<12;j++){
                 V a=p+Quaternion.AngleAxis(rng.Next(360),U)*F*rng.Next(3,8);
-                bool clear=true;
-                foreach(var hero in party.Values)if((a-hero.pos).sqrMagnitude<9*9){clear=false;break;}
-                if(!clear||Physics.CheckSphere(a,1.1f))continue;
-                Spawn(1,a,species:species,morph:rng.Next(3));return;
+                if(!Unseen(a)||!Birth(a,true,out var site))continue;
+                Spawn(1,site,species:species,morph:rng.Next(3)).ordinary=true;return true;
             }
+            return false;
         }
         void Mould(Body b){
             var t=b.art;var f=guide.species[b.species];int family=f.family;

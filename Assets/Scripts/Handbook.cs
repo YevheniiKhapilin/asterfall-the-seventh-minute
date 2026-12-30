@@ -13,7 +13,9 @@ namespace Liminal
             "Two framed jambs leave the walkway open. Turn the opening to face the approach.",
             "Face the high end toward a clear landing. Keep both ends free of walls and rails.",
             "Aim at a wall or doorway for a steep shingled roof. Turn the ridge with Q. Rest under it to recover warmth.",
-            "A low rail guards the edge of a floor. Leave room at the head and foot of stairs."
+            "A low rail guards the edge of a floor. Leave room at the head and foot of stairs.",
+            "Set on a foundation away from encounters. The ward turns wandering enemies aside. It cannot stop a fight in progress. E toggles protection.",
+            "Aim at a floor. Turn the bed toward a wall with Q. Enclose all four sides with three walls and one door, then add a gable. Stand by the quilt and press E."
         };
         static int Needed(int wood,int fruit,int ore,int soil)=>
             (wood>0?Traveller.Timber:0)|(fruit>0?Traveller.Fruit:0)|(ore>0?Traveller.Ore:0)|(soil>0?Traveller.Soil:0);
@@ -86,7 +88,7 @@ namespace Liminal
                     frame?captions[i]:i==0?"Raise frame":i==1?"Roof and walls":"Present the key";
                 int need=camp?Needs(recipes.recipes[i]):Traveller.Timber;
                 bool known=t.Knows(need);
-                if(Button(x,y+156+i*(camp?36:52),314,name+(known?"":"    ·    Locked"),entry==i,camp?32:44))entry=i;
+                if(Button(x,y+156+i*(camp?36:frame?47:52),314,name+(known?"":"    ·    Locked"),entry==i,camp?32:frame?41:44))entry=i;
             }
             int wood=0,fruit=0,ore=0,soil=0,required=0;
             string title,desc,action,note="";
@@ -101,7 +103,7 @@ namespace Liminal
                 if(blocked!=null){note=blocked;ready=false;}
             }else if(frame){
                 title=captions[entry];desc=joinNotes[entry];wood=price[entry];action="Start building";
-                note="Wheel   Change piece     Q   Rotate     Right click   Dismantle";
+                note=entry==7?$"Radius {ecology.wardRadius} m    /    Space wards {ecology.spacing} m apart    /    No upkeep":"Wheel   Change piece     Q   Rotate     Right click   Dismantle";
             }else{
                 title=plot?book.tales[near.area].npc+"’s cottage":"Lamplighter cottage";
                 desc=entry==0?"Find a survey post south of a district archive. Choose the east or west plot. A timber frame reserves it for the local witness.":

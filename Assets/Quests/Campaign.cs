@@ -152,10 +152,28 @@ namespace Liminal
             float exertion=resting?.55f:running?1.38f:1;
             float ration=storm&&!resting?1.18f:1;
             float nourished=Math.Min(dt,fed);
-            food=Math.Max(0,food-(dt-nourished*.65f)*exertion*ration/21*(Wears(2)?.6f:1));
-            water=Math.Max(0,water-dt*exertion/19*(Wears(0)?.6f:1));
+            float foodRate=exertion*ration/21*(Wears(2)?.6f:1),waterRate=exertion/19*(Wears(0)?.6f:1);
+            // Only the part of an interval after the first empty meter counts as deprivation.
+            float reserve=food/foodRate;
+            float untilEmpty=Math.Min(water/waterRate,reserve+Math.Min(nourished,reserve/.35f)*.65f);
+            food=Math.Max(0,food-(dt-nourished*.65f)*foodRate);
+            water=Math.Max(0,water-dt*waterRate);
             fed=Math.Max(0,fed-dt);
-            empty=food<=0||water<=0?Math.Min(Grace,empty+dt):0;
+            empty=food<=0||water<=0?Math.Min(Grace,empty+Math.Max(0,dt-untilEmpty)):0;
+        }
+        public void RestCost(float seconds,out float hunger,out float thirst){
+            hunger=(seconds-Math.Min(seconds,fed)*.65f)*.25f/21*(Wears(2)?.6f:1);
+            thirst=seconds*.25f/19*(Wears(0)?.6f:1);
+        }
+        public bool CanRest(float seconds){
+            RestCost(seconds,out var hunger,out var thirst);
+            return seconds>0&&seconds<=Solar.Day&&food-hunger>=10&&water-thirst>=10;
+        }
+        public void Rest(float seconds){
+            if(!CanRest(seconds))throw new InvalidOperationException("Insufficient provisions");
+            RestCost(seconds,out var hunger,out var thirst);
+            food-=hunger;water-=thirst;empty=0;fed=Math.Max(0,fed-seconds);
+            stamina=Math.Min(100,stamina+seconds*14);heat=Math.Min(100,heat+seconds*4);
         }
         public void Eat(int energy,int drink,int warmth){
             food=Math.Min(100,food+energy);water=Math.Min(100,water+drink);heat=Math.Min(100,heat+warmth);
@@ -185,10 +203,21 @@ namespace Liminal
         public string id;
         public float x,y,z,ready;
         public int turn,support;
+        public string owner;
+        public bool disabled;
     }
 
-    // Remaining support is measured in points, starting at dry ground. Spans cost
-    // more than vertical posts. Every support edge strictly decreases strength.
+    public static class Solar
+    {
+        public const int Day=1200;
+        // The Trail light curve crosses its midpoint at phases .92 and .42.
+        public static long Next(double now,int choice){
+            int offset=choice==1?1104:504;
+            return ((long)Math.Floor((now-offset)/Day)+1)*Day+offset;
+        }
+    }
+
+    // Spans cost more than vertical posts. Every support edge strictly decreases strength.
     public static class Timberwork
     {
         public static bool Ground(string id)=>id=="fire"||id=="shelter"||id=="garden"||id=="plinth";
@@ -200,7 +229,7 @@ namespace Liminal
             if(piece.id=="board"&&(vertical||steps||side))loss=steps?23:side?34:16;
             else if(piece.id=="gable"&&vertical)loss=18;
             else if(parent.id=="plinth"||parent.id=="board"){
-                loss=piece.id switch {"partition"=>12,"steps"=>20,"rail"=>6,"arch"=>15,_=>101};
+                loss=piece.id switch {"bed"=>5,"ward"=>parent.id=="plinth"?8:101,"partition"=>12,"steps"=>20,"rail"=>6,"arch"=>15,_=>101};
             }else return 101;
             int angle=steps?parent.turn:piece.turn;
             int x=steps||side?angle==1?4:angle==3?-4:0:0;
@@ -233,7 +262,7 @@ namespace Liminal
                 for(int i=0;i<list.Count;i++)if(strength[i]>best){best=strength[i];index=i;}
                 if(index<0)break;
                 var s=list[index];strength[index]=-1;
-                active.Add(new Structure{id=s.id,x=s.x,y=s.y,z=s.z,turn=s.turn,ready=s.ready,support=parent[index]});
+                active.Add(new Structure{id=s.id,x=s.x,y=s.y,z=s.z,turn=s.turn,ready=s.ready,support=parent[index],owner=s.owner,disabled=s.disabled});
                 for(int i=0;i<list.Count;i++){
                     if(strength[i]<0||strength[i]>=best)continue;
                     int grant=best-Loss(s,list[i]);
@@ -256,7 +285,7 @@ namespace Liminal
     {
         public List<int> harvested=new List<int>();
         public List<Structure> structures=new List<Structure>();
-        public float time,pulseUntil;
+        public float time,pulseUntil,nextHunter;
         public bool battle;
         public int lessons,practice,buildRevision;
         public int seed=71407;
@@ -384,11 +413,12 @@ namespace Liminal
                     if(s.support!=0)return false;
                     continue;
                 }
+                if(s.id=="ward"&&(s.support==0||string.IsNullOrWhiteSpace(s.owner)||s.owner.Length>96))return false;
                 if(Timberwork.Strength(structures,s)==0)return false;
             }
             return true;
         }
-        public bool Valid() => version==3 && pulseUntil>=0&&!float.IsInfinity(pulseUntil) && time>=0&&!float.IsInfinity(time)&&ValidBuilds() && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
+        public bool Valid() => version==3 && nextHunter>=0&&!float.IsInfinity(nextHunter)&&pulseUntil>=0&&!float.IsInfinity(pulseUntil) && time>=0&&!float.IsInfinity(time)&&ValidBuilds() && harvested!=null && earth!=null && earth.All(e=>e!=null && Math.Abs(e.radius)<=4 && Math.Abs(e.x)<=3020 && Math.Abs(e.z)<=3020 && Math.Abs(e.y)<=20)
             && (age<0 || firstAct?.Length==8&&firstAct.All(ValidChapter))
             && (location!=-3||age>=0) && (location!=-4||age>=0&&mission>=0)
             && seals>=0&&seals<=7&&(mission>=0?age>=0:seals==0)&&(seals!=7||ending>=0)

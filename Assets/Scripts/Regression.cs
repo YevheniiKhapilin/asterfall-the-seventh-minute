@@ -371,6 +371,11 @@ namespace Liminal
                 screen.gameObject.SetActive(false);
             }
             axis=U;
+            var outcrop=Box(viewOrigin-F*2.15f,new V(6,6,.06f),Rock,true);
+            armLength=24;closeView=false;Physics.SyncTransforms();Follow();
+            Test(closeView&&V.Dot(viewOrigin-eye.transform.position,F)<2,"compressed view keeps the reticle clear");
+            outcrop.gameObject.SetActive(false);armLength=24;Physics.SyncTransforms();Follow();
+            Test(!closeView,"third-person rig returns after the obstruction");
             var lintel=Box(viewOrigin+U*.9f,new V(8,.1f,14),Rock,true);
             Physics.SyncTransforms();pitch=58;Follow();
             Test((eye.transform.position-viewOrigin).y<.71f,"camera protects near plane at a low ceiling");

@@ -27,7 +27,7 @@ namespace Liminal
             return Shore;
         }
         void ClearReach(){
-            ClearGround();
+            ClearGround();unplaced.Clear();
             Array.Clear(townsfolk,0,16);Array.Clear(witnesses,0,16);
             Array.Clear(bars,0,bars.Length);Array.Clear(plans,0,16);
             Array.Clear(stormWays,0,16);Array.Clear(chimes,0,16);Array.Clear(fadeAt,0,16);
@@ -64,9 +64,42 @@ namespace Liminal
                         if(b.human||b.home!=i)continue;
                         bodies.Remove(b.id);Destroy(b.rb.gameObject);
                     }
+                    for(int j=unplaced.Count-1;j>=0;j--)if(unplaced[j].district==i)unplaced.RemoveAt(j);
                     residents[i]=false;
                 }
             }
+        }
+        // Seven seed lanterns grow against the fall. The old north road stays clear.
+        const string AshNote="Lantern Ash  /  Wickhares feed on red caps inland. Follow herons to blue bulbs on the shore. Pack both with fruit and timber under a roof beside a fire.";
+        void LanternAsh(){
+            var tree=Group("Lantern Ash",R*5+F*13);
+            points.Add(new Point{area=Shore,pos=tree.position,label="Read the forager’s sign",model=tree.gameObject,action="ash",index=-1});
+            var hull=tree.gameObject.AddComponent<CapsuleCollider>();
+            hull.center=U*2.35f;hull.radius=.84f;hull.height=5;
+            V elbow=U*3.4f+R*.37f,heart=U*6.2f-R*1.14f+F*.38f;
+            Stroke(tree,-U*.85f,elbow+U*.9f,2.1f,Bark,2);
+            Stroke(tree,elbow-U,heart+U*.7f,1.52f,Soot,2);
+            Stroke(tree,elbow-F*.41f,heart-F*.27f,.21f,Gold,2);
+            for(int j=0;j<7;j++){
+                V dir=Quaternion.AngleAxis(j*137,U)*R;
+                Stroke(tree,U*1.21f,dir*1.85f-U*.1f,.65f,Bark,2);
+                V knuckle=heart+dir*(2.85f-.19f*j)+U*(j*.78f-1.6f);
+                V tip=knuckle+dir*1.54f+U*(1.46f+.34f*(j%3));
+                Stroke(tree,j<3?elbow:heart,knuckle,.66f-j*.032f,Bark,2);
+                Stroke(tree,knuckle,tip,.32f,Soot,2);
+                Stroke(tree,knuckle,knuckle-dir*.8f+U*1.68f,.18f,Bark,2);
+                V lamp=knuckle-U*(.76f+.26f*(j%3));
+                Stroke(tree,knuckle,lamp,.054f,Gold);
+                Gem(tree,lamp,.44f,Gold);
+                for(int k=0;k<3;k++){
+                    V crown=tip+dir*(k-1)*.84f+U*k*.42f;
+                    Carve(tree,crown,new V(3.55f-k*.42f,2.18f,2.72f),
+                        k==0?"74372B":k==1?"BD582F":"DC8F32",7).Rotate(9,43*j,16*k-14);
+                }
+            }
+            Shape(tree,U*1.45f-F*.86f,new V(1.62f,.62f,.12f),Bark);
+            Stroke(tree,U*1.48f-F*.94f-R*.6f,U*1.48f-F*.94f+R*.6f,.06f,Gold);
+            foreach(int s in new[]{-1,1})Gem(tree,U*1.48f-F*.97f+R*.48f*s,.25f,s<0?Red:"81CFCB");
         }
         void OpenReach(){
             RenderSettings.fogDensity=.0125f;
@@ -98,11 +131,9 @@ namespace Liminal
             stage=sceneRoot;context=Shore;
             House(new V(-10,0,7),25,1.15f);
             Tree(new V(8,0,6),1.2f);Tree(new V(-9,0,-5),.9f);
-            foreach(int sign in new[]{1,-1}){
-                Tower(new V(sign*5,0,13),12,true);
-                Shape(stage,new V(sign*5,6,11.67f),new V(1.7f,5,.13f),Red);
-            }
-            Hoop(stage,F*13+U*11,5.3f,Gold,38);
+            Tower(new V(-5,0,13),12,true);
+            Shape(stage,new V(-5,6,11.67f),new V(1.7f,5,.13f),Red);
+            LanternAsh();
             for(int i=0;i<CountSites;i++){
                 hue=book.tales[i].color;
                 Tower(Centre(i)+F*12+R*(i%2==0?5:-5),18+i%4*3,true);
